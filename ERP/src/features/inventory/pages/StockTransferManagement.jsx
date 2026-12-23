@@ -5,7 +5,6 @@ import {
 } from 'lucide-react';
 import { 
   useStockTransferList, 
-  useStockTransferDelete,
   useStockTransferReverse,
   useWarehouseList
 } from '../../../api/inventory';
@@ -73,7 +72,6 @@ export default function StockTransferManagement() {
     { keepPreviousData: true }
   );
 
-  const deleteMutation = useStockTransferDelete();
   const reverseMutation = useStockTransferReverse();
 
   const handleReset = () => {
@@ -82,38 +80,20 @@ export default function StockTransferManagement() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id, e) => {
-    if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Stock Transfer',
-      'Are you sure you want to delete this stock transfer? This action cannot be undone.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Transfer deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete' }));
-        }
-      }
-    );
-  };
 
-  const handleReverse = (id, e) => {
+  const handleReverse = async (id, e) => {
     if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Reverse Stock Transfer',
-      'Are you sure you want to reverse this stock transfer? This will generate reversing stock movements.',
-      async () => {
-        try {
-          await reverseMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Transfer reversed successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to reverse transfer' }));
-        }
-      }
-    );
+    if (!await confirmDialog({
+      title: 'Reverse Stock Transfer',
+      message: 'Are you sure you want to reverse this stock transfer? This will generate reversing stock movements.'
+    })) return;
+    try {
+      await reverseMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Transfer reversed successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to reverse transfer' }));
+    }
   };
 
   const columns = useMemo(() => [
@@ -218,15 +198,6 @@ export default function StockTransferManagement() {
       component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
     {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'STOCK_TRANSFERS', action: 'UPDATE' },
-      onClick: (row) => navigate(buildPath(`/inventory/stock-transfers/${row.id}`)),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
       key: 'reverse',
       label: 'Reverse',
       icon: RotateCcw,
@@ -235,15 +206,6 @@ export default function StockTransferManagement() {
       tooltip: 'Reverse Transfer',
       className: 'hover:text-amber-600 hover:bg-amber-50'
     },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'STOCK_TRANSFERS', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
-    }
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (doc) => (

@@ -5,6 +5,8 @@ let resolveCallback = null;
 
 export const confirmDialog = (optionsOrMessage, title = "Confirm Action") => {
   return new Promise((resolve) => {
+    // A second prompt must not replace the operation awaiting a decision.
+    if (resolveCallback) return resolve(false);
     resolveCallback = resolve;
     
     let payload = { message: '', title: title, info: null };
@@ -35,12 +37,16 @@ export const ConfirmDialogContainer = () => {
 
   const handleConfirm = () => {
     setOpen(false);
-    if (resolveCallback) resolveCallback(true);
+    const resolve = resolveCallback;
+    resolveCallback = null;
+    resolve?.(true);
   };
 
   const handleCancel = () => {
     setOpen(false);
-    if (resolveCallback) resolveCallback(false);
+    const resolve = resolveCallback;
+    resolveCallback = null;
+    resolve?.(false);
   };
 
   return (

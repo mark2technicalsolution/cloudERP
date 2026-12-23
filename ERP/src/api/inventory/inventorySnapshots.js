@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Inventory Snapshot API service — Inventory module.
@@ -76,7 +76,7 @@ export const inventorySnapshotsApi = {
    * Update an existing inventory snapshot.
    * PUT /api/inventory/inventory-snapshots/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     // We only send snapshotScope and snapshotDate based on swagger spec.
     const fields = {
       snapshotScope: data.snapshotScope,

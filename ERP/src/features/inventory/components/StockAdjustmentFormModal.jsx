@@ -1,4 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useAppSelector } from '../../../app/hooks';
+import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
+import { adjustmentDraft } from '../adjustment';
 import { X, Calculator } from 'lucide-react';
 import CustomSelect from '../../../components/common/CustomSelect';
 import { useWarehouseList } from '../../../api/inventory/hooks/useWarehouse';
@@ -18,33 +21,17 @@ const ADJUSTMENT_REASONS = [
   'Other'
 ];
 
-export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess }) {
+export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess, stock = null }) {
   const submitRef = useRef(null);
   const stockAdjShortcuts = useMemo(() => (isOpen ? {
     SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
     EXIT_OR_CLOSE: () => onClose?.(),
   } : {}), [isOpen, onClose]);
   useKeyboardShortcuts(stockAdjShortcuts, { priority: 10 });
-  useEffect(() => {
-    submitRef.current = handleSubmit;
-  });
-  const [formData, setFormData] = useState({
-    adjustmentNo: '',
-    adjustmentDate: new Date().toISOString().split('T')[0],
-    warehouseId: '',
-    locationId: '',
-    reason: 'Stock Correction',
-    remarks: '',
-    status: 'APPROVED',
-    
-    // Line details
-    productId: '',
-    batchId: '',
-    serialId: '',
-    adjustmentType: 'ADJUSTMENT_IN',
-    quantity: 1,
-    unitCost: 0
-  });
+  const zone = useAppSelector(selectBusinessZone);
+  const [error, setError] = useState('');
+  const [formData, setFormData] = useState(() => adjustmentDraft(stock, businessDate(zone)));
+  const saving = useRef(false);
 
   const { warehouses, isLoading: isLoadingWarehouses } = useWarehouseList(
     { status: 'ACTIVE' },
@@ -68,25 +55,10 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
 
   useEffect(() => {
     if (isOpen) {
-      setFormData({
-        adjustmentNo: '',
-        adjustmentDate: new Date().toISOString().split('T')[0],
-        warehouseId: '',
-        locationId: '',
-        reason: 'Stock Correction',
-        remarks: '',
-        status: 'APPROVED',
-        productId: '',
-        batchId: '',
-        serialId: '',
-        adjustmentType: 'ADJUSTMENT_IN',
-        quantity: 1,
-        unitCost: 0
-      });
+      setError('');
+      setFormData(adjustmentDraft(stock, businessDate(zone)));
     }
-  }, [isOpen]);
-
-  if (!isOpen) return null;
+  }, [isOpen, stock, zone]);
 
   const handleChange = (e) => {
     const { name, value, type } = e.target;
@@ -108,6 +80,15 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (saving.current) return;
+    if (!formData.adjustmentNo.trim() || !formData.adjustmentDate || !formData.warehouseId ||
+        !formData.locationId || !formData.productId || !Number.isFinite(formData.quantity) ||
+        formData.quantity <= 0 || !Number.isFinite(formData.unitCost) || formData.unitCost < 0) {
+      setError('Enter a document number, date, warehouse, location, product, positive quantity and nonnegative cost.');
+      return;
+    }
+    saving.current = true;
+    setError('');
     
     const payload = {
       adjustmentNo: formData.adjustmentNo || null,
@@ -131,15 +112,17 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
     };
 
     try {
-      await createMutation.mutateAsync(payload);
-      onSuccess();
+      const saved = await createMutation.mutateAsync(payload);
+      onSuccess(saved);
     } catch (error) {
-      // Error is handled in the component calling this or globally, 
-      // but we throw to let the parent component know it failed if needed
-      console.error('Failed to create adjustment', error);
-      throw error;
+      setError(error?.response?.data?.message || 'Could not create the stock adjustment.');
+    } finally {
+      saving.current = false;
     }
   };
+
+  submitRef.current = handleSubmit;
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-[400] flex items-center justify-center bg-zinc-900/60 backdrop-blur-sm p-4 sm:p-6 overflow-hidden">
@@ -203,8 +186,9 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     onChange={handleChange}
                     className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
-                    disabled={isLoadingWarehouses}
+                    disabled={!!stock || isLoadingWarehouses}
                   >
+                    {stock && <option value={formData.warehouseId}>{stock.warehouseName || formData.warehouseId}</option>}
                     <option value="" disabled>Select Warehouse</option>
                     {warehouses?.map(w => (
                       <option key={w.id} value={w.id}>{w.warehouseName}</option>
@@ -220,8 +204,9 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     onChange={handleChange}
                     className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
-                    disabled={!formData.warehouseId || isLoadingLocations}
+                    disabled={!!stock || !formData.warehouseId || isLoadingLocations}
                   >
+                    {stock && <option value={formData.locationId}>{stock.locationName || formData.locationId}</option>}
                     <option value="" disabled>Select Location</option>
                     {locations?.map(l => (
                       <option key={l.id} value={l.id}>{l.locationName}</option>
@@ -246,16 +231,8 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Status <span className="text-rose-500">*</span></label>
-                  <CustomSelect
-                    name="status"
-                    value={formData.status}
-                    onChange={handleChange}
-                    className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
-                    required
-                  >
-                    <option value="DRAFT">Draft</option>
-                    <option value="APPROVED">Approved</option>
-                  </CustomSelect>
+                  <p className="text-xs">Draft · Review approval status after saving.</p>
+                  {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
                 </div>
                 
                 <div className="col-span-2 space-y-1">
@@ -285,9 +262,10 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                     onChange={handleChange}
                     className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs transition-colors hover:border-zinc-400"
                     required
-                    disabled={isLoadingProducts}
+                    disabled={!!stock || isLoadingProducts}
                     searchable={true}
                   >
+                    {stock && <option value={formData.productId}>{stock.productName || formData.productId}</option>}
                     <option value="" disabled>Select Product</option>
                     {products?.map(p => (
                       <option key={p.id} value={p.id}>{p.productName} {p.sku ? `(${p.sku})` : ''}</option>
@@ -300,6 +278,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                   <input 
                     type="text" 
                     name="batchId"
+                    readOnly={!!stock}
                     className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
                     value={formData.batchId}
                     onChange={handleChange}
@@ -312,6 +291,7 @@ export default function StockAdjustmentFormModal({ isOpen, onClose, onSuccess })
                   <input 
                     type="text" 
                     name="serialId"
+                    readOnly={!!stock}
                     className="w-full h-9 px-3 bg-white dark:bg-surface-dark border border-zinc-300 dark:border-border-dark rounded-md text-xs text-zinc-900 dark:text-zinc-100 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-colors placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
                     value={formData.serialId}
                     onChange={handleChange}

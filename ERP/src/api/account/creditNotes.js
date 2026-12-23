@@ -1,4 +1,4 @@
-import { accountHttpClient } from '../common/client';
+import { accountHttpClient } from '../common/client.js';
 
 export const creditNotesApi = {
   /**
@@ -35,9 +35,7 @@ export const creditNotesApi = {
    * PUT /api/account/credit-notes/{creditNoteId}
    * Request body wrapped in RequestWrapper: { data: CreditNoteRequest }
    */
-  updateCreditNote: async (args, config = {}) => {
-    const id = typeof args === 'object' ? args.id : arguments[0];
-    const rawData = typeof args === 'object' ? (args.data || args.payload || args) : arguments[1];
+  updateCreditNote: async ({ id, data: rawData }, config = {}) => {
     const { id: _, ...cleanData } = rawData;
     const requestData = 'data' in rawData ? rawData : { data: cleanData };
     const response = await accountHttpClient.put(`/api/account/credit-notes/${id}`, requestData, config);

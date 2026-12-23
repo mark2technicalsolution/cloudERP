@@ -178,15 +178,6 @@ export default function ReceiptVoucherDetails() {
                     <button onClick={(e) => { e.stopPropagation(); window.print(); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-lg text-left">
                       <Printer size={14} /> Print Receipt
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); alert('Export PDF coming soon'); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-lg text-left">
-                      <Download size={14} /> Export PDF
-                    </button>
-                    <button onClick={(e) => { e.stopPropagation(); alert('Email coming soon'); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-lg text-left">
-                      <Mail size={14} /> Email Receipt
-                    </button>
-                    <button onClick={(e) => { e.stopPropagation(); alert('Share coming soon'); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-lg text-left">
-                      <Share2 size={14} /> Share Receipt
-                    </button>
                     <div className="h-px bg-zinc-100 dark:bg-[#2A2F3D] my-1"></div>
                     <button onClick={(e) => { e.stopPropagation(); setActiveTab('customer-ledger'); }} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-lg text-left">
                       <User size={14} /> View Customer Ledger
@@ -295,10 +286,7 @@ export default function ReceiptVoucherDetails() {
                   {canRead && (
                     <>
                       <button onClick={() => window.print()} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-lg transition-colors w-full text-left">
-                        <Download size={15} className="text-zinc-400 dark:text-zinc-500" /> Export PDF
-                      </button>
-                      <button onClick={() => alert('Email functionality coming soon')} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-lg transition-colors w-full text-left">
-                        <Mail size={15} className="text-zinc-400 dark:text-zinc-500" /> Email Receipt
+                        <Download size={15} className="text-zinc-400 dark:text-zinc-500" /> Print / Save as PDF
                       </button>
                       <button onClick={() => navigate(buildPath('/accounts/masters/customers'))} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-[#222736] rounded-lg transition-colors w-full text-left">
                         <User size={15} className="text-zinc-400 dark:text-zinc-500" /> View Customer Ledger
@@ -753,7 +741,6 @@ export default function ReceiptVoucherDetails() {
                               </div>
                               <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2">
                                 <button className="p-2 text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40" title="Preview"><Search size={16} /></button>
-                                <button className="p-2 text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40" title="Download"><Download size={16} /></button>
                               </div>
                             </div>
                             
@@ -768,7 +755,6 @@ export default function ReceiptVoucherDetails() {
                                 </div>
                                 <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2">
                                   <button className="p-2 text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40" title="Preview"><Search size={16} /></button>
-                                  <button className="p-2 text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40" title="Download"><Download size={16} /></button>
                                 </div>
                               </div>
                             )}
@@ -784,7 +770,6 @@ export default function ReceiptVoucherDetails() {
                                 </div>
                                 <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2">
                                   <button className="p-2 text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40" title="Preview"><Search size={16} /></button>
-                                  <button className="p-2 text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/40" title="Download"><Download size={16} /></button>
                                 </div>
                               </div>
                             )}

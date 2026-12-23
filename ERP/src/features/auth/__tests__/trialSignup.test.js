@@ -316,7 +316,7 @@ describe('30-Day Free Trial Organization Signup & Error Handling Tests', () => {
         cookieToken: null,
         urlToken: 'mock-sso-token-abc',
       });
-      assert.equal(destination, '/accounts/dashboard?token=mock-sso-token-abc');
+      assert.equal(destination, '/accounts/dashboard');
     });
 
     it('redirects authenticated super_admin from / to super-admin dashboard', () => {

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
 import ComboBox from '../../../components/common/ComboBox';
-import { useProductList } from '../../../api/inventory/hooks/useProduct';
+import { requiresSerial } from '../stockEntry.js';
+import SerialPicker from './SerialPicker';
+import { useProductDetail, useProductList } from '../../../api/inventory/hooks/useProduct';
 import { useWarehouseList } from '../../../api/inventory/hooks/useWarehouse';
 import { useWarehouseLocationList } from '../../../api/inventory/hooks/useWarehouseLocation';
 import { useProductBatchList } from '../../../api/inventory/hooks/useProductBatch';
@@ -16,6 +18,7 @@ export default function InventoryStockForm({
     productId: initialData?.productId || '',
     warehouseId: initialData?.warehouseId || '',
     locationId: initialData?.locationId || '',
+    serialId: '',
     batchId: initialData?.batchId || '',
     quantity: initialData?.quantity || 0,
     reservedQuantity: initialData?.reservedQuantity || 0,
@@ -80,6 +83,9 @@ export default function InventoryStockForm({
     { size: 20 }
   );
 
+  const { product, error: productError, refetch: retryProduct } = useProductDetail(formData.productId);
+  const productReady = product?.id === formData.productId && !!product?.trackingType && !productError;
+  const serialRequired = productReady && requiresSerial(product.trackingType);
   // Auto-calculate availableQuantity and stockValue
   useEffect(() => {
     const qty = Number(formData.quantity) || 0;
@@ -113,6 +119,8 @@ export default function InventoryStockForm({
       if (name === 'warehouseId') {
         next.locationId = ''; // Clear location if warehouse changes
       }
+      if (name === 'productId' || name === 'batchId') next.serialId = '';
+      if (name === 'productId') next.batchId = '';
       if (name === 'productId' && option) {
         next.uomId = option.uomId; // Store uomId from selected product
       }
@@ -134,6 +142,11 @@ export default function InventoryStockForm({
     if (formData.reservedQuantity > formData.quantity) newErrors.reservedQuantity = 'Cannot exceed physical quantity';
     if (formData.averageCost < 0) newErrors.averageCost = 'Cannot be negative';
 
+    if (!productReady) newErrors.productId = 'Select a product with verified tracking details.';
+    if (serialRequired && !formData.serialId) {
+      newErrors.serialId = 'Choose a serial for this product and batch.';
+    }
+    if (serialRequired && formData.quantity !== 1) newErrors.quantity = 'Enter one unit for this serial.';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -141,7 +154,7 @@ export default function InventoryStockForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (validate()) {
-      onSubmit(formData);
+      onSubmit({ ...formData, uomId: formData.uomId || product.baseUomId, serialId: serialRequired ? formData.serialId : null });
     }
   };
 
@@ -150,13 +163,17 @@ export default function InventoryStockForm({
       <div className="flex-1 overflow-y-auto px-4 py-5 space-y-5">
         
         <div className="p-3 bg-amber-50 text-amber-800 rounded-lg border border-amber-100 text-[11px] mb-4">
-          <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertCircle size={14}/> Manual Adjustment Warning</p>
+          <p className="font-semibold mb-1 flex items-center gap-1.5"><AlertCircle size={14}/> Opening stock</p>
           <p>
-            You are manually modifying the live stock ledger. This action bypasses standard inventory movements (GRN, Transfers) and should only be used for corrections or initial imports.
+            Use this form for initial balances only. Use a stock adjustment to correct a count.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {productError && <button type="button" onClick={() => retryProduct().catch(() => {})}>Retry product details</button>}
+          {serialRequired && <SerialPicker key={formData.productId} entry={formData}
+            onSelect={id => handleSelectChange('serialId', id)} />}
+          {errors.serialId && <p role="alert">{errors.serialId}</p>}
           {/* Product ID */}
           <div>
             <ComboBox

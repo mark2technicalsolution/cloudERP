@@ -28,7 +28,7 @@ export function useOpeningStockList(filter = {}, pageable = {}, options = {}) {
   const { data: responseData, isLoading, error, refetch, isFetching } = useApiQuery(
     openingStocksApi.getList,
     params,
-    options
+    { ...options, withSignal: true }
   );
 
   // getList returns full response.data: { success, data[], pagination }
@@ -71,19 +71,4 @@ export function useOpeningStockDetail(id, options = {}) {
  */
 export function useOpeningStockCreate(options = {}) {
   return useApiMutation(openingStocksApi.create, options);
-}
-
-/**
- * Update an existing opening stock.
- * Call with: mutateAsync([id, payload])
- */
-export function useOpeningStockUpdate(options = {}) {
-  return useApiMutation(openingStocksApi.update, options);
-}
-
-/**
- * Delete an opening stock (soft delete).
- */
-export function useOpeningStockDelete(options = {}) {
-  return useApiMutation(openingStocksApi.delete, options);
 }

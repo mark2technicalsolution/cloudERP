@@ -73,7 +73,11 @@ describe('ModuleTabs Automation-Aware Tab Resolver Test Suite', () => {
     ];
 
     const resolved = resolveTabAutomations(activeWorkflows);
-    purchaseTabs.forEach((tab) => {
+    // The AP payment event belongs to Payments. The separate voucher tab has no event in this fixture.
+    assert.equal(resolved['payment-vouchers'], undefined);
+    const apTabs = purchaseTabs.filter(tab => tab.key !== 'payment-vouchers');
+    assert.equal(apTabs.length, 7);
+    apTabs.forEach((tab) => {
       assert.equal(resolved[tab.key]?.count, 1, `Expected 1 active automation for tab ${tab.key}`);
     });
     assert.equal(resolved['purchase-orders'].workflows[0].name, 'ERP Purchase Order Approval Flow');

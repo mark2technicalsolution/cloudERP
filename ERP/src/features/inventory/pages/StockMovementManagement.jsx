@@ -7,20 +7,14 @@ import {
 } from 'lucide-react';
 import { 
   useStockMovementList, 
-  useStockMovementDelete, 
-  useStockMovementCreate, 
-  useStockMovementUpdate 
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
-import { confirmDialog } from '../../../utils/confirmDialog';
 import RequirePermission from '../../../components/common/RequirePermission';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
-import Modal from '../../../components/common/Modal';
-import StockMovementForm from '../components/StockMovementForm';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useRoutePath } from '../../../hooks/useRoutePath';
@@ -50,8 +44,6 @@ export default function StockMovementManagement() {
   const { buildPath } = useRoutePath();
 
   const [expandedRowId, setExpandedRowId] = useState(null);
-  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-  const [initialFormData, setInitialFormData] = useState(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
@@ -87,49 +79,9 @@ export default function StockMovementManagement() {
     { keepPreviousData: true }
   );
 
-  const createMutation = useStockMovementCreate();
-  const updateMutation = useStockMovementUpdate();
-  const deleteMutation = useStockMovementDelete();
 
-  const handleOpenFormModal = (initialData = null) => {
-    if (initialData && initialData.nativeEvent) {
-      initialData = null;
-    }
-    setInitialFormData(initialData);
-    setIsFormModalOpen(true);
-  };
 
-  const handleCreateSubmit = async (payload) => {
-    try {
-      if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Movement header updated successfully' }));
-      } else {
-        await createMutation.mutateAsync(payload);
-        dispatch(addAlert({ type: 'success', message: 'Movement header created successfully' }));
-      }
-      setIsFormModalOpen(false);
-      refetch();
-    } catch (error) {
-      dispatch(addAlert({ type: 'error', message: error.response?.data?.message || 'Operation failed' }));
-    }
-  };
 
-  const handleDelete = async (id) => {
-    confirmDialog(
-      'Delete Movement',
-      'Are you sure you want to delete this movement header? Associated lines may also be affected.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Movement deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error.response?.data?.message || 'Failed to delete movement' }));
-        }
-      }
-    );
-  };
 
   const handleReset = () => {
     resetFilters();
@@ -252,24 +204,6 @@ export default function StockMovementManagement() {
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
     },
-    {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'INVENTORY', action: 'UPDATE' },
-      onClick: (row) => handleOpenFormModal(row),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'INVENTORY', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
-    }
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (mov) => (
@@ -324,12 +258,7 @@ export default function StockMovementManagement() {
         description="Manage stock movement transaction headers and metadata"
         icon={ArrowLeftRight}
       >
-        <RequirePermission module="INVENTORY" action="CREATE">
-          <button onClick={() => handleOpenFormModal(null)} className="btn-primary flex items-center gap-2">
-            <Plus size={16} />
-            <span>New Movement</span>
-          </button>
-        </RequirePermission>
+        <span className="text-xs">Read only</span>
       </PageHeader>
 
       <ModuleTabs tabs={inventoryTabs} />
@@ -399,19 +328,6 @@ export default function StockMovementManagement() {
         />
       </div>
 
-      <Modal
-        isOpen={isFormModalOpen}
-        onClose={() => setIsFormModalOpen(false)}
-        title={initialFormData ? 'Edit Movement Header' : 'New Movement Header'}
-        maxWidth="max-w-2xl"
-      >
-        <StockMovementForm
-          initialData={initialFormData}
-          onSubmit={handleCreateSubmit}
-          onCancel={() => setIsFormModalOpen(false)}
-          isLoading={createMutation.isLoading || updateMutation.isLoading}
-        />
-      </Modal>
 
       <ExportModal
         isOpen={isExportModalOpen}

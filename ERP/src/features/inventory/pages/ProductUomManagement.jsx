@@ -87,7 +87,7 @@ export default function ProductUomManagement() {
   const handleCreateSubmit = async (payload) => {
     try {
       if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
+        await updateMutation.mutateAsync({ id: initialFormData.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Product UOM updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);
@@ -101,21 +101,19 @@ export default function ProductUomManagement() {
     }
   };
 
-  const handleDelete = (id, e) => {
+  const handleDelete = async (id, e) => {
     if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Product UOM',
-      'Are you sure you want to delete this Unit of Measure? This action cannot be undone.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Product UOM deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete UOM' }));
-        }
-      }
-    );
+    if (!await confirmDialog({
+      title: 'Delete Product UOM',
+      message: 'Are you sure you want to delete this Unit of Measure? This action cannot be undone.'
+    })) return;
+    try {
+      await deleteMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Product UOM deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete UOM' }));
+    }
   };
 
   const columns = useMemo(() => [

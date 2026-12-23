@@ -1,4 +1,5 @@
-import apiClient from '../common/client';
+import { collectPages } from '../../utils/reportPages.js';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Opening Stock API service — Inventory module.
@@ -18,7 +19,26 @@ export const openingStocksApi = {
    * @param {Object} filter   - Filter fields
    * @param {Object} pageable - { page (0-indexed), size, sort[] }
    */
-  getList: async (filter = {}, pageable = {}) => {
+  getList: async (filter = {}, pageable = {}, config = {}) => {
+    if (!filter.openingStockNo && !filter.status && !filter.warehouseId) {
+      return openingStocksApi.getPage(filter, pageable, config);
+    }
+    // B05 ignores predicates. Verify matches across the company before paging.
+    const rows = await collectPages(page => openingStocksApi.getPage(filter,
+      { ...pageable, page, size: 100 }, config), config.signal);
+    const matches = rows.filter(row =>
+      (!filter.openingStockNo || String(row.openingStockNo ?? '').toLowerCase().includes(filter.openingStockNo.trim().toLowerCase())) &&
+      (!filter.status || row.status === filter.status) &&
+      (!filter.warehouseId || row.warehouseId === filter.warehouseId));
+    const { page = 0, size = 10 } = pageable;
+    const start = page * size;
+    return {
+      data: matches.slice(start, start + Number(size)),
+      pagination: { page, size, totalElements: matches.length, totalPages: Math.ceil(matches.length / size) }
+    };
+  },
+
+  getPage: async (filter, pageable, config) => {
     const params = new URLSearchParams();
 
     // Filter fields
@@ -42,7 +62,7 @@ export const openingStocksApi = {
       sorts.forEach(s => params.append('pageable.sort', s));
     }
 
-    const response = await apiClient.get(`/api/inventory/opening-stocks?${params.toString()}`);
+    const response = await apiClient.get(`/api/inventory/opening-stocks?${params.toString()}`, config);
     return response.data;
   },
 
@@ -73,29 +93,4 @@ export const openingStocksApi = {
     return response.data?.data || response.data;
   },
 
-  /**
-   * Update an existing opening stock document.
-   * PUT /api/inventory/opening-stocks/{id}
-   */
-  update: async ([id, data]) => {
-    const fields = {
-      openingStockNo: data.openingStockNo,
-      openingDate: data.openingDate,
-      warehouseId: data.warehouseId,
-      status: data.status,
-      remarks: data.remarks,
-      lines: data.lines || []
-    };
-    const response = await apiClient.put(`/api/inventory/opening-stocks/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
-   * Delete an opening stock document (soft delete).
-   * DELETE /api/inventory/opening-stocks/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/opening-stocks/${id}`);
-    return response.data?.data || response.data;
-  }
 };

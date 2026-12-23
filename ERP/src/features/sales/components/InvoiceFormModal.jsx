@@ -1,3 +1,6 @@
+import { formatCurrency } from '../../../utils/formatters.js';
+import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
+import { draftKey, invoiceAmounts, saleSession } from '../invoiceSale';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Plus, Trash2, Package, AlertCircle, Printer, Loader2 } from 'lucide-react';
@@ -28,10 +31,36 @@ import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
 
 
-export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialData, isSubmitting }) {
+export default function InvoiceFormModal(props) {
+  const auth = useSelector(state => state.auth);
+  const companyId = useParams().companyId || auth.activeCompanyId || JSON.parse(localStorage.getItem('selected_company'))?.id || JSON.parse(localStorage.getItem('auth_user'))?.companyCode;
+  const authUser = auth.user || JSON.parse(localStorage.getItem('auth_user')) || {};
+  const user = authUser.id || authUser.userId || authUser.sub || authUser.username || authUser.email;
+  const key = draftKey(companyId, user, props.initialData?.id || props.initialData || 'new');
+  if (!props.isOpen) return null;
+  return <InvoiceEditor key={key || companyId} {...props} storageKey={key} companyId={companyId} authUser={authUser} />;
+}
+
+function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source, isSubmitting, companyId, authUser, storageKey }) {
   const dispatch = useDispatch();
-  const companyId = useParams().companyId || JSON.parse(localStorage.getItem("selected_company"))?.id || JSON.parse(localStorage.getItem("auth_user"))?.companyCode;
-  const authUser = JSON.parse(localStorage.getItem("auth_user")) || {};
+  const zone = useSelector(selectBusinessZone);
+  const [initialData] = useState(source);
+  const [sale] = useState(saleSession);
+  const [draft, setDraft] = useState(() => {
+    try {
+      const value = storageKey && JSON.parse(sessionStorage.getItem(storageKey));
+      if (value?.formData && Array.isArray(value.items)) return value;
+    } catch { /* Storage may be unavailable. */ }
+    return null;
+  });
+  const restoreChecked = useRef(false);
+  const [dirty, setDirty] = useState(false);
+  const retained = useRef(false);
+  const [saved, setSaved] = useState(null);
+  useEffect(() => {
+    const opener = document.activeElement;
+    return () => { if (opener instanceof HTMLElement) opener.focus(); };
+  }, []);
   const isSystemAdmin = authUser?.roles?.includes('ROLE_SYSTEM_ADMIN') || authUser?.roles?.includes('ROLE_SUPER_ADMIN') || authUser?.role === 'SYSTEM_ADMIN';
 
   const { data: customersData, refetch: refetchCustomers } = useGetActiveCustomersQuery(companyId, { skip: !isOpen });
@@ -163,7 +192,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
   }, [isOpen]);
 
   useEffect(() => {
-    if (!isOpen || initialData?.id) return;
+    if (!isOpen || initialData?.id || draft) return;
 
     if (!defaultsInitializedRef.current.pt && paymentTermsList.length > 0) {
       const defaultPt = paymentTermsList.find(pt => pt.isDefault === true || pt.default === true);
@@ -309,53 +338,6 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
     };
   }, [previewPdfUrl]);
 
-  const handlePrint = async () => {
-    setFormError('');
-    let currentInvoiceId = initialData?.id || initialData?.invoiceId;
-
-    if (!currentInvoiceId) {
-      const payload = validateAndBuildPayload();
-      if (!payload) return;
-
-      setIsPrinting(true);
-      setPrintStatus('Creating invoice...');
-
-      try {
-        currentInvoiceId = await onSubmit(payload, { print: true });
-        if (!currentInvoiceId) {
-          throw new Error('No invoice ID returned from creation');
-        }
-      } catch (err) {
-        setIsPrinting(false);
-        setPrintStatus('');
-        return; // Parent handles the error alert
-      }
-    }
-
-    setPrintStatus('Preparing print...');
-    setIsPrinting(true);
-
-    try {
-      const response = await salesInvoicesApi.downloadPdf(currentInvoiceId, companyId);
-      const blob = new Blob([response.data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-
-      setPreviewPdfUrl(url);
-      setPreviewInvoiceNo(formData.invoiceNumber || currentInvoiceId);
-      setIsPreviewOpen(true);
-    } catch (err) {
-      console.error('Print error:', err);
-      if (!initialData) {
-        setFormError('Invoice created successfully, but PDF could not be prepared for printing.');
-      } else {
-        setFormError('Failed to fetch invoice PDF for printing.');
-      }
-    } finally {
-      setIsPrinting(false);
-      setPrintStatus('');
-    }
-  };
-
   const [formData, setFormData] = useState({
     customerId: '',
     deliveryAddressId: '',
@@ -369,8 +351,8 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
     },
     saveNewDeliveryAddress: false,
     invoiceNumber: '',
-    invoiceDate: new Date().toISOString().split('T')[0],
-    dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    invoiceDate: businessDate(zone),
+    dueDate: businessDate(zone, 30),
     invoiceCurrency: 'INR',
     exchangeRate: 1,
     placeOfSupplyStateId: '',
@@ -397,9 +379,9 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
   const { data: selectedCustomerData } = useGetCustomerByIdQuery({ id: formData.customerId, companyId }, { skip: !formData.customerId });
   const detailedCustomer = selectedCustomerData?.data || selectedCustomerData;
   const currentCustomer = detailedCustomer || activeCustomer;
-  const rawAddresses = currentCustomer?.addresses || [];
 
   const customerAddresses = useMemo(() => {
+    const rawAddresses = currentCustomer?.addresses || [];
     if (rawAddresses.length > 0) {
       return rawAddresses.map(a => ({ ...a, id: a.id || 'MASTER_ADDRESS' }));
     }
@@ -416,11 +398,12 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
       }];
     }
     return [];
-  }, [rawAddresses, currentCustomer]);
+  }, [currentCustomer]);
 
   // Track customer change to trigger auto-fill
   useEffect(() => {
     if (!formData.customerId || !currentCustomer) return;
+    if (draft?.formData.customerId === formData.customerId) return;
 
     // 1. Auto-select Delivery Address
     if (customerAddresses.length > 0) {
@@ -520,6 +503,20 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
 
   useEffect(() => {
     if (isOpen) {
+      if (draft && !restoreChecked.current) {
+        restoreChecked.current = true;
+        if (!window.confirm('Restore the unsaved invoice in this company? Cancel discards this draft.')) {
+          try { sessionStorage.removeItem(storageKey); } catch { /* Storage disabled. */ }
+          setDraft(null);
+          return;
+        }
+      }
+      if (draft) {
+        setFormData(draft.formData);
+        setItems(draft.items);
+        setDirty(true);
+        return;
+      }
       if (initialData) {
         setFormData({
           customerId: initialData.customerId || '',
@@ -534,10 +531,10 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
           },
           saveNewDeliveryAddress: false,
           invoiceNumber: initialData.invoiceNumber || '',
-          invoiceDate: initialData.invoiceDate || new Date().toISOString().split('T')[0],
-          dueDate: initialData.dueDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          invoiceDate: initialData.invoiceDate || businessDate(zone),
+          dueDate: initialData.dueDate || businessDate(zone, 30),
           invoiceCurrency: initialData.invoiceCurrency || 'INR',
-          exchangeRate: initialData.exchangeRate || 1,
+          exchangeRate: initialData.exchangeRate ?? 1,
           placeOfSupplyStateId: initialData.placeOfSupplyStateId || initialData.placeOfSupply || '',
           transporter: initialData.transporter || '',
           transportDocNo: initialData.transportDocNo || '',
@@ -549,9 +546,9 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
           deliveryTerms: initialData.deliveryTerms || '',
           termsConditionId: initialData.termsConditionId || (initialData.termsAndConditions ? 'CUSTOM' : ''),
           termsAndConditions: initialData.termsAndConditions || '',
-          receivedAmount: initialData.receivedAmount || 0,
-          freightCharges: initialData.freightCharges || 0,
-          otherCharges: initialData.otherCharges || 0
+          receivedAmount: initialData.receivedAmount ?? 0,
+          freightCharges: initialData.freightCharges ?? 0,
+          otherCharges: initialData.otherCharges ?? 0
         });
 
         const rawItems = initialData.items || initialData.lineItems || [];
@@ -566,9 +563,9 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
             hsnSacCode: i.hsnSacCode || i.hsnSacMaster?.code || '',
             itemName: i.itemName || '',
             description: i.description || '',
-            quantity: i.quantity || 1,
-            unitPrice: i.unitPrice || 0,
-            discountPercentage: i.discountPercentage || 0,
+            quantity: i.quantity ?? 1,
+            unitPrice: i.unitPrice ?? 0,
+            discountPercentage: i.discountPercentage ?? 0,
             unit: i.unit || 'PCS'
           })));
         } else {
@@ -588,8 +585,8 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
           },
           saveNewDeliveryAddress: false,
           invoiceNumber: '',
-          invoiceDate: new Date().toISOString().split('T')[0],
-          dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+          invoiceDate: businessDate(zone),
+          dueDate: businessDate(zone, 30),
           invoiceCurrency: 'INR',
           exchangeRate: 1,
           placeOfSupplyStateId: '',
@@ -610,9 +607,28 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
         setItems([{ id: Date.now(), itemId: '', warehouseId: '', locationId: '', batchId: '', hsnSacId: '', itemName: '', description: '', quantity: 1, unitPrice: 0, discountPercentage: 0, unit: 'PCS' }]);
       }
     }
-  }, [isOpen, initialData]);
+  }, [isOpen, initialData, draft]);
+
+  useEffect(() => {
+    if (!dirty || sale.saved) return;
+    retained.current = false;
+    try {
+      if (storageKey) {
+        sessionStorage.setItem(storageKey, JSON.stringify({ formData, items }));
+        retained.current = true;
+      }
+    } catch { /* Warn before closing an unsaved draft. */ }
+    const warn = event => {
+      if (sale.saved) return;
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty, formData, items, storageKey, sale]);
 
   const handleAddItem = () => {
+    setDirty(true);
     setItems(prevItems => [
       ...prevItems,
       { id: Date.now() + Math.random(), itemId: '', warehouseId: '', locationId: '', batchId: '', hsnSacId: '', hsnSacCode: '', itemName: '', description: '', quantity: 1, unitPrice: 0, discountPercentage: 0, unit: 'PCS' }
@@ -794,37 +810,11 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
     }
   }, [resolvedBuyerStateCode, companyStateCode, allHsnSacs, gstSlabs]);
 
-  const calculatedTotals = useMemo(() => {
-    let subtotal = 0;
-    let tax = 0;
-
-    items.forEach(item => {
-      const qty = parseFloat(item.quantity) || 0;
-      const price = parseFloat(item.unitPrice) || 0;
-      const discPct = parseFloat(item.discountPercentage) || 0;
-      const grossAmount = qty * price;
-      const discAmt = (grossAmount * discPct) / 100;
-      subtotal += (grossAmount - discAmt);
-      tax += (parseFloat(item.taxAmount) || 0);
-    });
-
-    const freight = parseFloat(formData.freightCharges) || 0;
-    const other = parseFloat(formData.otherCharges) || 0;
-
-    const totalBeforeRoundOff = subtotal + freight + other + tax;
-    const grandTotal = Math.round(totalBeforeRoundOff);
-    const roundOff = grandTotal - totalBeforeRoundOff;
-
-    return {
-      taxableAmount: subtotal,
-      subtotal,
-      tax,
-      roundOff,
-      grandTotal
-    };
-  }, [items, formData.freightCharges, formData.otherCharges]);
+  const amounts = invoiceAmounts(formData, items);
+  const calculatedTotals = amounts.totals;
 
   const handleRemoveItem = (id) => {
+    setDirty(true);
     setItems(prevItems => {
       let nextItems = prevItems.filter(item => item.id !== id);
       if (nextItems.length === 0) {
@@ -840,6 +830,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
       return;
     }
 
+    setDirty(true);
     setItems(prevItems => {
       let nextItems = prevItems.map(item => {
         if (item.id === id) {
@@ -858,10 +849,6 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
                 updatedItem.itemName = selectedProduct.productName || selectedProduct.name || '';
                 updatedItem.description = selectedProduct.description || selectedProduct.productName || '';
                 updatedItem.unitPrice = Number(selectedProduct.sellingPrice ?? selectedProduct.standardCost ?? 0);
-                if (!updatedItem.quantity || Number(updatedItem.quantity) <= 0) {
-                  updatedItem.quantity = 1;
-                }
-                updatedItem.discountPercentage = updatedItem.discountPercentage || 0;
                 updatedItem.unit = selectedProduct.baseUomCode || selectedProduct.unit || 'PCS';
 
                 const rawHsnCode = selectedProduct.hsnSacCode || selectedProduct.hsnSac?.code || '';
@@ -962,12 +949,9 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
       validationErrors.termsAndConditions = 'Custom terms & conditions are required';
     }
 
-    const validItems = items.filter(i => i.itemId && String(i.itemId).trim() !== '');
-    if (validItems.length === 0) { validationErrors.items = 'Please select a product for the invoice.'; }
-
-    if (validItems.some(i => parseFloat(i.quantity) <= 0 || parseFloat(i.unitPrice) < 0 || parseFloat(i.discountPercentage) < 0 || parseFloat(i.discountPercentage) > 100)) {
-      validationErrors.items = 'Please fill all line item details correctly, including Quantity > 0, Price >= 0, and Disc % between 0-100.';
-    }
+    const validItems = amounts.lines;
+    if (!validItems.length) validationErrors.items = 'Please select a product for the invoice.';
+    Object.assign(validationErrors, amounts.errors);
 
     if (formData.deliveryAddressId === 'NEW') {
       const { addressLine1, city, gstStateId, country, postalCode } = formData.newDeliveryAddress || {};
@@ -976,12 +960,6 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
         validationErrors.deliveryAddressId = 'Please fill all required fields for the New Delivery Address (Street, City, State, Country, Postal Code).';
       }
     }
-
-    const exchangeRateVal = parseFloat(formData.exchangeRate);
-    if (!exchangeRateVal || exchangeRateVal <= 0) { validationErrors.exchangeRate = 'Exchange Rate must be greater than 0.'; }
-
-    const receivedAmountVal = parseFloat(formData.receivedAmount) || 0;
-    if (isNaN(receivedAmountVal) || receivedAmountVal < 0) { validationErrors.receivedAmount = 'Received Amount must be 0 or greater.'; }
 
     if (formData.invoiceDate && formData.dueDate) {
       if (new Date(formData.dueDate) < new Date(formData.invoiceDate)) {
@@ -1003,10 +981,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
       invoiceDate: formData.invoiceDate,
       dueDate: formData.dueDate,
       invoiceCurrency: formData.invoiceCurrency || 'INR',
-      exchangeRate: exchangeRateVal,
-      receivedAmount: receivedAmountVal,
-      freightCharges: Number(formData.freightCharges || 0),
-      otherCharges: Number(formData.otherCharges || 0),
+      ...amounts.fields,
       placeOfSupplyStateId: formData.placeOfSupplyStateId,
       transporter: formData.transporter || null,
       transportDocNo: formData.transportDocNo || null,
@@ -1027,9 +1002,9 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
           hsnSacCode: cleanHsn,
           itemName: item.itemName || null,
           description: item.description || null,
-          quantity: parseFloat(item.quantity) || 1,
-          unitPrice: parseFloat(item.unitPrice) || 0,
-          discountPercentage: parseFloat(item.discountPercentage) || 0,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          discountPercentage: item.discountPercentage,
           unit: item.unit || 'PCS',
           warehouseId: isUuid(item.warehouseId) ? item.warehouseId : null,
           locationId: isUuid(item.locationId) ? item.locationId : null
@@ -1059,32 +1034,65 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
     return { data: invoiceData };
   };
 
-  const submitRef = useRef(null);
-  const invoiceShortcuts = useMemo(() => (isOpen ? {
-    SAVE_ACTIVE_FORM: () => submitRef.current?.(),
-    EXIT_OR_CLOSE: () => onClose?.(),
-    QUICK_CREATE_MASTER: () => setIsAddCustomerOpen(true),
-  } : {}), [isOpen, onClose]);
-  useKeyboardShortcuts(invoiceShortcuts, { priority: 10 });
-
-  const handleSubmit = (e) => {
-    if (e) e.preventDefault();
-    setFormError('');
-    const payload = validateAndBuildPayload();
-    if (!payload) return;
-
-    onSubmit(payload, { downloadPdf: downloadPdfFlag, sendEmail: sendEmailFlag }, calculatedTotals);
+  const finish = () => onSaved ? onSaved(sale.saved) : onClose();
+  const requestClose = () => {
+    if (sale.busy || isSubmitting) return;
+    if (isPreviewOpen) return setIsPreviewOpen(false);
+    if (sale.saved) return finish();
+    if (dirty && !window.confirm(retained.current
+      ? 'Close invoice? Your draft will reopen in this tab.'
+      : 'Draft storage unavailable. Close and lose your changes?')) return;
+    onClose();
   };
-  submitRef.current = handleSubmit;
 
+  const handleSubmit = async (print = false) => {
+    if (sale.busy || isSubmitting || isPreviewOpen || (sale.saved && !print)) return;
+    const payload = sale.saved ? null : validateAndBuildPayload();
+    if (!sale.saved && !payload) return;
+    setFormError('');
+    setIsPrinting(true);
+    setPrintStatus('');
+    try {
+      await sale.submit(async () => {
+        const invoice = await onSubmit(payload, { print, downloadPdf: !print && downloadPdfFlag, sendEmail: !print && sendEmailFlag });
+        setSaved(invoice);
+        setDirty(false);
+        try { if (storageKey) sessionStorage.removeItem(storageKey); } catch { /* Storage disabled. */ }
+        return invoice;
+      }, print ? async id => {
+        const response = await salesInvoicesApi.downloadPdf(id, companyId);
+        const blob = new Blob([response.data], { type: 'application/pdf' });
+        setPreviewPdfUrl(window.URL.createObjectURL(blob));
+        setPreviewInvoiceNo(sale.saved.invoiceNumber || id);
+        setIsPreviewOpen(true);
+      } : null);
+      if (!print && sale.saved?.id) finish();
+    } catch {
+      if (sale.saved) setPrintStatus('Could not prepare the PDF. Retry printing this saved invoice.');
+      // The create wrapper reports any write error and leaves the draft open.
+    } finally {
+      setIsPrinting(false);
+    }
+  };
 
+  const invoiceShortcuts = {
+    SAVE_ACTIVE_FORM: () => handleSubmit(),
+    EXIT_OR_CLOSE: requestClose,
+    QUICK_CREATE_MASTER: () => { if (!sale.busy && !sale.saved) setIsAddCustomerOpen(true); },
+  };
+  useKeyboardShortcuts(invoiceShortcuts, { priority: 11 });
+
+  const editForm = update => {
+    setDirty(true);
+    setFormData(update);
+  };
 
   const handleFieldChange = (key, value) => {
     if (key === 'downloadPdf') { setDownloadPdfFlag(value); return; }
     if (key === 'sendEmail') { setSendEmailFlag(value); return; }
     if (key === 'customerId') {
       const activeCust = customers.find(c => String(c.id) === String(value));
-      setFormData(prev => {
+      editForm(prev => {
         const next = {
           ...prev,
           customerId: value,
@@ -1099,7 +1107,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
       });
       return;
     }
-    setFormData(prev => ({ ...prev, [key]: value }));
+    editForm(prev => ({ ...prev, [key]: value }));
   };
 
   const selectField = (field, options, placeholder, onValueChange = null, customKey = null, isLoading = false, isError = false) => {
@@ -1130,7 +1138,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
         return (
           <div className="flex flex-col gap-1 w-full">
             {field.label && (
-              <label className="block text-[10px] font-semibold text-zinc-700 mb-0.5">
+              <label className="block transaction-label font-semibold mb-0.5">
                 {field.label}{field.required ? ' *' : ''}
               </label>
             )}
@@ -1147,19 +1155,19 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
                   if (customKey) {
                     if (val === 'CUSTOM') {
                       if (setFormValue) setFormValue(customKey, '');
-                      setFormData(prev => ({ ...prev, [field.key]: val, [customKey]: '' }));
+                      editForm(prev => ({ ...prev, [field.key]: val, [customKey]: '' }));
                     } else {
                       const selected = selectOptions.find(opt => String(opt.value) === String(val));
                       const textVal = selected?.text || selected?.label || '';
                       if (setFormValue) setFormValue(customKey, textVal);
-                      setFormData(prev => ({ ...prev, [field.key]: val, [customKey]: textVal }));
+                      editForm(prev => ({ ...prev, [field.key]: val, [customKey]: textVal }));
                     }
                   }
                 }
               }}
               disabled={disabled || isLoading}
               className="w-full"
-              buttonClassName="w-full h-8 px-2.5 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10"
+              buttonClassName="transaction-field w-full flex items-center justify-between rounded-md border px-2.5"
             />
             {currentVal === 'CUSTOM' && customKey && (
               <div className="flex flex-col gap-1 mt-1">
@@ -1167,16 +1175,16 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
                   value={currentCustom}
                   onChange={e => {
                     if (setFormValue) setFormValue(customKey, e.target.value);
-                    setFormData(prev => ({ ...prev, [customKey]: e.target.value }));
+                    editForm(prev => ({ ...prev, [customKey]: e.target.value }));
                   }}
                   disabled={disabled}
                   placeholder={`Enter custom ${field.label?.toLowerCase() || 'terms'}...`}
-                  className={`w-full h-auto py-2 px-2.5 border rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] outline-none focus:ring-1 disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184] resize-y min-h-[60px] ${customError
+                  className={`w-full h-auto py-2 px-2.5 border rounded-md transaction-field outline-none focus:ring-1 disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184] resize-y min-h-[60px] ${customError
                     ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
                     : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 focus:ring-zinc-900/10'
                     }`}
                 />
-                {customError && <p className="text-[8px] text-rose-500">{customError}</p>}
+                {customError && <p className="transaction-text text-rose-500">{customError}</p>}
               </div>
             )}
           </div>
@@ -1194,7 +1202,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
           return {
             ...field,
             render: ({ value, setValue, disabled }) => (
-              <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[10px]" />
+              <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-36 transaction-field" />
             )
           };
         }
@@ -1215,7 +1223,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
                     <CustomerCombobox
                       value={formData.customerId}
                       onChange={(val, custObj) => {
-                        setFormData(prev => {
+                        editForm(prev => {
                           const next = { ...prev, customerId: val, deliveryAddressId: '' };
                           const targetCust = custObj || customers.find(c => String(c.id) === String(val));
                           if (targetCust?.gstin && gstStates.length > 0) {
@@ -1238,12 +1246,12 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
                 ...f,
                 render: () => (
                   <div className="space-y-2">
-                    <label className="block text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] mb-1">Delivery Address</label>
+                    <label className="block transaction-label font-semibold mb-1">Delivery Address</label>
                     <CustomSelect
                       className="w-full"
-                      buttonClassName="w-full h-8 px-2.5 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10"
+                      buttonClassName="transaction-field w-full flex items-center justify-between rounded-md border px-2.5"
                       value={formData.deliveryAddressId || ''}
-                      onChange={(e) => setFormData(prev => ({ ...prev, deliveryAddressId: e.target.value }))}
+                      onChange={(e) => editForm(prev => ({ ...prev, deliveryAddressId: e.target.value }))}
                       disabled={!formData.customerId}
                     >
                       <option value="">Select Delivery Address...</option>
@@ -1255,15 +1263,15 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
                       <option value="NEW">+ Add New Delivery Address</option>
                     </CustomSelect>
                     {formData.deliveryAddressId === 'NEW' && (
-                      <div className="mt-2 p-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-lg bg-zinc-50 dark:bg-[#161922] space-y-2">
-                        <input type="text" placeholder="Street Address *" className="input-field w-full h-7 text-[8px]" value={formData.newDeliveryAddress.addressLine1} onChange={e => setFormData(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, addressLine1: e.target.value } }))} />
-                        <input type="text" placeholder="Apt, Suite, etc. (Optional)" className="input-field w-full h-7 text-[8px]" value={formData.newDeliveryAddress.addressLine2} onChange={e => setFormData(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, addressLine2: e.target.value } }))} />
-                        <input type="text" placeholder="City *" className="input-field w-full h-7 text-[8px]" value={formData.newDeliveryAddress.city} onChange={e => setFormData(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, city: e.target.value } }))} />
-                        <CustomSelect className="w-full" buttonClassName="w-full h-7 px-2 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[8px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between" value={formData.newDeliveryAddress.gstStateId} onChange={e => setFormData(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, gstStateId: e.target.value } }))}>
+                      <div className="transaction-address">
+                        <input type="text" aria-label="Street Address *" placeholder="Street Address *" className="input-field w-full transaction-field" value={formData.newDeliveryAddress.addressLine1} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, addressLine1: e.target.value } }))} />
+                        <input type="text" aria-label="Apt, Suite, etc. (Optional)" placeholder="Apt, Suite, etc. (Optional)" className="input-field w-full transaction-field" value={formData.newDeliveryAddress.addressLine2} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, addressLine2: e.target.value } }))} />
+                        <input type="text" aria-label="City *" placeholder="City *" className="input-field w-full transaction-field" value={formData.newDeliveryAddress.city} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, city: e.target.value } }))} />
+                        <CustomSelect className="w-full" buttonClassName="transaction-field w-full flex items-center justify-between rounded-md border px-2.5" value={formData.newDeliveryAddress.gstStateId} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, gstStateId: e.target.value } }))}>
                           <option value="">Select State *</option>
                           {gstStates.map(s => <option key={s.id} value={s.id}>{s.displayName || `${s.stateCode} - ${s.stateName}`}</option>)}
                         </CustomSelect>
-                        <input type="text" placeholder="Postal Code *" className="input-field w-full h-7 text-[8px]" value={formData.newDeliveryAddress.postalCode} onChange={e => setFormData(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, postalCode: e.target.value } }))} />
+                        <input type="text" aria-label="Postal Code *" placeholder="Postal Code *" className="input-field w-full transaction-field" value={formData.newDeliveryAddress.postalCode} onChange={e => editForm(prev => ({ ...prev, newDeliveryAddress: { ...prev.newDeliveryAddress, postalCode: e.target.value } }))} />
                       </div>
                     )}
                   </div>
@@ -1275,12 +1283,12 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
                 ...f,
                 render: () => (
                   <div>
-                    <label className="block text-[8px] font-semibold text-zinc-700 dark:text-[#A0A6B5] mb-1">Place of Supply *</label>
+                    <label className="block transaction-label font-semibold mb-1">Place of Supply *</label>
                     <CustomSelect
                       className="w-full"
-                      buttonClassName="w-full h-8 px-2.5 border border-zinc-200 dark:border-[#2A2F3D] rounded-md bg-white dark:bg-[#1D212C] text-[10px] text-zinc-800 dark:text-[#E6E8EE] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10"
+                      buttonClassName="transaction-field w-full flex items-center justify-between rounded-md border px-2.5"
                       value={formData.placeOfSupplyStateId || ''}
-                      onChange={(e) => setFormData(prev => ({ ...prev, placeOfSupplyStateId: e.target.value }))}
+                      onChange={(e) => editForm(prev => ({ ...prev, placeOfSupplyStateId: e.target.value }))}
                       searchable={true}
                       comboInput={true}
                     >
@@ -1344,12 +1352,12 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
                 setValue(val);
                 if (val === 'CUSTOM') {
                   if (setFormValue) setFormValue('termsAndConditions', '');
-                  setFormData(prev => ({ ...prev, termsConditionId: val, termsAndConditions: '' }));
+                  editForm(prev => ({ ...prev, termsConditionId: val, termsAndConditions: '' }));
                 } else {
                   const selected = termsConditionsList.find(term => String(term.id) === String(val));
                   const textVal = selected?.content || selected?.description || selected?.title || selected?.name || '';
                   if (setFormValue) setFormValue('termsAndConditions', textVal);
-                  setFormData(prev => ({ ...prev, termsConditionId: val, termsAndConditions: textVal }));
+                  editForm(prev => ({ ...prev, termsConditionId: val, termsAndConditions: textVal }));
                 }
               },
               'termsAndConditions',
@@ -1391,6 +1399,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
       if (idx !== -1) handleItemChange(idx, field, value);
     },
     onAddItem: () => {
+      setDirty(true);
       setItems(prev => {
         const nextItems = [...prev, {
           id: Date.now() + Math.random(),
@@ -1406,9 +1415,10 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
     },
     summary: {
       ...invoiceFormConfig.summary,
-      rows: invoiceFormConfig.summary.rows.map(row =>
-        row.key === 'freightCharges' || row.key === 'otherCharges' || row.key === 'receivedAmount' ? { ...row, type: 'currency-input' } : row
-      )
+      rows: invoiceFormConfig.summary.rows.map(row => row.type === 'currency' && row.readOnly ? {
+        ...row,
+        render: ({ value }) => <output className="transaction-amount">{formatCurrency(value, formData.invoiceCurrency)}</output>
+      } : row)
     },
     footer: invoiceFormConfig.footer
   };
@@ -1427,19 +1437,33 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
 
   return createPortal(
     <>
-      <TransactionForm
+      <div className={source && !source.id ? 'transaction-view relative z-[410]' : 'transaction-view contents'}>
+      {saved ? (
+        <div className="fixed inset-0 z-[450] grid place-items-center bg-black/50">
+          <section role="dialog" aria-label="Saved invoice" className="rounded-lg bg-[var(--color-surface)] p-6 text-[var(--color-text-primary)]">
+            <h2 className="font-semibold">Invoice saved {saved.invoiceNumber || saved.id}</h2>
+            <p role="status">{saved.id ? printStatus : 'ID unavailable. Check the invoice list before continuing.'}</p>
+            <div className="mt-4 flex gap-4">
+              {saved.id && <button className="btn-primary" disabled={isPrinting} onClick={() => handleSubmit(true)}>Print invoice</button>}
+              <button disabled={isPrinting} onClick={requestClose}>Done</button>
+            </div>
+          </section>
+        </div>
+      ) : <TransactionForm
         config={transactionConfig}
         values={transactionValues}
         items={items}
         errors={errors}
         onChange={handleFieldChange}
         onSubmit={() => handleSubmit()}
-        onCancel={onClose}
-        onPrint={handlePrint}
-        loading={isSubmitting}
+        onCancel={requestClose}
+        onPrint={() => handleSubmit(true)}
+        loading={isSubmitting || isPrinting}
+        disabled={isSubmitting || isPrinting}
         mode={initialData?.id ? 'edit' : 'create'}
         context={{ companyId, customerAddresses, gstStates, paymentTermsList, deliveryTermsList, termsConditionsList, errors, values: transactionValues }}
-      />
+      />}
+      </div>
 
       <CustomerFormModal
         isOpen={isAddCustomerOpen}
@@ -1448,7 +1472,7 @@ export default function InvoiceFormModal({ isOpen, onClose, onSubmit, initialDat
           setIsAddCustomerOpen(false);
           await refetchCustomers();
           if (newCustomer?.id) {
-            setFormData(prev => ({ ...prev, customerId: newCustomer.id }));
+            editForm(prev => ({ ...prev, customerId: newCustomer.id }));
           }
         }}
         companyId={companyId}

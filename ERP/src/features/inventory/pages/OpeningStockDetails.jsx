@@ -1,15 +1,18 @@
+import SerialPicker from '../components/SerialPicker';
+import { requiresSerial } from '../stockEntry.js';
+import { useSelector } from 'react-redux';
+import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
 import React, { useState, useEffect, useMemo } from 'react';
 import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import { 
   ArrowLeft, Save, Plus, Trash2, PackageOpen, Info, AlertCircle 
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
+import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { 
   useOpeningStockDetail, 
   useOpeningStockCreate, 
-  useOpeningStockUpdate,
   useWarehouseList,
   useProductList
 } from '../../../api/inventory';
@@ -18,21 +21,20 @@ import useUrlFilters from '../../../hooks/useUrlFilters';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
 
 export default function OpeningStockDetails() {
+  const zone = useSelector(selectBusinessZone);
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { prefix } = useUrlFilters();
-  const currentUser = useAppSelector(state => state.auth?.user);
   
   const isNew = id === 'new';
 
   const { openingStock, isLoading: isFetching } = useOpeningStockDetail(isNew ? null : id);
   const createMutation = useOpeningStockCreate();
-  const updateMutation = useOpeningStockUpdate();
 
   const [formData, setFormData] = useState({
     openingStockNo: '',
-    openingDate: new Date().toISOString().split('T')[0],
+    openingDate: businessDate(zone),
     warehouseId: '',
     status: 'DRAFT',
     remarks: '',
@@ -125,6 +127,8 @@ export default function OpeningStockDetails() {
         newLines[index] = {
           ...newLines[index],
           productId: value,
+          serialId: null,
+          batchId: null,
           uomId: prod?.baseUomId || '',
           unitCost: cost,
           quantity: qty,
@@ -155,6 +159,16 @@ export default function OpeningStockDetails() {
       newErrors.lines = 'At least one line item is required.';
     } else {
       formData.lines.forEach((line, idx) => {
+        const selected = products.find(row => row.id === line.productId);
+        if (line.productId && !selected?.trackingType) {
+          newErrors.serial = 'Product tracking details unavailable. Select a verified product.';
+        }
+        if (line.serialId && formData.lines.some((other, j) => j !== idx && other.serialId === line.serialId)) {
+          newErrors.serial = 'Choose a different serial for each unit.';
+        }
+        if (requiresSerial(selected?.trackingType) && (!line.serialId || Number(line.quantity) !== 1)) {
+          newErrors.serial = 'Select one serial per unit for tracked products.';
+        }
         if (!line.productId) newErrors[`line_${idx}_productId`] = 'Product is required';
         if (!line.warehouseLocationId) newErrors[`line_${idx}_locationId`] = 'Location is required';
         if (Number(line.quantity) <= 0) newErrors[`line_${idx}_quantity`] = 'Must be > 0';
@@ -181,7 +195,6 @@ export default function OpeningStockDetails() {
         warehouseId: formData.warehouseId,
         status: formData.status || 'DRAFT',
         remarks: formData.remarks || '',
-        approvedBy: currentUser?.id,
         lines: formData.lines.map(line => ({
           productId: line.productId,
           warehouseLocationId: line.warehouseLocationId,
@@ -198,9 +211,6 @@ export default function OpeningStockDetails() {
         await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Opening Stock created successfully' }));
         navigate(`${prefix}inventory/opening-stocks`);
-      } else {
-        await updateMutation.mutateAsync([id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Opening Stock updated successfully' }));
       }
     } catch (error) {
       const backendData = error?.response?.data?.data;
@@ -213,7 +223,7 @@ export default function OpeningStockDetails() {
     }
   };
 
-  const isLoading = createMutation.isLoading || updateMutation.isLoading || (isFetching && !isNew);
+  const isLoading = createMutation.isLoading || (isFetching && !isNew);
 
   return (
     <div className="animate-fade-in pb-0 w-full">
@@ -258,7 +268,7 @@ export default function OpeningStockDetails() {
           </button>
           <button
             onClick={handleSubmit}
-            disabled={isLoading}
+            disabled={isLoading || !isNew}
             className="px-4 py-2 text-xs font-semibold text-white bg-zinc-900 border border-transparent rounded-lg hover:bg-zinc-800 transition-colors disabled:opacity-50 flex items-center gap-2 shadow-sm"
           >
             {isLoading ? (
@@ -266,7 +276,7 @@ export default function OpeningStockDetails() {
             ) : (
               <Save size={16} />
             )}
-            {isNew ? 'Create Document' : 'Save Changes'}
+            {isNew ? 'Create Document' : 'Read only'}
           </button>
         </div>
       </div>
@@ -410,6 +420,7 @@ export default function OpeningStockDetails() {
                     </tr>
                   </thead>
                   <tbody>
+                    {errors.serial && <tr><td colSpan={7} role="alert">{errors.serial}</td></tr>}
                     {formData.lines.map((line, index) => (
                     <tr key={index} className="border-b border-zinc-100 dark:border-[#2A2F3D] hover:bg-zinc-50/30 transition-colors group">
                       <td className="px-3 py-2 text-center text-xs font-medium text-zinc-400">
@@ -430,6 +441,10 @@ export default function OpeningStockDetails() {
                               </option>
                             ))}
                           </select>
+                          {isNew && requiresSerial(products.find(row => row.id === line.productId)?.trackingType) &&
+                            <SerialPicker key={line.productId} entry={line}
+                              onSelect={id => handleLineChange(index, 'serialId', id)} />}
+                          {!isNew && line.serialId && <small>{line.serialId}</small>}
                         </td>
                         <td className="px-3 py-2">
                           <select

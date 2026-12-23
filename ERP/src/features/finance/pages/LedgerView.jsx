@@ -1,3 +1,4 @@
+import { useReceiptRefresh } from '../../../hooks/useReceiptRefresh';
 import React from 'react';
 import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
@@ -25,7 +26,7 @@ const LedgerView = () => {
   // For a true ledger view, we often need all records to calculate a running balance properly,
   // or the backend should return the running balance. Since schema only shows the basic array,
   // we'll fetch with a large page size and calculate it on the fly.
-  const { data: ledgerData, isLoading } = useApiQuery(glJournalLinesApi.getLedgerByAccount, {
+  const { data: ledgerData, isLoading, refetch } = useApiQuery(glJournalLinesApi.getLedgerByAccount, {
     accountId,
     params: {
       page: 0,
@@ -34,6 +35,7 @@ const LedgerView = () => {
       sortDir: filters.sortDir || 'asc'
     }
   });
+  useReceiptRefresh(() => refetch());
 
   const lines = Array.isArray(ledgerData) ? ledgerData : (ledgerData?.content || ledgerData?.data?.content || []);
   

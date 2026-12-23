@@ -1,3 +1,4 @@
+import { postReceipt } from '../../../hooks/receiptPosting.js';
 /**
  * Workflow & Approvals data service.
  *
@@ -998,8 +999,6 @@ export const workflowActionsApi = {
     approve: (id) => apiClient.post(`/api/account/sales/invoices/${id}/approve`),
     reject: (id) => apiClient.post(`/api/account/sales/invoices/${id}/reject`),
     post: (id) => apiClient.post(`/api/account/sales/invoices/${id}/post`),
-    partialPayment: (id, paymentAmount) => apiClient.post(`/api/account/sales/invoices/${id}/partial-payment`, null, { params: { paymentAmount } }),
-    markPaid: (id, paymentAmount) => apiClient.post(`/api/account/sales/invoices/${id}/mark-paid`, null, { params: { paymentAmount } }),
     cancel: (id) => apiClient.post(`/api/account/sales/invoices/${id}/cancel`),
   },
   apInvoices: {
@@ -1014,7 +1013,7 @@ export const workflowActionsApi = {
     submit: (id) => apiClient.post(`/api/account/receipts/${id}/submit`),
     approve: (id) => apiClient.post(`/api/account/receipts/${id}/approve`),
     reject: (id) => apiClient.post(`/api/account/receipts/${id}/reject`),
-    post: (id) => apiClient.post(`/api/account/receipts/${id}/post`),
+    post: (id) => postReceipt(apiClient, id),
     reverse: (id) => apiClient.post(`/api/account/receipts/${id}/reverse`),
     cancel: (id) => apiClient.post(`/api/account/receipts/${id}/cancel`),
   },

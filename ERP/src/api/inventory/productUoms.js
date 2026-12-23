@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Product UOMs API service — Inventory module.
@@ -68,7 +68,7 @@ export const productUomsApi = {
    * Update an existing product UOM mapping.
    * PUT /api/inventory/product-uoms/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     const fields = {
       productId: data.productId,
       uomId: data.uomId,

@@ -1,3 +1,5 @@
+import { callbackDestination } from './sessionQuery.js';
+
 /**
  * Helper utilities for Organization-Specific Login
  */
@@ -76,23 +78,9 @@ export function evaluateLoginResult(loginResponse) {
   }
 
   if (data?.redirectUrl) {
-    let target = data.redirectUrl;
-    try {
-      const url = new URL(data.redirectUrl.startsWith('http') ? data.redirectUrl : `http://${data.redirectUrl}`);
-      target = url.pathname + url.search + url.hash;
-    } catch {
-      const match = data.redirectUrl.match(/\/auth\/callback.*$/);
-      if (match) target = match[0];
-    }
-    target = target.replace(/^(\/erp)+/i, '') || '/';
-    if (target.startsWith('/api/')) {
-      const codeParam = target.includes('?') ? target.substring(target.indexOf('?')) : '';
-      target = `/auth/callback${codeParam}`;
-    }
     return {
       type: 'REDIRECT_CALLBACK',
-      path: target,
-      rawUrl: data.redirectUrl,
+      path: callbackDestination(data.redirectUrl),
     };
   }
 

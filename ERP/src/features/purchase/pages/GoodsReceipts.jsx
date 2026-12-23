@@ -1,3 +1,4 @@
+import { receiptParams, receiptPage } from '../../../utils/reportPages.js';
 import React, { useState, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -6,7 +7,7 @@ import {
   Receipt, ArrowRight, Package, AlertCircle, Download
 } from 'lucide-react';
 import {
-  useGetGoodsReceiptsQuery,
+  useGetReceiptRegisterQuery,
   useConfirmGoodsReceiptMutation,
   useReverseGoodsReceiptMutation,
 } from '../../../api/purchase';
@@ -230,95 +231,17 @@ export default function GoodsReceipts() {
     return map;
   }, [warehousesData]);
 
-  const queryFilters = useMemo(() => {
-    const q = {};
-    if (debouncedSearch && debouncedSearch.trim()) q.search = debouncedSearch.trim();
-    if (filters.status) q.status = filters.status;
-    if (filters.grnDateFrom) q.grnDateFrom = filters.grnDateFrom;
-    if (filters.grnDateTo) q.grnDateTo = filters.grnDateTo;
-    return q;
-  }, [debouncedSearch, filters]);
-
-  const { data: apiResponse, isLoading, isFetching, refetch } = useGetGoodsReceiptsQuery({
-    companyId,
-    page,
-    size: pageSize,
-    ...queryFilters
-  });
+  const queryFilters = receiptParams(filters, debouncedSearch);
+  const { currentData: receipts = [], isLoading, isFetching, refetch, isError } = useGetReceiptRegisterQuery({
+    companyId, ...queryFilters
+  }, { skip: !companyId });
 
   const [confirmGrn, { isLoading: isConfirming }] = useConfirmGoodsReceiptMutation();
   const [reverseGrn, { isLoading: isReversing }] = useReverseGoodsReceiptMutation();
 
-  const rawList = apiResponse?.data?.content || apiResponse?.data || (Array.isArray(apiResponse) ? apiResponse : []);
-  const backendPage = apiResponse?.data?.page || apiResponse?.page || null;
-
-  // Client-side filtering fallback
-  const filteredList = useMemo(() => {
-    let list = Array.isArray(rawList) ? rawList : [];
-
-    if (debouncedSearch && debouncedSearch.trim()) {
-      const s = debouncedSearch.toLowerCase().trim();
-      list = list.filter(g =>
-        g.grnNumber?.toLowerCase().includes(s) ||
-        (g.purchaseOrder?.poNumber || g.poNumber)?.toLowerCase().includes(s) ||
-        (g.vendor?.vendorName || g.vendorName)?.toLowerCase().includes(s) ||
-        (g.warehouseName || warehouseMap[g.warehouseId])?.toLowerCase().includes(s)
-      );
-    }
-
-    if (filters.status) {
-      list = list.filter(g => (g.status || '').toUpperCase() === filters.status.toUpperCase());
-    }
-
-    if (filters.grnDateFrom) {
-      list = list.filter(g => g.grnDate && g.grnDate >= filters.grnDateFrom);
-    }
-
-    if (filters.grnDateTo) {
-      list = list.filter(g => g.grnDate && g.grnDate <= filters.grnDateTo);
-    }
-
-    if (filters.deliveryNote) {
-      const dn = filters.deliveryNote.toLowerCase().trim();
-      list = list.filter(g => g.deliveryNoteNumber?.toLowerCase().includes(dn));
-    }
-
-    if (filters.transporter) {
-      const tr = filters.transporter.toLowerCase().trim();
-      list = list.filter(g => g.transporterName?.toLowerCase().includes(tr) || g.vehicleNumber?.toLowerCase().includes(tr));
-    }
-
-    return list;
-  }, [rawList, debouncedSearch, filters, warehouseMap]);
-
-  // Client-side sorting fallback
-  const sortedList = useMemo(() => {
-    if (!sortBy) return filteredList;
-    return [...filteredList].sort((a, b) => {
-      let aVal = a[sortBy];
-      let bVal = b[sortBy];
-      if (sortBy === 'poNumber') aVal = a.purchaseOrder?.poNumber || a.poNumber;
-      if (sortBy === 'vendor') aVal = a.vendor?.vendorName || a.vendorName;
-      if (sortBy === 'itemsCount') aVal = Array.isArray(a.items) ? a.items.length : (a.itemsCount ?? 0);
-      if (sortBy === 'warehouse') aVal = a.warehouseName || warehouseMap[a.warehouseId] || '';
-
-      if (!aVal && !bVal) return 0;
-      if (!aVal) return 1;
-      if (!bVal) return -1;
-      if (typeof aVal === 'string') {
-        return sortOrder === 'desc'
-          ? bVal.localeCompare(aVal)
-          : aVal.localeCompare(bVal);
-      }
-      return sortOrder === 'desc' ? bVal - aVal : aVal - bVal;
-    });
-  }, [filteredList, sortBy, sortOrder, warehouseMap]);
-
-  const { totalElements, totalPages } = extractPaginationMeta(
-    apiResponse,
-    filteredList.length,
-    pageSize
-  );
+  const { rows: sortedList, totalElements, totalPages } = useMemo(() =>
+    receiptPage(receipts, filters, sortBy, sortOrder, warehouseMap, page, pageSize),
+    [receipts, filters, sortBy, sortOrder, warehouseMap, page, pageSize]);
 
   const handleConfirm = async (grn) => {
     const confirmed = await confirmDialog({
@@ -630,6 +553,7 @@ export default function GoodsReceipts() {
 
       {/* Main Content Area */}
  <div className="flex-1 overflow-hidden flex flex-col min-h-0 min-w-0">
+        {isError && <p role="alert">Could not load all receipts. <button onClick={() => refetch()}>Retry</button></p>}
         <DataTable
           selectable
           rowKey="id"
@@ -644,7 +568,7 @@ export default function GoodsReceipts() {
             }
           ]}
           columns={columns}
-          data={sortedList}
+          data={isError ? [] : sortedList}
           loading={isLoading}
           isRefreshing={isFetching}
 
@@ -708,7 +632,7 @@ export default function GoodsReceipts() {
           itemName="goods receipts"
 
           // Empty State
-          emptyMessage="No goods receipts found"
+          emptyMessage={isError ? 'Receipts unavailable' : 'No goods receipts found'}
           emptyDescription="Goods receipts can be created when purchase orders are approved and items are physically delivered to the warehouse."
         />
       </div>

@@ -189,9 +189,6 @@ export default function DebitNoteDetails() {
           <button onClick={() => window.print()} className="btn-secondary flex items-center gap-2">
             <Printer size={16} /> <span className="hidden sm:inline">Print</span>
           </button>
-          <button onClick={() => alert("Export PDF coming soon")} className="btn-secondary flex items-center gap-2">
-            <Download size={16} /> <span className="hidden sm:inline">Download</span>
-          </button>
           {master.status === 'DRAFT' && (
             <button onClick={handleEditClick} className="btn-primary flex items-center gap-2">
               <Edit size={16} /> Edit
@@ -213,9 +210,6 @@ export default function DebitNoteDetails() {
                   onClick={() => setShowMoreActions(false)}
                 />
                 <div className="absolute right-0 top-full mt-1 w-56 bg-white dark:bg-[#1D212C] rounded-xl shadow-xl border border-zinc-200 dark:border-[#2A2F3D] py-1.5 z-40">
-                  <button onClick={() => alert('Email functionality coming soon')} className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
-                    <Mail size={14} /> Email Debit Note
-                  </button>
                   <button onClick={() => navigate(buildPath('/accounts/masters/vendors'))} className="w-full text-left px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 flex items-center gap-2">
                     <Building2 size={14} /> View Vendor Ledger
                   </button>
@@ -349,10 +343,7 @@ export default function DebitNoteDetails() {
                 <Printer size={14} /> Print Debit Note
               </button>
               <button onClick={() => window.print()} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
-                <Download size={14} /> Export PDF
-              </button>
-              <button onClick={() => alert('Email functionality coming soon')} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
-                <Mail size={14} /> Email Vendor
+                <Download size={14} /> Print / Save as PDF
               </button>
               <button onClick={() => navigate(buildPath('/accounts/masters/vendors'))} className="w-full text-left px-4 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-blue-600 dark:hover:text-blue-400 rounded-md transition-colors flex items-center gap-2">
                 <Building2 size={14} /> View Vendor Ledger
@@ -713,9 +704,6 @@ export default function DebitNoteDetails() {
                              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">Debit Note PDF</p>
                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">System Generated</p>
                            </div>
-                           <button className="text-zinc-900 dark:text-zinc-100 hover:text-zinc-700 dark:hover:text-zinc-300">
-                             <Download size={16} />
-                           </button>
                         </div>
                       )}
                     </div>

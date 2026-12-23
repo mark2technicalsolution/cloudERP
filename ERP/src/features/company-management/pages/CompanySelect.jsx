@@ -1,3 +1,4 @@
+import { callbackDestination } from '../../../utils/sessionQuery';
 import React, { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Building2, Search, ShieldCheck, ChevronRight, LogOut, Loader2, Shield, Zap } from 'lucide-react'
@@ -126,17 +127,7 @@ export default function CompanySelect() {
 
         // Handle redirectUrl from select-company response (same pattern as Login.jsx)
         if (selectData?.redirectUrl) {
-          try {
-            const urlObj = new URL(selectData.redirectUrl.startsWith('http') ? selectData.redirectUrl : `http://${selectData.redirectUrl}`);
-            let targetPath = urlObj.pathname.replace(/^(\/erp)+/i, '') || '/';
-            if (targetPath.startsWith('/api/')) {
-              targetPath = '/auth/callback';
-            }
-            navigate(targetPath + urlObj.search + urlObj.hash, { replace: true });
-          } catch {
-            const codeQuery = selectData.redirectUrl.includes('?') ? selectData.redirectUrl.substring(selectData.redirectUrl.indexOf('?')) : '';
-            navigate(`/auth/callback${codeQuery}`, { replace: true });
-          }
+          navigate(callbackDestination(selectData.redirectUrl), { replace: true });
           return;
         }
 

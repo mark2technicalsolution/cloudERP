@@ -33,7 +33,7 @@ describe('Tally-Style Global Keyboard Shortcut Registry', () => {
 
   it('resolves sidebar shortcut hint badges for voucher routes', () => {
     assert.strictEqual(getShortcutHintForPath('/company/123/accounts/transactions/banking'), 'F4');
-    assert.strictEqual(getShortcutHintForPath('/company/123/accounts/transactions/payments'), 'F5');
+    assert.strictEqual(getShortcutHintForPath('/company/123/accounts/transactions/payment-vouchers'), 'F5');
     assert.strictEqual(getShortcutHintForPath('/company/123/accounts/transactions/receipts'), 'F6');
     assert.strictEqual(getShortcutHintForPath('/company/123/accounts/transactions/journal'), 'F7');
     assert.strictEqual(getShortcutHintForPath('/company/123/accounts/transactions/sales'), 'F8');

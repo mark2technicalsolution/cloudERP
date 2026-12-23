@@ -1,3 +1,4 @@
+import { useReceiptRefresh } from '../../../hooks/useReceiptRefresh';
 import React, { useState, useEffect, useMemo } from 'react';
 import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
@@ -405,6 +406,7 @@ export default function GeneralLedger() {
       setLoading(false);
     }
   };
+  useReceiptRefresh(() => fetchReport());
 
   // Automatically fetch report when accountId or dates change
   useEffect(() => {

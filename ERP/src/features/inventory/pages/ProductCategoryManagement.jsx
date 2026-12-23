@@ -94,7 +94,7 @@ export default function ProductCategoryManagement() {
         payload.companyId = companyId;
       }
       if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
+        await updateMutation.mutateAsync({ id: initialFormData.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Category updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);
@@ -108,21 +108,19 @@ export default function ProductCategoryManagement() {
     }
   };
 
-  const handleDelete = (id, e) => {
+  const handleDelete = async (id, e) => {
     if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Category',
-      'Are you sure you want to delete this category? Ensure no products are currently assigned to it.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Category deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete category' }));
-        }
-      }
-    );
+    if (!await confirmDialog({
+      title: 'Delete Category',
+      message: 'Are you sure you want to delete this category? Ensure no products are currently assigned to it.'
+    })) return;
+    try {
+      await deleteMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Category deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete category' }));
+    }
   };
 
   const columns = useMemo(() => [

@@ -145,7 +145,7 @@ describe('Purchase Navigation and Default Tab Test Suite', () => {
   describe('2. Purchase Module Tabs Structure and Ordering', () => {
     it('defines existing tabs in exact configured order with Purchase Requisitions first', () => {
       // Requirement 3: Identify the existing Purchase module tabs and make the first tab the default active tab
-      assert.strictEqual(purchaseTabs.length, 7, 'Purchase tabs must contain exactly 7 tabs');
+      assert.strictEqual(purchaseTabs.length, 8, 'Payment vouchers have a separate tab');
 
       const tabKeys = purchaseTabs.map((t) => t.key);
       assert.deepStrictEqual(tabKeys, [
@@ -155,6 +155,7 @@ describe('Purchase Navigation and Default Tab Test Suite', () => {
         'purchase-orders',
         'goods-receipts',
         'purchase-invoices',
+        'payment-vouchers',
         'payments',
       ]);
 
@@ -166,6 +167,7 @@ describe('Purchase Navigation and Default Tab Test Suite', () => {
         'Purchase Orders',
         'Goods Receipts',
         'Purchase Invoices',
+        'Payment Vouchers',
         'Payments',
       ]);
 

@@ -1,5 +1,6 @@
+import { workspacePath } from './workspace.js';
 import React, { lazy, Suspense, useState, useEffect } from "react";
-import { Routes, Route, Navigate, useLocation, useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import { Routes, Route, Link, Navigate, useLocation, useOutletContext, useParams, useNavigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
 import AuthLayout from "../layouts/AuthLayout";
@@ -14,7 +15,8 @@ import { SharedCrmRoutes } from "./SharedCrmRoutes";
 import SharedCompanyRoutes from "./SharedCompanyRoutes";
 import { getModuleDashboardPath, getPostLoginRedirectPath } from "../utils/moduleAccess";
 import { useRBAC, parseJwt, extractRoleFromToken } from "../utils/rbac";
-import { getCookie } from "../utils/cookieHelper";
+import { consumeSessionQuery, splitSessionQuery } from "../utils/sessionQuery";
+import { getCookie, clearLegacyAuthCookies } from "../utils/cookieHelper";
 import { useAppSelector, useAppDispatch } from "../app/hooks";
 import { selectIsRehydrated } from "../features/hydration/hydrationSlice";
 import { selectIsAuthenticated, selectCurrentUser, selectSessionStatus, selectAuthContext, setCredentials, setSessionStatus, selectOrganization } from "../features/auth/authSlice";
@@ -260,9 +262,41 @@ function CompanySettingsRedirect({ sub = 'general' }) {
   return <Navigate to={`/company/${encodeURIComponent(companyId || '')}/settings/${sub}`} replace />;
 }
 
+// Reuse the same permission gate for direct, settings and company aliases.
+const rolePermissionsPage = <ProtectedRoute module="ROLE"><RolePermissionsSettings /></ProtectedRoute>;
+const permissionListPage = <ProtectedRoute module="PERMISSION"><PermissionList /></ProtectedRoute>;
+const roleListPage = <ProtectedRoute module="ROLE"><RoleList /></ProtectedRoute>;
+const auditSettingsPage = <ProtectedRoute module="AUDIT_LOGS"><AuditLogsSettings /></ProtectedRoute>;
+
+// Strip session parameters before the auth bootstrap, route guards or return-to
+// handling can copy the original URL. Never put credentials in router state.
 export default function AppRoutes() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const authenticated = useAppSelector(selectIsAuthenticated);
+  const query = React.useMemo(() => splitSessionQuery(location), [location]);
+
+  useEffect(() => {
+    if (!query) return;
+    consumeSessionQuery(query, token => {
+      // Retain legacy JWT links without replacing an active staff session.
+      if (authenticated || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || !parseJwt(token)) return;
+      try {
+        const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = 'ACCESS_TOKEN=' + token + '; path=/; SameSite=Lax' + secure;
+        clearLegacyAuthCookies();
+      } catch {
+        // Storage may be unavailable. Continue to normal session validation.
+      }
+    }, target => navigate(target, { replace: true, state: location.state }));
+  }, [query, authenticated, navigate, location.state]);
+
+  return query ? <RouteLoading /> : <SessionRoutes />;
+}
+
+function SessionRoutes() {
   const isRehydrated = useAppSelector(selectIsRehydrated);
-  const sessionStatus = useAppSelector(state => state.auth.sessionStatus);
+  const sessionStatus = useAppSelector(selectSessionStatus);
   const currentUser = useAppSelector(selectCurrentUser);
   const dispatch = useAppDispatch();
 
@@ -739,14 +773,14 @@ export default function AppRoutes() {
             <Route path="/admin/system-logs" element={<ProtectedRoute module="SSO"><SystemLogsPage /></ProtectedRoute>} />
             <Route path="/users" element={<ProtectedRoute module="USER"><UserList /></ProtectedRoute>} />
             <Route path="/users/:id" element={<ProtectedRoute module="USER"><UserDetails /></ProtectedRoute>} />
-            <Route path="/roles" element={<ProtectedRoute module="ROLE"><RoleList /></ProtectedRoute>} />
+            <Route path="/roles" element={roleListPage} />
             <Route path="/portal-access" element={<ProtectedRoute module="PORTAL_ACCESS"><PortalAccess /></ProtectedRoute>} />
             <Route path="/sessions" element={<ProtectedRoute module="SESSION"><SessionList /></ProtectedRoute>} />
-            <Route path="/security/roles" element={<ProtectedRoute module="ROLE"><RolePermissionsSettings /></ProtectedRoute>} />
-            <Route path="/roles/permissions" element={<ProtectedRoute module="ROLE"><RolePermissionsSettings /></ProtectedRoute>} />
+            <Route path="/security/roles" element={rolePermissionsPage} />
+            <Route path="/roles/permissions" element={rolePermissionsPage} />
             <Route path="/security/users" element={<ProtectedRoute module="USER"><Navigate to="/settings/security/roles" replace /></ProtectedRoute>} />
             <Route path="/security/features" element={<ProtectedRoute module="FEATURE"><FeatureList /></ProtectedRoute>} />
-            <Route path="/security/permissions" element={<ProtectedRoute module="PERMISSION"><PermissionList /></ProtectedRoute>} />
+            <Route path="/security/permissions" element={permissionListPage} />
             <Route path="/features" element={<ProtectedRoute module="FEATURE"><FeatureList /></ProtectedRoute>} />
 
             {/* Settings */}
@@ -754,12 +788,12 @@ export default function AppRoutes() {
             <Route path="/settings/general" element={<GeneralSettings />} />
             <Route path="/settings/security" element={<SecuritySettings />} />
             <Route path="/settings/security/features" element={<FeatureList />} />
-            <Route path="/settings/security/permissions" element={<PermissionList />} />
-            <Route path="/settings/security/roles" element={<RolePermissionsSettings />} />
+            <Route path="/settings/security/permissions" element={permissionListPage} />
+            <Route path="/settings/security/roles" element={rolePermissionsPage} />
             <Route path="/settings/security/users" element={<Navigate to="/settings/security/roles" replace />} />
             <Route path="/settings/notifications" element={<NotificationsSettings />} />
             <Route path="/settings/integrations" element={<IntegrationsSettings />} />
-            <Route path="/settings/audit-logs" element={<AuditLogsSettings />} />
+            <Route path="/settings/audit-logs" element={auditSettingsPage} />
             <Route path="/settings/preferences" element={<PreferencesSettings />} />
             <Route path="/settings/appearance" element={<AppearanceSettings />} />
             <Route path="/settings/guide" element={<UserManualGuidePage />} />
@@ -800,7 +834,7 @@ export default function AppRoutes() {
             <Route path="gst-reports/*" element={<CompanyGstRedirect />} />
 
             {/* Finance & Accounts Module (Replacing Legacy Finance/Accounting) */}
-            {SharedAccountsRoutes({ prefix: "accounts/" })}
+            {SharedAccountsRoutes({ prefix: "accounts/", company: true })}
 
             {/* Accounts Masters */}
             {/* Accounts Reports */}
@@ -845,14 +879,14 @@ export default function AppRoutes() {
             <Route path="admin/system-logs" element={<ProtectedRoute module="SSO"><SystemLogsPage /></ProtectedRoute>} />
             <Route path="users" element={<ProtectedRoute module="USER"><UserList /></ProtectedRoute>} />
             <Route path="users/:id" element={<ProtectedRoute module="USER"><UserDetails /></ProtectedRoute>} />
-            <Route path="roles" element={<ProtectedRoute module="ROLE"><RoleList /></ProtectedRoute>} />
+            <Route path="roles" element={roleListPage} />
             <Route path="portal-access" element={<ProtectedRoute module="PORTAL_ACCESS"><PortalAccess /></ProtectedRoute>} />
             <Route path="sessions" element={<ProtectedRoute module="SESSION"><SessionList /></ProtectedRoute>} />
-            <Route path="security/roles" element={<ProtectedRoute module="ROLE"><RolePermissionsSettings /></ProtectedRoute>} />
-            <Route path="roles/permissions" element={<RolePermissionsSettings />} />
+            <Route path="security/roles" element={rolePermissionsPage} />
+            <Route path="roles/permissions" element={rolePermissionsPage} />
             <Route path="security/users" element={<Navigate to="/settings/security/roles" replace />} />
             <Route path="security/features" element={<FeatureList />} />
-            <Route path="security/permissions" element={<PermissionList />} />
+            <Route path="security/permissions" element={permissionListPage} />
             <Route path="features" element={<FeatureList />} />
 
             {/* Reports */}
@@ -868,12 +902,12 @@ export default function AppRoutes() {
             <Route path="settings/general" element={<GeneralSettings />} />
             <Route path="settings/security" element={<SecuritySettings />} />
             <Route path="settings/security/features" element={<FeatureList />} />
-            <Route path="settings/security/permissions" element={<PermissionList />} />
+            <Route path="settings/security/permissions" element={permissionListPage} />
             <Route path="settings/notifications" element={<NotificationsSettings />} />
-            <Route path="settings/security/roles" element={<RolePermissionsSettings />} />
+            <Route path="settings/security/roles" element={rolePermissionsPage} />
             <Route path="settings/security/users" element={<CompanySettingsRedirect sub="security/roles" />} />
             <Route path="settings/integrations" element={<IntegrationsSettings />} />
-            <Route path="settings/audit-logs" element={<AuditLogsSettings />} />
+            <Route path="settings/audit-logs" element={auditSettingsPage} />
             <Route path="settings/preferences" element={<PreferencesSettings />} />
             <Route path="settings/appearance" element={<AppearanceSettings />} />
             <Route path="settings/guide" element={<UserManualGuidePage />} />
@@ -889,7 +923,7 @@ export default function AppRoutes() {
             <Route path="settings/organization/:section" element={<OrganizationSettingsPage />} />
             <Route path="settings/my-account" element={<CompanyProfileRedirect />} />
             <Route path="profile" element={<ProfilePage />} />
-            <Route path="*" element={<CompanyEntryRedirect />} />
+            <Route path="*" element={<CompanyNotFound />} />
           </Route>
 
           {/* 🏢 SUPER ADMIN ROUTES 🏢 */}
@@ -951,4 +985,17 @@ export default function AppRoutes() {
       </SidebarProvider>
     </Suspense>
   );
+}
+
+function CompanyNotFound() {
+  const { companyId } = useParams();
+  return <main className="p-8 space-y-4">
+    <h1 className="text-xl font-semibold">404 · Page not found</h1>
+    <p>This link does not match a page in your company.</p>
+    <nav className="flex gap-5 underline">
+      <Link to={workspacePath(companyId, 'dashboard')}>Company dashboard</Link>
+      <Link to={workspacePath(companyId, 'accounts/dashboard')}>Accounts</Link>
+      <Link to={workspacePath(companyId, 'inventory/dashboard')}>Inventory</Link>
+    </nav>
+  </main>;
 }

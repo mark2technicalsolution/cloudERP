@@ -1,3 +1,4 @@
+import { persistedInvoice } from '../../sales/invoiceSale';
 import React, { useState, useMemo } from 'react';
 import {
   Plus, Eye, RefreshCw, Trash2, Edit2, Download, FileText,
@@ -1075,17 +1076,19 @@ export default function CreditNotes() {
           isOpen={true}
           onClose={() => setIsAddInvoiceOpen(false)}
           initialData={{ invoiceNumber: invoiceSearchTerm }}
-          onSubmit={async (payload) => {
+          onSubmit={async (payload, flags) => {
             try {
               const response = await createInvoiceMutation.mutateAsync(payload);
               dispatch(addAlert({ type: 'success', message: 'Invoice created successfully' }));
-              setIsAddInvoiceOpen(false);
+              if (!flags.print) setIsAddInvoiceOpen(false);
               refetchInvoices();
               if (response?.data?.id || response?.id) {
                 setFormData(prev => ({ ...prev, salesInvoiceId: response?.data?.id || response?.id }));
               }
+              return persistedInvoice(response, payload.data.customerId, salesInvoicesApi.getById);
             } catch (error) {
               dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to create invoice' }));
+              throw error;
             }
           }}
           isSubmitting={createInvoiceMutation.isPending}

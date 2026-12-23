@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { productCategoriesApi } from '../productCategories';
 
 /**
@@ -73,12 +73,9 @@ export function useProductCategoryCreate(options = {}) {
   return useApiMutation(productCategoriesApi.create, options);
 }
 
-/**
- * Update an existing product category.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useProductCategoryUpdate(options = {}) {
-  return useApiMutation(productCategoriesApi.update, options);
+  return useInventoryUpdate(productCategoriesApi.update, options);
 }
 
 /**

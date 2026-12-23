@@ -29,24 +29,10 @@ export default function AuthCallback() {
       hasProcessed.current = true;
 
       const code = searchParams.get('code');
-      const queryToken = searchParams.get('token') || searchParams.get('accessToken') || searchParams.get('access_token');
       const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
       const secureAttr = isHttps ? '; Secure' : '';
 
-      // If we got a token in the query params, save it to cookies and localStorage
-      if (queryToken) {
-        document.cookie = `ACCESS_TOKEN=${queryToken}; path=/; max-age=86400; SameSite=Lax${secureAttr}`;
-        clearLegacyAuthCookies();
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem('ACCESS_TOKEN', queryToken);
-          try {
-            localStorage.removeItem('auth_token');
-            localStorage.removeItem('access_token');
-          } catch (_) { }
-        }
-      }
-
-      let cookieToken = queryToken || getCookie('ACCESS_TOKEN') || getCookie('auth_token') || getCookie('access_token');
+      let cookieToken = getCookie('ACCESS_TOKEN') || getCookie('auth_token') || getCookie('access_token');
       if (!cookieToken && typeof localStorage !== 'undefined') {
         cookieToken = localStorage.getItem('ACCESS_TOKEN') || localStorage.getItem('auth_token');
       }

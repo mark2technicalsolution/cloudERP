@@ -65,6 +65,9 @@
     /* Use these CSS vars for consistent sizing throughout the app */
     --text-2xs: 10px;   /* micro labels, badges, table col headers */
     --text-xs: 11px;    /* secondary labels, metadata */
+    --transaction-font: max(12px, 0.875rem);
+    --transaction-control: 44px;
+    --transaction-gap: 0.5rem;
     --text-sm: 12px;    /* sidebar child items, small controls */
     --text-base: 13px;  /* sidebar items, table cells, most UI text */
     --text-md: 14px;    /* body text, form labels */
@@ -2378,3 +2381,60 @@ html {
   animation: slideUpMobile 250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+
+/* Minimum readable sizes for stock and invoice screens, including shared form fields. */
+.transaction-label,
+.transaction-text,
+.transaction-view :is(.text-\[8px\], .text-\[10px\], .text-\[11px\]) {
+  font-size: var(--transaction-font);
+  line-height: 1.4;
+}
+
+.transaction-label,
+.transaction-address .input-field::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.transaction-amount {
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.transaction-address {
+  display: grid;
+  margin-top: var(--transaction-gap);
+  gap: var(--transaction-gap);
+  padding: var(--transaction-gap);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface-2);
+}
+
+.transaction-view .transaction-field {
+  color: var(--color-text-primary);
+  background: var(--color-input-bg);
+  border-color: var(--color-input-border);
+  font-size: var(--text-md);
+  min-height: var(--transaction-control);
+}
+
+.transaction-view .transaction-field:focus-visible {
+  outline: 2px solid var(--color-input-focus);
+  outline-offset: 2px;
+}
+
+.transaction-view :is(button, input:not([type="checkbox"], [type="radio"]), select),
+[data-focus-scope] button[aria-label^="Close"],
+#company-mobile-sidebar .sidebar-item,
+button[aria-controls="company-sidebar"],
+button[title="Toggle Sidebar"] {
+  min-height: var(--transaction-control);
+}
+
+.transaction-view button,
+[data-focus-scope] button[aria-label^="Close"],
+button[title="Toggle Sidebar"] {
+  min-width: var(--transaction-control);
+}

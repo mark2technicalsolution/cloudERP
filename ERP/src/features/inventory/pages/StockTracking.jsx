@@ -1,6 +1,8 @@
+import { formatCurrency, formatAmount } from '../../../utils/formatters.js';
+import { loadedSelection, downloadLoaded } from '../loadedExport.js';
 import React, { useState, useMemo } from 'react';
 import { 
-  Plus, Edit2, Trash2, Eye, Activity
+  Plus, Edit2, Eye, Activity
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
@@ -8,7 +10,9 @@ import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
-import { confirmDialog } from '../../../utils/confirmDialog';
+import StockAdjustmentFormModal from '../components/StockAdjustmentFormModal';
+import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
@@ -16,9 +20,7 @@ import Modal from '../../../components/common/Modal';
 import InventoryStockForm from '../components/InventoryStockForm';
 import { 
   useInventoryStockList, 
-  useInventoryStockDelete, 
-  useOpeningStockCreate, 
-  useInventoryStockUpdate 
+  useOpeningStockCreate
 } from '../../../api/inventory';
 
 const DEFAULT_COLUMNS = [
@@ -35,6 +37,9 @@ const DEFAULT_COLUMNS = [
 
 export default function StockTracking() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const zone = useAppSelector(selectBusinessZone);
+  const { buildPath } = useRoutePath();
+  const [adjustment, setAdjustment] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedStock, setSelectedStock] = useState(null);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
@@ -44,7 +49,6 @@ export default function StockTracking() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const currentUser = useAppSelector((state) => state.auth?.user);
 
   const {
     page, setPage, setPageSize, apiParams,
@@ -83,10 +87,9 @@ export default function StockTracking() {
     pageable,
     { keepPreviousData: true }
   );
+  const exportRows = loadedSelection(stocks || [], selectedRows);
 
   const createMutation = useOpeningStockCreate();
-  const updateMutation = useInventoryStockUpdate();
-  const deleteMutation = useInventoryStockDelete();
 
   const handleReset = () => {
     resetFilters();
@@ -94,62 +97,33 @@ export default function StockTracking() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id) => {
-    confirmDialog(
-      'Delete Stock Record',
-      'Are you sure you want to delete this live stock record? This is highly destructive.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Stock record deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete stock record' }));
-        }
-      }
-    );
-  };
-
   const handleFormSubmit = async (payload) => {
     try {
-      if (selectedStock?.id) {
-        await updateMutation.mutateAsync([selectedStock.id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Stock ledger updated successfully' }));
-      } else {
-        const openingStockPayload = {
-          openingStockNo: `OS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
-          openingDate: new Date().toISOString().split('T')[0],
-          warehouseId: payload.warehouseId,
-          status: 'APPROVED',
-          lines: [
-            {
-              warehouseLocationId: payload.locationId,
-              productId: payload.productId,
-              batchId: payload.batchId || null,
-              serialId: null,
-              quantity: payload.quantity,
-              unitCost: payload.averageCost,
-              totalValue: payload.stockValue,
-              uomId: payload.uomId
-            }
-          ],
-          remarks: 'Initial stock entry via manual addition',
-          approvedBy: currentUser?.id,
-          approvedAt: new Date().toISOString()
-        };
-        await createMutation.mutateAsync(openingStockPayload);
-        dispatch(addAlert({ type: 'success', message: 'Stock initialized successfully' }));
-      }
+      const openingStockPayload = {
+        openingStockNo: `OS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+        openingDate: businessDate(zone),
+        warehouseId: payload.warehouseId,
+        lines: [
+          {
+            warehouseLocationId: payload.locationId,
+            productId: payload.productId,
+            batchId: payload.batchId || null,
+            serialId: payload.serialId,
+            quantity: payload.quantity,
+            unitCost: payload.averageCost,
+            totalValue: payload.stockValue,
+            uomId: payload.uomId
+          }
+        ],
+        remarks: 'Initial stock entry via manual addition',
+      };
+      await createMutation.mutateAsync(openingStockPayload);
+      dispatch(addAlert({ type: 'success', message: 'Stock initialized successfully' }));
       setIsFormOpen(false);
       refetch();
     } catch (error) {
       dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to save stock record' }));
     }
-  };
-
-  const handleEdit = (stock) => {
-    setSelectedStock(stock);
-    setIsFormOpen(true);
   };
 
   const handleCreate = (prefillData = null) => {
@@ -166,32 +140,6 @@ export default function StockTracking() {
       navigate('.', { replace: true, state: {} });
     }
   }, [location.state]);
-
-  const handleExport = () => {
-    if (!stocks || stocks.length === 0) {
-      window.print();
-      return;
-    }
-    const headers = ['Product', 'Warehouse', 'Location', 'Quantity', 'Reserved', 'Available', 'Avg Cost', 'Stock Value'];
-    const rows = stocks.map(s => [
-      `"${((s.productName || s.productId) || '').replace(/"/g, '""')}"`,
-      `"${((s.warehouseName || s.warehouseId) || '').replace(/"/g, '""')}"`,
-      `"${((s.locationName || s.locationId) || '').replace(/"/g, '""')}"`,
-      s.quantity || 0,
-      s.reservedQuantity || 0,
-      s.availableQuantity || 0,
-      s.averageCost || 0,
-      s.stockValue || 0
-    ]);
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `InventoryStock_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const columns = useMemo(() => [
     {
@@ -227,8 +175,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium text-zinc-900 font-mono">
-          {row.quantity?.toLocaleString(undefined, { maximumFractionDigits: 0 }) ?? 0}
+        <span className="font-medium transaction-amount">
+          {formatAmount(row.quantity, 0, 3)}
         </span>
       )
     },
@@ -238,8 +186,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium text-zinc-900 font-mono">
-          {row.reservedQuantity?.toLocaleString(undefined, { maximumFractionDigits: 0 }) ?? 0}
+        <span className="font-medium transaction-amount">
+          {formatAmount(row.reservedQuantity, 0, 3)}
         </span>
       )
     },
@@ -249,8 +197,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-bold text-emerald-700 font-mono">
-          {row.availableQuantity?.toLocaleString(undefined, { maximumFractionDigits: 0 }) ?? 0}
+        <span className="font-bold transaction-amount">
+          {formatAmount(row.availableQuantity, 0, 3)}
         </span>
       )
     },
@@ -260,8 +208,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium text-zinc-700 font-mono">
-          {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(row.averageCost || 0)}
+        <span className="font-medium transaction-amount">
+          {formatCurrency(row.averageCost)}
         </span>
       )
     },
@@ -271,8 +219,8 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium text-zinc-900 font-mono">
-          {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(row.stockValue || 0)}
+        <span className="font-medium transaction-amount">
+          {formatCurrency(row.stockValue)}
         </span>
       )
     },
@@ -341,71 +289,62 @@ export default function StockTracking() {
       key: 'edit',
       label: 'Stock Adjustment',
       icon: Edit2,
-      permission: { module: 'INVENTORY', action: 'UPDATE' },
-      onClick: (row) => handleEdit(row),
+      permission: { module: 'STOCK_ADJUSTMENTS', action: 'CREATE' },
+      onClick: setAdjustment,
       tooltip: 'Stock Adjustment',
       className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'INVENTORY', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
     }
   ], [expandedRowId]);
 
   const renderExpandedRow = (stock) => (
     <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Product Name</span>
-        <p className="text-sm font-semibold text-zinc-900">{stock.productName || stock.productId || '-'}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Product Name</span>
+        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{stock.productName || stock.productId || '-'}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Warehouse</span>
-        <p className="text-sm font-semibold text-zinc-900">{stock.warehouseName || stock.warehouseId || '-'}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Warehouse</span>
+        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{stock.warehouseName || stock.warehouseId || '-'}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
-        <p className="text-sm font-medium text-zinc-700">{stock.locationName || stock.locationId || '-'}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Location</span>
+        <p className="text-sm font-medium text-[var(--color-text-primary)]">{stock.locationName || stock.locationId || '-'}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Available Qty</span>
-        <p className="text-sm font-bold text-emerald-700 font-mono">{stock.availableQuantity?.toLocaleString() ?? 0}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Available Qty</span>
+        <p className="text-sm font-bold transaction-amount">{formatAmount(stock.availableQuantity, 0, 3)}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Reserved Qty</span>
-        <p className="text-sm font-medium text-zinc-700 font-mono">{stock.reservedQuantity?.toLocaleString() ?? 0}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Reserved Qty</span>
+        <p className="text-sm font-medium transaction-amount">{formatAmount(stock.reservedQuantity, 0, 3)}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Total Qty</span>
-        <p className="text-sm font-medium text-zinc-900 font-mono">{stock.quantity?.toLocaleString() ?? 0}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Total Qty</span>
+        <p className="text-sm font-medium transaction-amount">{formatAmount(stock.quantity, 0, 3)}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Avg Cost</span>
-        <p className="text-sm font-medium text-zinc-700 font-mono">{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(stock.averageCost || 0)}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Avg Cost</span>
+        <p className="text-sm font-medium transaction-amount">{formatCurrency(stock.averageCost)}</p>
       </div>
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Stock Value</span>
-        <p className="text-sm font-bold text-zinc-900 font-mono">{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(stock.stockValue || 0)}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Stock Value</span>
+        <p className="text-sm font-bold transaction-amount">{formatCurrency(stock.stockValue)}</p>
       </div>
       {stock.batchNo && (
         <div className="space-y-1">
-          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Batch No</span>
-          <p className="text-sm font-medium text-zinc-700 font-mono">{stock.batchNo}</p>
+          <span className="transaction-label font-bold uppercase tracking-wide">Batch No</span>
+          <p className="text-sm font-medium transaction-amount">{stock.batchNo}</p>
         </div>
       )}
       <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Last Movement</span>
-        <p className="text-sm font-medium text-zinc-700">{stock.lastMovementAt ? new Date(stock.lastMovementAt).toLocaleString() : '-'}</p>
+        <span className="transaction-label font-bold uppercase tracking-wide">Last Movement</span>
+        <p className="text-sm font-medium text-[var(--color-text-primary)]">{stock.lastMovementAt ? new Date(stock.lastMovementAt).toLocaleString() : '-'}</p>
       </div>
     </div>
   );
 
   return (
-    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
+    <div className="transaction-view flex flex-col h-full bg-[var(--color-bg-base)] min-w-0 min-h-0">
       <PageHeader
         title="Current Stock"
         description="Manage products, warehouse locations, quantities, costs, and stock values"
@@ -483,29 +422,43 @@ export default function StockTracking() {
         />
       </div>
 
+      {adjustment && (
+        <StockAdjustmentFormModal
+          isOpen
+          stock={adjustment}
+          onClose={() => setAdjustment(null)}
+          onSuccess={saved => {
+            setAdjustment(null);
+            const status = saved?.status || 'Awaiting status';
+            dispatch(addAlert({ type: 'success', message: 'Adjustment created · ' + status }));
+            const id = saved?.id || saved?.stockAdjustmentId;
+            navigate(buildPath('/inventory/stock-adjustments' + (id ? '/' + id : '')));
+          }}
+        />
+      )}
+
       <Modal
         isOpen={isFormOpen}
         onClose={() => setIsFormOpen(false)}
-        title={selectedStock ? 'Manual Stock Adjustment' : 'Add Stock'}
+        title="Add Stock"
         maxWidth="max-w-2xl"
       >
         <InventoryStockForm
           initialData={selectedStock}
           onSubmit={handleFormSubmit}
           onCancel={() => setIsFormOpen(false)}
-          isLoading={createMutation.isLoading || updateMutation.isLoading}
+          isLoading={createMutation.isLoading}
         />
       </Modal>
 
       <ExportModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
-        onExport={handleExport}
         reportName="inventorystock-export"
         hideDateRange={true}
-        selectedIds={selectedRows}
+        loadedCount={exportRows.length}
         selectedCount={selectedRows.length}
-        totalItems={pageInfo?.totalElements || stocks?.length || 0}
+        onExportCustom={() => downloadLoaded(exportRows, true)}
       />
     </div>
   );

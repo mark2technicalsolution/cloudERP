@@ -59,7 +59,7 @@ export default function WarehouseDetails() {
 
   const handleEditSubmit = async (payload) => {
     try {
-      await updateWarehouse.mutateAsync([payload.id, payload]);
+      await updateWarehouse.mutateAsync({ id: payload.id, data: payload });
       dispatch(addAlert({ type: 'success', message: 'Warehouse updated successfully' }));
       setIsEditModalOpen(false);
       refetch();

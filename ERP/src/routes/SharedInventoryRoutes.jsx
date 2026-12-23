@@ -37,7 +37,6 @@ const StockTracking = lazy(() => import('../features/inventory/pages/StockTracki
 export function SharedInventoryRoutes({ prefix = "" }) {
   return (
     <>
-      <Route path={`${prefix}dashboard`} element={<ProtectedRoute module="INVENTORY"><InventoryDashboard /></ProtectedRoute>} />
       <Route path={`${prefix}unit-of-measures`} element={<ProtectedRoute module="PRODUCT_UOMS"><UnitOfMeasureManagement /></ProtectedRoute>} />
       <Route path={`${prefix}unit-of-measures/:id`} element={<ProtectedRoute module="PRODUCT_UOMS"><GenericEntityDetails endpoint="/api/inventory/unit-of-measures" entityName="Unit of Measure" /></ProtectedRoute>} />
       <Route path={`${prefix}warehouses`} element={<ProtectedRoute module="WAREHOUSES"><WarehouseManagement /></ProtectedRoute>} />

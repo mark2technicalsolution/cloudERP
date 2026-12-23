@@ -710,7 +710,7 @@ export function normalizePermissionsList(rawPermissions) {
                       const mod = normalizeModuleName(f.moduleName);
                       if (mod && mod !== canonicalModule) return false;
                     }
-                    return f.active !== false;
+                    return f.active !== false && f.allowed !== false;
                   }
                   return false;
                 });
@@ -721,6 +721,7 @@ export function normalizePermissionsList(rawPermissions) {
 
               // 2. Fallback: check permissions list for any allowed action on this feature
               const permissions = authContext?.permissions || [];
+              let hasExplicitFeaturePerm = false;
               const hasPerm = permissions.some((p) => {
                 if (typeof p === 'string') {
                   const parts = p.toUpperCase().split(':');
@@ -731,12 +732,15 @@ export function normalizePermissionsList(rawPermissions) {
                   const feat = normalizeFeatureCode(String(p.featureCode || p.feature || '').trim().toUpperCase());
                   const pCode = String(p.permissionCode || '').trim().toUpperCase();
                   const pFeat = normalizeFeatureCode(pCode.includes(':') ? pCode.split(':')[0] : pCode);
-                  if (feat !== targetFeature && pFeat !== targetFeature) return false;
+                  const actionFeature = normalizeFeatureCode(pCode.replace(/_(READ|VIEW|CREATE|WRITE|UPDATE|EDIT|DELETE|APPROVE|EXPORT)$/, ''));
+                  if (feat !== targetFeature && pFeat !== targetFeature && actionFeature !== targetFeature) return false;
                   if (canonicalModule) {
                     const mod = normalizeModuleName(p.moduleName);
                     if (mod && mod !== canonicalModule) return false;
                   }
-                  return p.allowed !== false && p.active !== false;
+                  // A scoped denial must suppress the implicit owner grant.
+                  hasExplicitFeaturePerm = true;
+                  return p.allowed !== false && p.active !== false && p.status !== false && String(p.status).toUpperCase() !== 'INACTIVE';
                 }
                 return false;
               });

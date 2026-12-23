@@ -99,6 +99,13 @@ export default function PurchaseNavigation() {
       icon: Receipt,
     },
     {
+      id: 'payment-vouchers',
+      label: 'Payment Vouchers',
+      icon: CreditCard,
+      path: '/accounts/transactions/payment-vouchers',
+      matches: ['/transactions/payment-vouchers']
+    },
+    {
       id: 'payments',
       label: 'Payments',
       path: isAccountsTxn

@@ -1,4 +1,5 @@
-import apiClient from '../common/client';
+import { postReceipt } from '../../hooks/receiptPosting.js';
+import apiClient from '../common/client.js';
 
 export const receiptVouchersApi = {
   getReceipts: async (filters, pageable) => {
@@ -82,7 +83,7 @@ export const receiptVouchersApi = {
   },
 
   postReceipt: async (id) => {
-    const response = await apiClient.post(`/api/account/receipts/${id}/post`);
+    const response = await postReceipt(apiClient, id);
     return response.data?.data || response.data;
   },
 

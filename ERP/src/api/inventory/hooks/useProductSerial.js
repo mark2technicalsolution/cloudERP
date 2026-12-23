@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { productSerialsApi } from '../productSerials';
 
 /**
@@ -73,12 +73,9 @@ export function useProductSerialCreate(options = {}) {
   return useApiMutation(productSerialsApi.create, options);
 }
 
-/**
- * Update an existing product serial.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useProductSerialUpdate(options = {}) {
-  return useApiMutation(productSerialsApi.update, options);
+  return useInventoryUpdate(productSerialsApi.update, options);
 }
 
 /**

@@ -1,26 +1,27 @@
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Trash2, AlertTriangle, X, Loader2 } from 'lucide-react';
 
 export default function ConfirmModal({ 
-  open, 
-  isOpen,
+  open = undefined,
+  isOpen = undefined,
   title, 
   message, 
-  details, 
-  info, 
+  details = undefined,
+  info = undefined,
   confirmLabel = 'Confirm', 
-  confirmText,
+  confirmText = undefined,
   cancelLabel = 'Cancel', 
-  cancelText,
+  cancelText = undefined,
   onConfirm, 
-  onCancel, 
-  onClose,
+  onCancel = undefined,
+  onClose = undefined,
   loading = false, 
-  loadingText,
-  isDestructive, 
-  type,
-  variant,
+  loadingText = undefined,
+  isDestructive = undefined,
+  type = undefined,
+  variant = undefined,
   zIndex = 9999 
 }) {
   const isModalOpen = Boolean(open ?? isOpen);
@@ -42,16 +43,7 @@ export default function ConfirmModal({
     }
   }, [isModalOpen]);
 
-  // Close on Escape key press
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isModalOpen && !loading) {
-        handleClose?.();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isModalOpen, loading, handleClose]);
+  const { panelProps, titleId } = useDialogFocus(isModalOpen, loading ? null : handleClose);
 
   if (!isModalOpen) return null;
 
@@ -78,14 +70,14 @@ export default function ConfirmModal({
   };
 
   return createPortal(
-    <div aria-hidden="true" 
+    <div
       onClick={handleBackdropClick}
       className="fixed inset-0 flex items-center justify-center bg-zinc-900/55 backdrop-blur-xs p-4 overflow-y-auto animate-fade-in"
       style={{ zIndex }}
-      role="dialog"
+      {...panelProps} role="dialog"
       aria-modal="true"
-      aria-labelledby="confirm-dialog-title"
-      aria-describedby="confirm-dialog-desc"
+      aria-labelledby={titleId}
+      aria-describedby={titleId + '-desc'}
     >
       <div 
         className="bg-[var(--color-surface)] w-[calc(100vw-32px)] sm:w-[430px] max-w-[460px] rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden my-auto flex flex-col shrink-0 animate-scale-in"
@@ -100,7 +92,7 @@ export default function ConfirmModal({
             }`}>
               <Icon size={16} />
             </div>
-            <h3 id="confirm-dialog-title" className="text-sm sm:text-base font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight truncate">
+            <h3 id={titleId} className="text-sm sm:text-base font-bold text-[#2E3D28] dark:text-[#E6E8EE] tracking-tight truncate">
               {title || (destructive ? 'Delete Confirmation' : 'Confirm Action')}
             </h3>
           </div>
@@ -118,7 +110,7 @@ export default function ConfirmModal({
 
         {/* ── Body ── */}
         <div className="p-5 overflow-y-auto flex-1 bg-[var(--color-surface)]">
-          <div id="confirm-dialog-desc" className="text-[#2E3D28] dark:text-[#E6E8EE] text-xs sm:text-sm font-medium leading-relaxed">
+          <div id={titleId + '-desc'} className="text-[#2E3D28] dark:text-[#E6E8EE] text-xs sm:text-sm font-medium leading-relaxed">
             {message}
           </div>
 

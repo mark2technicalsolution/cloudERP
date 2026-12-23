@@ -84,26 +84,24 @@ export default function WarehouseManagement() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id) => {
-    confirmDialog(
-      'Delete Warehouse',
-      'Are you sure you want to delete this warehouse? This action cannot be undone.',
-      async () => {
-        try {
-          await deleteWarehouse.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Warehouse deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete warehouse' }));
-        }
-      }
-    );
+  const handleDelete = async (id) => {
+    if (!await confirmDialog({
+      title: 'Delete Warehouse',
+      message: 'Are you sure you want to delete this warehouse? This action cannot be undone.'
+    })) return;
+    try {
+      await deleteWarehouse.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Warehouse deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete warehouse' }));
+    }
   };
 
   const handleFormSubmit = async (payload) => {
     try {
       if (payload.id) {
-        await updateWarehouse.mutateAsync([payload.id, payload]);
+        await updateWarehouse.mutateAsync({ id: payload.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Warehouse updated successfully' }));
         setIsFormOpen(false);
         refetch();
@@ -127,10 +125,7 @@ export default function WarehouseManagement() {
       );
 
       if (hasAddressChanged) {
-        await updateWarehouse.mutateAsync([
-          pendingLocationWarehouse.id, 
-          { ...pendingLocationWarehouse, ...addressData }
-        ]);
+        await updateWarehouse.mutateAsync({ id: pendingLocationWarehouse.id, data: { ...pendingLocationWarehouse, ...addressData } });
       }
 
       const locationName = `${pendingLocationWarehouse.warehouseName} - ${addressData.city || 'Location'}`;

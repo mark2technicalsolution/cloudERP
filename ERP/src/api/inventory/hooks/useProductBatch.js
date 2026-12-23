@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { productBatchesApi } from '../productBatches';
 
 /**
@@ -73,12 +73,9 @@ export function useProductBatchCreate(options = {}) {
   return useApiMutation(productBatchesApi.create, options);
 }
 
-/**
- * Update an existing product batch.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useProductBatchUpdate(options = {}) {
-  return useApiMutation(productBatchesApi.update, options);
+  return useInventoryUpdate(productBatchesApi.update, options);
 }
 
 /**

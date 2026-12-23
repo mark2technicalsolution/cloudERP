@@ -1,30 +1,31 @@
+import { useSelector } from 'react-redux';
+import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
 import React, { useState, useEffect } from 'react';
 import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
-  Save, ArrowLeft, Plus, Trash2, Calendar, FileText, LayoutList
+  RefreshCw, Save, ArrowLeft, Plus, Trash2, Calendar, FileText, LayoutList
 } from 'lucide-react';
 import { 
   useStockAdjustmentDetail, 
   useStockAdjustmentCreate, 
-  useStockAdjustmentUpdate 
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
 
 export default function StockAdjustmentDetails() {
+  const zone = useSelector(selectBusinessZone);
   const { id } = useParams();
   const navigate = useNavigate();  const dispatch = useAppDispatch();
   const isNew = !id || id === 'new';
 
   const { stockAdjustment, isLoading: isFetching } = useStockAdjustmentDetail(isNew ? null : id);
   const createMutation = useStockAdjustmentCreate();
-  const updateMutation = useStockAdjustmentUpdate();
 
   const [header, setHeader] = useState({
     adjustmentNo: '',
-    adjustmentDate: new Date().toISOString().split('T')[0],
+    adjustmentDate: businessDate(zone),
     warehouseId: '',
     locationId: '',
     reason: '',
@@ -43,7 +44,7 @@ export default function StockAdjustmentDetails() {
         locationId: stockAdjustment.locationId || '',
         reason: stockAdjustment.reason || '',
         remarks: stockAdjustment.remarks || '',
-        status: stockAdjustment.status || 'DRAFT'
+        status: stockAdjustment.status || 'Status unavailable'
       });
       setLines(stockAdjustment.lines || []);
     }
@@ -118,9 +119,6 @@ export default function StockAdjustmentDetails() {
       if (isNew) {
         await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Stock Adjustment created successfully' }));
-      } else {
-        await updateMutation.mutateAsync([id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Stock Adjustment updated successfully' }));
       }
       navigate('../stock-adjustments');
     } catch (error) {
@@ -132,7 +130,11 @@ export default function StockAdjustmentDetails() {
     return <div className="p-8 text-center text-zinc-500">Loading document...</div>;
   }
 
-  const isSaving = createMutation.isLoading || updateMutation.isLoading;
+  if (!isNew && !stockAdjustment) {
+    return <p role="alert">Adjustment details and approval status unavailable.</p>;
+  }
+
+  const isSaving = createMutation.isLoading;
 
   return (
     <div className="animate-fade-in pb-0">
@@ -166,11 +168,11 @@ export default function StockAdjustmentDetails() {
           <button
             type="button"
             onClick={handleSave}
-            disabled={isSaving || header.status === 'COMPLETED'}
+            disabled={isSaving || !isNew}
             className="btn-primary flex items-center gap-2"
           >
             {isSaving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
-            {isSaving ? 'Saving...' : 'Save Document'}
+            {isSaving ? 'Saving...' : isNew ? 'Save Document' : 'Read only'}
           </button>
         </div>
       </div>
@@ -194,7 +196,7 @@ export default function StockAdjustmentDetails() {
                   name="adjustmentNo"
                   value={header.adjustmentNo}
                   onChange={handleHeaderChange}
-                  disabled={header.status === 'COMPLETED'}
+                  disabled={!isNew}
                   className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
@@ -206,7 +208,7 @@ export default function StockAdjustmentDetails() {
                   name="adjustmentDate"
                   value={header.adjustmentDate}
                   onChange={handleHeaderChange}
-                  disabled={header.status === 'COMPLETED'}
+                  disabled={!isNew}
                   className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
@@ -218,7 +220,7 @@ export default function StockAdjustmentDetails() {
                   name="warehouseId"
                   value={header.warehouseId}
                   onChange={handleHeaderChange}
-                  disabled={header.status === 'COMPLETED'}
+                  disabled={!isNew}
                   className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
@@ -230,7 +232,7 @@ export default function StockAdjustmentDetails() {
                   name="locationId"
                   value={header.locationId}
                   onChange={handleHeaderChange}
-                  disabled={header.status === 'COMPLETED'}
+                  disabled={!isNew}
                   className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 />
               </div>
@@ -241,7 +243,7 @@ export default function StockAdjustmentDetails() {
                   name="reason"
                   value={header.reason}
                   onChange={handleHeaderChange}
-                  disabled={header.status === 'COMPLETED'}
+                  disabled={!isNew}
                   className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                 >
                   <option value="">Select Reason...</option>
@@ -259,7 +261,7 @@ export default function StockAdjustmentDetails() {
                   name="remarks"
                   value={header.remarks}
                   onChange={handleHeaderChange}
-                  disabled={header.status === 'COMPLETED'}
+                  disabled={!isNew}
                   rows={2}
                   className="w-full p-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
                 />
@@ -277,7 +279,7 @@ export default function StockAdjustmentDetails() {
                <button 
                   type="button" 
                   onClick={addLine}
-                  disabled={header.status === 'COMPLETED'}
+                  disabled={!isNew}
                   className="text-[11px] font-bold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 px-3 py-1.5 rounded-md flex items-center gap-1.5 transition-colors disabled:opacity-50"
                 >
                  <Plus size={14}/> Add Line
@@ -314,7 +316,7 @@ export default function StockAdjustmentDetails() {
                              type="text"
                              value={line.productId}
                              onChange={(e) => handleLineChange(idx, 'productId', e.target.value)}
-                             disabled={header.status === 'COMPLETED'}
+                             disabled={!isNew}
                              className="w-full h-8 px-2 rounded border border-zinc-200 text-xs outline-none focus:border-primary"
                              placeholder="Product ID..."
                            />
@@ -325,7 +327,7 @@ export default function StockAdjustmentDetails() {
                                type="text"
                                value={line.batchId}
                                onChange={(e) => handleLineChange(idx, 'batchId', e.target.value)}
-                               disabled={header.status === 'COMPLETED'}
+                               disabled={!isNew}
                                className="w-1/2 h-8 px-2 rounded border border-zinc-200 text-xs outline-none focus:border-primary"
                                placeholder="Batch ID..."
                              />
@@ -333,7 +335,7 @@ export default function StockAdjustmentDetails() {
                                type="text"
                                value={line.serialId}
                                onChange={(e) => handleLineChange(idx, 'serialId', e.target.value)}
-                               disabled={header.status === 'COMPLETED'}
+                               disabled={!isNew}
                                className="w-1/2 h-8 px-2 rounded border border-zinc-200 text-xs outline-none focus:border-primary"
                                placeholder="Serial ID..."
                              />
@@ -343,7 +345,7 @@ export default function StockAdjustmentDetails() {
                            <select
                               value={line.adjustmentType}
                               onChange={(e) => handleLineChange(idx, 'adjustmentType', e.target.value)}
-                              disabled={header.status === 'COMPLETED'}
+                              disabled={!isNew}
                               className="w-full h-8 px-2 rounded border border-zinc-200 text-xs outline-none focus:border-primary"
                            >
                              <option value="INCREASE">Increase (+)</option>
@@ -355,7 +357,7 @@ export default function StockAdjustmentDetails() {
                              type="number"
                              value={line.quantity}
                              onChange={(e) => handleLineChange(idx, 'quantity', e.target.value)}
-                             disabled={header.status === 'COMPLETED'}
+                             disabled={!isNew}
                              className="w-full h-8 px-2 rounded border border-zinc-200 text-xs outline-none focus:border-primary text-right"
                            />
                          </td>
@@ -364,7 +366,7 @@ export default function StockAdjustmentDetails() {
                              type="number"
                              value={line.unitCost}
                              onChange={(e) => handleLineChange(idx, 'unitCost', e.target.value)}
-                             disabled={header.status === 'COMPLETED'}
+                             disabled={!isNew}
                              className="w-full h-8 px-2 rounded border border-zinc-200 text-xs outline-none focus:border-primary text-right"
                            />
                          </td>
@@ -375,7 +377,7 @@ export default function StockAdjustmentDetails() {
                            <button 
                              type="button"
                              onClick={() => removeLine(idx)}
-                             disabled={header.status === 'COMPLETED'}
+                             disabled={!isNew}
                              className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors disabled:opacity-50"
                            >
                              <Trash2 size={14}/>
@@ -405,19 +407,8 @@ export default function StockAdjustmentDetails() {
         <div className="xl:w-80 space-y-0">
           <div className="card p-3">
             <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4">Document Status</h3>
-            <select
-               name="status"
-               value={header.status}
-               onChange={handleHeaderChange}
-               disabled={header.status === 'COMPLETED'}
-               className="w-full h-10 px-3 rounded-md border border-zinc-200 text-xs font-bold bg-zinc-50 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-            >
-               <option value="DRAFT">Draft</option>
-               <option value="COMPLETED">Completed</option>
-            </select>
-            <p className="text-[10px] text-zinc-500 mt-2 leading-relaxed">
-              When marked as <strong>Completed</strong>, the system will apply the stock adjustments and this document will become read-only.
-            </p>
+            <p role="status">{header.status}</p>
+            <p className="text-xs mt-2">Use the workflow actions to request or review approval.</p>
           </div>
         </div>
 

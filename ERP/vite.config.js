@@ -47,20 +47,7 @@ export default defineConfig(({ mode }) => {
         }
       }
     });
-    proxy.on("proxyRes", (proxyRes) => {
-      const cookies = proxyRes.headers["set-cookie"];
-      if (cookies) {
-        proxyRes.headers["set-cookie"] = cookies.map((cookie) =>
-          cookie
-            .replace(/;\s*Secure/gi, "")
-            .replace(/Secure/gi, "")
-            .replace(/;\s*SameSite=None/gi, "; SameSite=Lax")
-            .replace(/SameSite=None/gi, "SameSite=Lax")
-            .replace(/;\s*HttpOnly/gi, "")
-            .replace(/HttpOnly/gi, "")
-        );
-      }
-    });
+    // Preserve server cookie flags, including HttpOnly, in development and preview.
   };
 
   const buildProxyRules = () => ({

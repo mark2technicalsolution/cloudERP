@@ -54,42 +54,5 @@ export const inventoryCostLayersApi = {
     return response.data?.data || response.data;
   },
 
-  /**
-   * Create a new inventory cost layer.
-   * POST /api/inventory/inventory-cost-layers
-   */
-  create: async (data) => {
-    const {
-      companyId: _c, id: _id,
-      createdAt: _ca, updatedAt: _ua, createdBy: _cb, updatedBy: _ub,
-      isDeleted: _del, version: _ver,
-      ...fields
-    } = data;
-    const response = await apiClient.post('/api/inventory/inventory-cost-layers', { data: fields });
-    return response.data?.data || response.data;
-  },
 
-  /**
-   * Update an existing inventory cost layer.
-   * PUT /api/inventory/inventory-cost-layers/{id}
-   */
-  update: async ([id, data]) => {
-    const {
-      companyId: _c, id: _id,
-      createdAt: _ca, updatedAt: _ua, createdBy: _cb, updatedBy: _ub,
-      isDeleted: _del, version: _ver,
-      ...fields
-    } = data;
-    const response = await apiClient.put(`/api/inventory/inventory-cost-layers/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
-   * Delete an inventory cost layer (soft delete).
-   * DELETE /api/inventory/inventory-cost-layers/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/inventory-cost-layers/${id}`);
-    return response.data?.data || response.data;
-  }
 };

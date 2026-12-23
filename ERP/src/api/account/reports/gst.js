@@ -1,4 +1,4 @@
-import apiClient from '../../common/client';
+import apiClient from '../../common/client.js';
 
 const GST_REPORTS_BASE = '/api/account/reports/gst';
 const GST_SUMMARY_BASE = '/api/account/reports/gst';
@@ -23,11 +23,14 @@ export const gstReportsApi = {
     return post(url, payload?.data ? payload : { data: payload }, options);
   },
 
-  getGstr1: (payload = {}) => post(`${GST_REPORTS_BASE}/gstr1`, {
-    filters: payload,
-    pagination: { page: 1, size: 500 },
-    sort: { field: 'invoiceDate', direction: 'DESC' }
-  }),
+  getGstr1: (payload = {}) => {
+    const { page, size, sortBy, sortDirection, ...filters } = {
+      page: 1, size: 500, sortBy: 'invoiceDate', sortDirection: 'DESC', ...payload
+    };
+    return post(`${GST_REPORTS_BASE}/gstr1`, {
+      filters, pagination: { page, size }, sort: { field: sortBy, direction: sortDirection }
+    });
+  },
 
   getGstr3b: (payload = {}) => post(`${GST_REPORTS_BASE}/gstr3b`, { filters: payload }),
 

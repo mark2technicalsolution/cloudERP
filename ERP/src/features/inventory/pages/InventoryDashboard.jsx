@@ -1,3 +1,4 @@
+import { lowStock, reorderLevel } from '../../../utils/reportPages.js';
 import React, { useState, useMemo } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { getSerialNumber } from "../../../utils/serialNumberHelper";
@@ -20,6 +21,7 @@ import {
 import ExpandedRowDetails from "../components/ExpandedRowDetails";
 import {
   useGetInventoryDashboardQuery,
+  useGetStockOverviewQuery,
   useGetStocksQuery,
 } from "../../../api/inventory";
 
@@ -100,7 +102,7 @@ export default function InventoryDashboard() {
   const backendRole = roleName ? String(roleName).toUpperCase() : "EMPLOYEE";
 
   const {
-    data: dashboardData,
+    currentData: dashboardData,
     isLoading: dashboardLoading,
     isFetching: dashboardFetching,
     refetch: refetchDashboard,
@@ -109,10 +111,10 @@ export default function InventoryDashboard() {
     { skip: !resolvedCompanyId }
   );
 
-  const { data: stock = [], isLoading: stockLoading } = useGetStocksQuery(resolvedCompanyId, {
-    skip: !resolvedCompanyId,
-  });
+  const { currentData: overviewRows, isFetching: overviewBusy, isError: overviewError, refetch: refreshOverview } =
+    useGetStockOverviewQuery(resolvedCompanyId, { skip: !resolvedCompanyId });
 
+  const stock = overviewError ? [] : overviewRows ?? [];
   const [activeWarehouse, setActiveWarehouse] = useState("all");
   const [selectedBarcodeItem, setSelectedBarcodeItem] = useState(null);
 
@@ -122,61 +124,25 @@ export default function InventoryDashboard() {
   const metrics = dashboardData?.metrics || [];
   const alerts  = dashboardData?.alerts  || [];
 
-  const lowStockItems = useMemo(() => {
-    return stock.filter(i => {
-      const qty = i.inStock ?? i.availableQuantity ?? i.quantity ?? 0;
-      const min = i.reorderLevel ?? i.reorderPoint ?? 10;
-      return qty <= min;
-    });
-  }, [stock]);
-
-  const inStockCount = useMemo(() => {
-    return stock.filter(s => {
-      const qty = s.inStock ?? s.availableQuantity ?? s.quantity ?? 0;
-      const min = s.reorderLevel ?? s.reorderPoint ?? 10;
-      return qty > min;
-    }).length;
-  }, [stock]);
+  const lowStockItems = useMemo(() => stock.filter(lowStock), [stock]);
+  const inStockCount = stock.filter(row => (row.inStock ?? row.availableQuantity ?? row.quantity) > 0).length;
 
   const outOfStockCount = useMemo(() => {
     return stock.filter(s => (s.inStock ?? s.availableQuantity ?? s.quantity ?? 0) === 0).length;
   }, [stock]);
 
-  const uniqueWarehousesCount = useMemo(() => {
-    const s = new Set();
-    stock.forEach(i => {
-      const w = i.warehouseName || i.warehouse || i.warehouseId;
-      if (w) s.add(w);
-    });
-    return s.size;
-  }, [stock]);
-
-  // Dynamically build warehouse select options from stock records
   const warehouseSelectOptions = useMemo(() => {
-    const list = [{ value: "all", label: "All Warehouses" }];
-    const known = new Set();
-
-    stock.forEach(item => {
-      const name = item.warehouseName || item.warehouse || item.warehouseId;
-      if (name && !known.has(name)) {
-        known.add(name);
-        list.push({ value: name, label: name });
-      }
+    const names = new Map();
+    stock.forEach(row => {
+      if (row.warehouseId) names.set(row.warehouseId, row.warehouseName || row.warehouse || row.warehouseId);
     });
-
-    // Ensure fallback standard warehouse options are available
-    ["Primary Warehouse A", "Warehouse B Depot"].forEach(w => {
-      if (!known.has(w)) {
-        known.add(w);
-        list.push({ value: w, label: w });
-      }
-    });
-
-    return list;
+    return [{ value: 'all', label: 'All Warehouses' }, ...Array.from(names, ([value, label]) => ({ value, label }))];
   }, [stock]);
+  const uniqueWarehousesCount = warehouseSelectOptions.length - 1;
 
   // Compute 4 responsive summary cards matching design system
   const computedMetricCards = useMemo(() => {
+    if (overviewError || overviewBusy) return metrics;
     if (metrics.length === 0) {
       return [
         { label: "Total Items", value: stock.length, type: "info", icon: "boxes" },
@@ -190,28 +156,26 @@ export default function InventoryDashboard() {
         metrics[0],
         { label: "In Stock Items", value: inStockCount, type: "success", icon: "package" },
         { label: "Low Stock Items", value: lowStockItems.length, type: lowStockItems.length > 0 ? "warning" : "success", icon: "alert" },
-        { label: "Active Warehouses", value: uniqueWarehousesCount || 1, type: "info", icon: "warehouse" },
+        { label: "Active Warehouses", value: uniqueWarehousesCount, type: "info", icon: "warehouse" },
       ];
     }
     return metrics;
-  }, [metrics, stock.length, inStockCount, lowStockItems.length, outOfStockCount, uniqueWarehousesCount]);
+  }, [overviewError, overviewBusy, metrics, stock.length, inStockCount, lowStockItems.length, outOfStockCount, uniqueWarehousesCount]);
 
-  const filteredStock = useMemo(() => {
-    if (activeWarehouse === "all") return stock;
-    return stock.filter(item => {
-      const w = item.warehouseName || item.warehouse || item.warehouseId;
-      return w === activeWarehouse;
-    });
-  }, [stock, activeWarehouse]);
-
-  const isLoading = dashboardLoading || stockLoading;
-
-  const displayedStock = useMemo(() => {
-    const start = page * pageSize;
-    return filteredStock.slice(start, start + pageSize);
-  }, [filteredStock, page, pageSize]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredStock.length / pageSize));
+  const { currentData: registry, isFetching: stockLoading, isError: stockError, refetch: refreshStock } =
+    useGetStocksQuery({
+      companyId: resolvedCompanyId, page, size: pageSize,
+      warehouseId: activeWarehouse === 'all' ? undefined : activeWarehouse
+    }, { skip: !resolvedCompanyId });
+  const { rows: displayedStock, total, totalPages: pages } = registry ?? { rows: [] };
+  const totalElements = total ?? displayedStock.length;
+  const totalPages = pages ?? Math.ceil(totalElements / pageSize);
+  const isLoading = dashboardLoading || overviewBusy;
+  React.useEffect(() => {
+    setActiveWarehouse('all');
+    setPage(0);
+    setSelectedBarcodeItem(null);
+  }, [resolvedCompanyId]);
 
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
@@ -223,8 +187,8 @@ export default function InventoryDashboard() {
       >
         <button
           type="button"
-          onClick={refetchDashboard}
-          disabled={dashboardFetching}
+          onClick={() => { refetchDashboard(); refreshOverview(); refreshStock(); }}
+          disabled={!resolvedCompanyId || dashboardFetching}
           className="btn-secondary flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-50 dark:hover:bg-[#222736] shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
           title="Refresh inventory data"
         >
@@ -232,6 +196,7 @@ export default function InventoryDashboard() {
           <span>Refresh</span>
         </button>
       </PageHeader>
+      {overviewError && <p role="alert">Company totals and warehouse options unavailable. <button onClick={() => refreshOverview()}>Retry</button></p>}
 
       {(window?.location?.pathname?.includes('/inventory-posting') || window?.location?.pathname?.includes('/integration/')) && (
         <ModuleTabs tabs={inventoryTabs} />
@@ -277,7 +242,7 @@ export default function InventoryDashboard() {
               {lowStockItems.map((item) => {
                 const itemName = item.productName || item.name || item.productId || 'Unknown Product';
                 const qty = item.inStock ?? item.availableQuantity ?? item.quantity ?? 0;
-                const min = item.reorderLevel ?? item.reorderPoint ?? 10;
+                const min = reorderLevel(item);
                 return (
                   <div key={item.id} className="text-xs flex items-center justify-between bg-white dark:bg-[#161922] px-3 py-2 rounded-none border border-rose-100 dark:border-rose-900/40">
                     <span className="font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate mr-2">{itemName}</span>
@@ -302,7 +267,7 @@ export default function InventoryDashboard() {
                   <Boxes size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
                   <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Stock Registry</h3>
                   <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-zinc-200/70 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5]">
-                    {filteredStock.length}
+                    {totalElements}
                   </span>
                 </div>
                 <div className="w-full sm:w-64">
@@ -333,7 +298,7 @@ export default function InventoryDashboard() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D] bg-white dark:bg-[#161922]">
-                    {stockLoading ? (
+                    {stockError ? <tr><td colSpan={7} role="alert">Stock unavailable. <button onClick={() => refreshStock()}>Retry</button></td></tr> : stockLoading ? (
                       <DataTableLoading columnCount={5} rowCount={4} />
                     ) : displayedStock.length === 0 ? (
                       <DataTableEmptyState
@@ -345,8 +310,8 @@ export default function InventoryDashboard() {
                     ) : (
                       displayedStock.map((item, index) => {
                         const qty = item.inStock ?? item.availableQuantity ?? item.quantity ?? 0;
-                        const min = item.reorderLevel ?? item.reorderPoint ?? 10;
-                        const isLow = qty <= min;
+                        const min = reorderLevel(item);
+                        const isLow = lowStock(item);
                         const itemName = item.productName || item.name || item.productId || 'Unknown Product';
                         const itemSku = item.sku || item.itemCode || item.batchId || (item.id && String(item.id).substring(0, 8)) || '-';
                         const warehouseName = item.warehouseName || item.warehouse || item.warehouseId || '-';
@@ -395,6 +360,7 @@ export default function InventoryDashboard() {
                               <td className="p-3.5 sm:p-4 text-right font-mono text-sm">
                                 <span className={isLow ? "text-rose-600 dark:text-rose-400 font-bold" : "text-emerald-700 dark:text-emerald-400 font-bold"}>
                                   {qty}
+                                  {min === null && <small className="block text-zinc-500">Reorder level not set</small>}
                                 </span>
                               </td>
                               <td className="p-3.5 sm:p-4 text-center">
@@ -423,13 +389,13 @@ export default function InventoryDashboard() {
               </div>
 
               {/* Pagination footer matching Account Groups */}
-              {filteredStock.length > 0 && (
+              {totalElements > 0 && (
                 <DataTablePagination
                   pagination={{
                     page,
                     pageSize,
                     totalPages,
-                    totalElements: filteredStock.length
+                    totalElements: totalElements
                   }}
                   pageIndexBase={0}
                   onPageChange={setPage}

@@ -96,6 +96,13 @@ export const purchaseTabs = [
     aliases: ['/purchase-invoices', '/purchases/invoices', '/accounts/transactions/purchase-invoices', '/transactions/purchase', '/transactions/purchase-invoices', '/accounts/purchase/invoices']
   },
   {
+    key: 'payment-vouchers',
+    label: 'Payment Vouchers',
+    icon: CreditCard,
+    path: '/accounts/transactions/payment-vouchers',
+    aliases: ['/transactions/payment-vouchers']
+  },
+  {
     key: 'payments',
     label: 'Payments',
     icon: CreditCard,
@@ -589,7 +596,7 @@ export const DOC_TYPE_TO_KEY = {
   GOODS_RECEIPT: 'goods-receipts',
   AP_INVOICE: 'purchase-invoices',
   AP_PAYMENT: 'payments',
-  PAYMENT_VOUCHER: 'payments',
+  PAYMENT_VOUCHER: 'payment-vouchers',
   CREDIT_NOTE: 'credit-notes',
   DEBIT_NOTE: 'debit-notes',
   JOURNAL_ENTRY: 'journal',

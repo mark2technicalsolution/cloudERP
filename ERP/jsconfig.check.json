@@ -1,0 +1,23 @@
+{
+  "extends": "./jsconfig.json",
+  "compilerOptions": {
+    "checkJs": true,
+    "skipLibCheck": true,
+    "strict": false,
+    "noEmit": true
+  },
+  "include": [
+    "src/utils/formatters.js",
+    "src/utils/businessDate.js",
+    "src/utils/reportPages.js",
+    "src/routes/workspace.js",
+    "src/hooks/useDialogFocus.js",
+    "src/hooks/receiptPosting.js",
+    "src/hooks/mutation.js",
+    "src/features/gst-reports/hooks/reportRequest.js",
+    "src/features/inventory/adjustment.js",
+    "src/features/inventory/loadedExport.js",
+    "src/features/inventory/stockEntry.js",
+    "src/features/sales/invoiceSale.js"
+  ]
+}

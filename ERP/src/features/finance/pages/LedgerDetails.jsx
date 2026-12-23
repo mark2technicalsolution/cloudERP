@@ -1,3 +1,4 @@
+import { useReceiptRefresh } from '../../../hooks/useReceiptRefresh';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -55,6 +56,7 @@ export default function LedgerDetails() {
     id,
     { enabled: !!id }
   );
+  useReceiptRefresh(() => refetch());
 
   const raw = response?.data?.data || response?.data || response;
   const account = (raw && typeof raw === 'object' && ('accountName' in raw || 'accountCode' in raw || 'id' in raw))

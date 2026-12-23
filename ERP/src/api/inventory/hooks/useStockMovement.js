@@ -65,25 +65,3 @@ export function useStockMovementDetail(id, options = {}) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Mutation Hooks
 // ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Create a new stock movement.
- */
-export function useStockMovementCreate(options = {}) {
-  return useApiMutation(stockMovementsApi.create, options);
-}
-
-/**
- * Update an existing stock movement.
- * Call with: mutateAsync([id, payload])
- */
-export function useStockMovementUpdate(options = {}) {
-  return useApiMutation(stockMovementsApi.update, options);
-}
-
-/**
- * Delete a stock movement (soft delete).
- */
-export function useStockMovementDelete(options = {}) {
-  return useApiMutation(stockMovementsApi.delete, options);
-}

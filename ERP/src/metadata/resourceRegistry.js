@@ -637,7 +637,7 @@ export const RESOURCE_REGISTRY = {
     "listPath": "/api/account/payment-vouchers",
     "detailPath": "/api/account/payment-vouchers/:id",
     "createPath": "/api/account/payment-vouchers",
-    "route": "/accounts/transactions/payments",
+    "route": "/accounts/transactions/payment-vouchers",
     "permissions": {
       "read": "PAYMENT_VOUCHERS:READ",
       "create": "PAYMENT_VOUCHERS:CREATE",

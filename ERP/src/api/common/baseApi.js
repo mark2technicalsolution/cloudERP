@@ -283,7 +283,8 @@ const axiosBaseQuery =
           return { data: finalData };
         }
         // Table-driven contract unwrapping
-        finalData = unwrapResponseByContract(url, result.data);
+        // Multi-page readers need the complete Spring page metadata.
+        if (!args.preservePage) finalData = unwrapResponseByContract(url, result.data);
 
         // If the backend returns a 200 OK but success is explicitly false, treat it as an error
         if (result.data && typeof result.data === 'object' && result.data.success === false) {

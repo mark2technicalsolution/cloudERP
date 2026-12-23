@@ -83,7 +83,7 @@ export const SHORTCUT_REGISTRY = [
     badge: 'F5',
     keys: 'F5',
     key: 'f5',
-    route: '/accounts/transactions/payments',
+    route: '/accounts/transactions/payment-vouchers',
     permission: 'PAYMENT_VOUCHERS',
     allowInInput: false,
     preventDefault: true,

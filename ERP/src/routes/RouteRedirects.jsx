@@ -1,5 +1,5 @@
 import React, { lazy } from 'react';
-import { Navigate, useSearchParams, useParams, useOutletContext } from 'react-router-dom';
+import { Navigate, useParams, useOutletContext } from 'react-router-dom';
 import { useAppSelector } from '../app/hooks';
 import { selectIsAuthenticated, selectCurrentUser, selectAuthContext } from '../features/auth/authSlice';
 import { getCookie } from '../utils/cookieHelper';
@@ -10,7 +10,6 @@ import RouteLoading from './RouteLoading';
 const LandingPage = lazy(() => import('../pages/public/LandingPage'));
 
 export function RootIndexHandler() {
-  const [searchParams] = useSearchParams();
   const authenticated = useAppSelector(selectIsAuthenticated);
   const user = useAppSelector(selectCurrentUser);
   const cookieToken =
@@ -19,11 +18,6 @@ export function RootIndexHandler() {
     (typeof localStorage !== 'undefined'
       ? localStorage.getItem('ACCESS_TOKEN') || localStorage.getItem('auth_token')
       : null);
-
-  const urlToken = searchParams.get('token') || searchParams.get('accessToken');
-  if (urlToken) {
-    return <Navigate to={`/accounts/dashboard?token=${encodeURIComponent(urlToken)}`} replace />;
-  }
 
   if (authenticated && user) {
     return <Navigate to={getPostLoginRedirectPath({ user })} replace />;
@@ -37,14 +31,8 @@ export function RootIndexHandler() {
 }
 
 export function SmartRedirect() {
-  const [searchParams] = useSearchParams();
   const authenticated = useAppSelector(selectIsAuthenticated);
   const user = useAppSelector(selectCurrentUser);
-
-  const urlToken = searchParams.get('token') || searchParams.get('accessToken');
-  if (urlToken) {
-    return <Navigate to={`/accounts/dashboard?token=${encodeURIComponent(urlToken)}`} replace />;
-  }
 
   if (authenticated && user) {
     return <Navigate to={getPostLoginRedirectPath({ user })} replace />;

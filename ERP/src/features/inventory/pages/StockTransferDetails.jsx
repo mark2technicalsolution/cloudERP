@@ -5,7 +5,6 @@ import { Save, AlertCircle, Plus, Trash2, ArrowLeftRight, Check, ArrowLeft, Rota
 import { 
   useStockTransferDetail, 
   useStockTransferCreate, 
-  useStockTransferUpdate,
   useStockTransferReverse
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
@@ -20,7 +19,6 @@ export default function StockTransferDetails() {
 
   const { stockTransfer, isLoading: isFetching, refetch } = useStockTransferDetail(isNew ? null : id);
   const createMutation = useStockTransferCreate();
-  const updateMutation = useStockTransferUpdate();
   const reverseMutation = useStockTransferReverse();
 
   const [header, setHeader] = useState({
@@ -141,10 +139,6 @@ export default function StockTransferDetails() {
         const res = await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Stock Transfer created successfully' }));
         navigate(`/inventory/stock-transfers/${res.id || res.data?.id}`, { replace: true });
-      } else {
-        await updateMutation.mutateAsync([id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Stock Transfer updated successfully' }));
-        refetch();
       }
     } catch (error) {
       dispatch(addAlert({ type: 'error', message: error.response?.data?.message || 'Failed to save transfer' }));
@@ -161,8 +155,8 @@ export default function StockTransferDetails() {
     }
   };
 
-  const isSaving = createMutation.isLoading || updateMutation.isLoading;
-  const isReadOnly = !isNew && header.status !== 'DRAFT';
+  const isSaving = createMutation.isLoading;
+  const isReadOnly = !isNew;
 
   if (isFetching && !isNew) {
     return (
@@ -291,7 +285,7 @@ export default function StockTransferDetails() {
                 name="status"
                 value={header.status}
                 onChange={handleHeaderChange}
-                disabled={isReadOnly && header.status !== 'DRAFT'} // Allowed to change status to trigger workflows if needed, depending on biz logic. Locking for now if not DRAFT.
+                disabled={isReadOnly} // Allowed to change status to trigger workflows if needed, depending on biz logic. Locking for now if not DRAFT.
                 className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-zinc-50 disabled:opacity-70"
               >
                 <option value="DRAFT">Draft</option>

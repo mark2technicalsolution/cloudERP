@@ -38,7 +38,6 @@ const MODULE_ALIASES = {
   gst: 'finance',
   masters: 'finance',
   customers: 'finance',
-  vendors: 'finance',
   expense: 'finance',
   expenses: 'finance',
   hr: 'hr',

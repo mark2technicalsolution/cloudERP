@@ -98,7 +98,7 @@ export default function ProductSerialManagement() {
   const handleCreateSubmit = async (payload) => {
     try {
       if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
+        await updateMutation.mutateAsync({ id: initialFormData.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Serial record updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);
@@ -112,21 +112,19 @@ export default function ProductSerialManagement() {
     }
   };
 
-  const handleDelete = (id, e) => {
+  const handleDelete = async (id, e) => {
     if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Serial Record',
-      'Are you sure you want to delete this serial number?',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Serial record deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete serial record' }));
-        }
-      }
-    );
+    if (!await confirmDialog({
+      title: 'Delete Serial Record',
+      message: 'Are you sure you want to delete this serial number?'
+    })) return;
+    try {
+      await deleteMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Serial record deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete serial record' }));
+    }
   };
 
   const columns = useMemo(() => [

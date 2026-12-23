@@ -261,7 +261,7 @@ describe('Legacy ERP Login Removal & Organization/Company Login Restoration Suit
       const simulateRootIndexHandler = ({ authenticated, user, cookieToken, searchParams }) => {
         const urlToken = searchParams?.get?.('token');
         if (urlToken) {
-          return { type: 'Navigate', to: `/accounts/dashboard?token=${encodeURIComponent(urlToken)}` };
+          return { type: 'Navigate', to: '/accounts/dashboard' };
         }
         if (authenticated && user) {
           return { type: 'Navigate', to: getPostLoginRedirectPath({ user }) };

@@ -1,3 +1,4 @@
+import { completeQuery } from '../../utils/reportPages.js';
 import { baseApi } from '../common/baseApi';
 
 export const purchaseApiSlice = baseApi.injectEndpoints({
@@ -117,6 +118,15 @@ export const purchaseApiSlice = baseApi.injectEndpoints({
     // ==========================================
     // Goods Receipts (GRN)
     // ==========================================
+    getReceiptRegister: builder.query({
+      queryFn: ({ companyId, ...params }, api, extra, query) =>
+        completeQuery(page => query({
+          url: '/api/account/goods-receipts', preservePage: true,
+          params: { ...params, page, size: 100 },
+          headers: { 'X-Company-Id': companyId }
+        }), api.signal),
+      providesTags: ['GoodsReceipt', 'Purchase'],
+    }),
     getGoodsReceipts: builder.query({
       query: (arg = {}) => {
         const { companyId, ...params } = typeof arg === 'string' ? { companyId: arg } : arg;
@@ -209,6 +219,7 @@ export const {
   useClosePurchaseOrderMutation,
   useUpdatePurchaseOrderAdvanceRequirementMutation,
   useCreatePurchaseOrderAdvancePaymentMutation,
+  useGetReceiptRegisterQuery,
   useGetGoodsReceiptsQuery,
   useGetGoodsReceiptByIdQuery,
   useGetGoodsReceiptsByPurchaseOrderQuery,

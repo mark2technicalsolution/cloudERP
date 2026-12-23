@@ -1,3 +1,4 @@
+import { useReceiptRefresh } from '../../../hooks/useReceiptRefresh';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -172,6 +173,7 @@ export default function CustomerDetails() {
       setLoading(false);
     }
   };
+  useReceiptRefresh(() => fetchCustomer());
 
   useEffect(() => { if (id) fetchCustomer(); }, [id]);
 

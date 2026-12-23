@@ -1,3 +1,4 @@
+import { parseCallbackRedirect } from '../../../utils/sessionQuery';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link, useSearchParams, useParams, Navigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -221,7 +222,11 @@ export default function Login() {
       }
 
       // 1. Extract tokens from response body or cookies and save to storage immediately
+      const callback = loginData?.redirectUrl ? parseCallbackRedirect(loginData.redirectUrl) : null;
       let accessToken = loginData?.accessToken || loginData?.access_token || loginData?.token || null;
+      if (!accessToken && callback?.token && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(callback.token) && parseJwt(callback.token)) {
+        accessToken = callback.token;
+      }
       let refreshTokenValue = loginData?.refreshToken || loginData?.refresh_token || null;
 
       if (!accessToken) {
@@ -256,20 +261,8 @@ export default function Login() {
       }
 
       // 2. Handle redirectUrl (OAuth code flow from backend)
-      if (loginData?.redirectUrl) {
-        try {
-          const urlObj = new URL(loginData.redirectUrl.startsWith('http') ? loginData.redirectUrl : `http://${loginData.redirectUrl}`);
-          let targetPath = urlObj.pathname.replace(/^(\/erp)+/i, '') || '/';
-          // Never forward generic ERP login flow to module backend endpoints (e.g. /api/account/auth/callback)
-          if (targetPath.startsWith('/api/')) {
-            console.warn('[Login] Normalizing backend callback path to generic SPA callback:', targetPath);
-            targetPath = '/auth/callback';
-          }
-          navigate(targetPath + urlObj.search + urlObj.hash, { replace: true });
-        } catch {
-          const codeQuery = loginData.redirectUrl.includes('?') ? loginData.redirectUrl.substring(loginData.redirectUrl.indexOf('?')) : '';
-          navigate(`/auth/callback${codeQuery}`, { replace: true });
-        }
+      if (callback) {
+        navigate(callback.path, { replace: true });
         return;
       }
 

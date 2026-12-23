@@ -17,7 +17,6 @@ import { addAlert } from '../../notifications/notificationSlice';
 import PaymentVoucherFormModal from '../components/PaymentVoucherFormModal';
 import StatusBadge from '../../../components/common/StatusBadge';
 import DetailsSummaryStrip from '../../../components/common/DetailsSummaryStrip';
-import { useRoutePath } from "../../../hooks/useRoutePath";
 import usePermission from '../../../hooks/usePermission';
 
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
@@ -58,7 +57,6 @@ const EmptyState = ({ icon: Icon, title, message }) => (
 export default function PaymentVoucherDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { buildPath } = useRoutePath();
   const dispatch = useAppDispatch();
   const [activeTab, setActiveTab] = useState('overview');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -225,7 +223,7 @@ export default function PaymentVoucherDetails() {
         <div className="px-3 py-2 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4">
             <button 
-              onClick={() => navigate(buildPath('/accounts/transactions/payments'))} 
+              onClick={() => navigate('..', { relative: 'path' })}
               className="p-2 mt-0.5 text-zinc-400 hover:text-zinc-800 rounded-full hover:bg-zinc-100 transition-colors -ml-2"
             >
               <ArrowLeft size={20} />

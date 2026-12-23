@@ -93,27 +93,25 @@ export default function WarehouseLocationManagementPage() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id) => {
-    confirmDialog(
-      'Delete Location',
-      'Are you sure you want to delete this warehouse location?',
-      async () => {
-        try {
-          await deleteLocation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Location deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete location' }));
-        }
-      }
-    );
+  const handleDelete = async (id) => {
+    if (!await confirmDialog({
+      title: 'Delete Location',
+      message: 'Are you sure you want to delete this warehouse location?'
+    })) return;
+    try {
+      await deleteLocation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Location deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete location' }));
+    }
   };
 
   const handleFormSubmit = async (payload) => {
     try {
       const finalPayload = companyId ? { ...payload, companyId } : payload;
       if (selectedLocationForEdit?.id) {
-        await updateLocation.mutateAsync([selectedLocationForEdit.id, finalPayload]);
+        await updateLocation.mutateAsync({ id: selectedLocationForEdit.id, data: finalPayload });
         dispatch(addAlert({ type: 'success', message: 'Location updated successfully' }));
       } else {
         await createLocation.mutateAsync(finalPayload);

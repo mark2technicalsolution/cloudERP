@@ -144,7 +144,6 @@ export default function PaymentVouchers() {
   const canUpdate = usePermission('PAYMENT_VOUCHERS', 'UPDATE');
   const canDelete = usePermission('PAYMENT_VOUCHERS', 'DELETE');
   const canApprove = usePermission('PAYMENT_VOUCHERS', 'APPROVE');
-  const canPrint = usePermission('PAYMENT_VOUCHERS', 'PRINT');
   const canExport = usePermission('PAYMENT_VOUCHERS', 'EXPORT');
   const canReadGL = usePermission('GENERAL_LEDGER', 'READ');
   const canReadBankRecon = usePermission('BANK_RECONCILIATION', 'READ');
@@ -642,7 +641,7 @@ export default function PaymentVouchers() {
 
                       <td className="p-4 text-right sticky right-0 bg-white dark:bg-card-dark shadow-[-10px_0_15px_-3px_rgba(0,0,0,0.05)] group-hover:bg-zinc-50/80 transition-colors" onClick={(e) => e.stopPropagation()}>
                         <TableRowActions
-                          onView={() => navigate(buildPath(`/accounts/transactions/payments/${voucher.id}`))}
+                          onView={() => navigate(String(voucher.id))}
                           onEdit={voucher.paymentStatus === 'DRAFT' && canUpdate ? (e) => { e.stopPropagation(); handleEdit(voucher); } : undefined}
                           onDelete={voucher.paymentStatus === 'DRAFT' && canDelete ? (e) => { e.stopPropagation(); handleDelete(voucher.id); } : undefined}
                           extraActions={[
@@ -700,14 +699,7 @@ export default function PaymentVouchers() {
                                 className: "text-zinc-500 hover:text-teal-600 hover:bg-teal-50"
                               }
                             ] : []),
-                            ...(canPrint ? [
-                              {
-                                icon: <FileText size={16} />,
-                                tooltip: "Print Voucher",
-                                onClick: () => { window.open(buildPath(`/accounts/transactions/payments/${voucher.id}/print`), '_blank'); },
-                                className: "text-zinc-500 hover:text-blue-600 hover:bg-blue-50 border-t border-zinc-100"
-                              }
-                            ] : [])
+
                           ]}
                         />
                       </td>

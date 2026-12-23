@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Stock Adjustments API service — Inventory module.
@@ -79,43 +79,4 @@ export const stockAdjustmentsApi = {
     return response.data?.data || response.data;
   },
 
-  /**
-   * Update an existing stock adjustment.
-   * PUT /api/inventory/stock-adjustments/{id}
-   */
-  update: async ([id, data]) => {
-    const fields = {
-      adjustmentNo: data.adjustmentNo,
-      adjustmentDate: data.adjustmentDate,
-      warehouseId: data.warehouseId,
-      locationId: data.locationId,
-      reason: data.reason,
-      remarks: data.remarks,
-      status: data.status,
-      stockMovementId: data.stockMovementId,
-      approvedBy: data.approvedBy,
-      approvedAt: data.approvedAt,
-      lines: data.lines?.map(line => ({
-        stockAdjustmentId: line.stockAdjustmentId,
-        productId: line.productId,
-        batchId: line.batchId,
-        serialId: line.serialId,
-        adjustmentType: line.adjustmentType,
-        quantity: line.quantity,
-        unitCost: line.unitCost,
-        adjustmentValue: line.adjustmentValue
-      })) || [],
-    };
-    const response = await apiClient.put(`/api/inventory/stock-adjustments/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
-   * Delete a stock adjustment (soft delete).
-   * DELETE /api/inventory/stock-adjustments/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/stock-adjustments/${id}`);
-    return response.data?.data || response.data;
-  }
 };

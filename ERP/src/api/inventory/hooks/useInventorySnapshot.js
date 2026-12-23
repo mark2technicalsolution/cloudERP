@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { inventorySnapshotsApi } from '../inventorySnapshots';
 
 /**
@@ -73,12 +73,9 @@ export function useInventorySnapshotCreate(options = {}) {
   return useApiMutation(inventorySnapshotsApi.create, options);
 }
 
-/**
- * Update an existing inventory snapshot.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useInventorySnapshotUpdate(options = {}) {
-  return useApiMutation(inventorySnapshotsApi.update, options);
+  return useInventoryUpdate(inventorySnapshotsApi.update, options);
 }
 
 /**

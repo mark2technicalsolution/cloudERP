@@ -84,7 +84,7 @@ export default function InventoryPeriodManagement() {
   const handleCreateSubmit = async (payload) => {
     try {
       if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
+        await updateMutation.mutateAsync({ id: initialFormData.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Inventory period updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);
@@ -98,21 +98,19 @@ export default function InventoryPeriodManagement() {
     }
   };
 
-  const handleDelete = (id, e) => {
+  const handleDelete = async (id, e) => {
     if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Inventory Period',
-      'Are you sure you want to delete this period? This may unlock historical transactions.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Period deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete period' }));
-        }
-      }
-    );
+    if (!await confirmDialog({
+      title: 'Delete Inventory Period',
+      message: 'Are you sure you want to delete this period? This may unlock historical transactions.'
+    })) return;
+    try {
+      await deleteMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Period deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete period' }));
+    }
   };
 
   const columns = useMemo(() => [

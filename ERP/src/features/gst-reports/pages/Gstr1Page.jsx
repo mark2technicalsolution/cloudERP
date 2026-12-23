@@ -1,3 +1,4 @@
+import { sameReport } from '../hooks/reportRequest.js';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { FileText, Printer, Download } from 'lucide-react';
 import { useDispatch } from 'react-redux';
@@ -116,6 +117,8 @@ export default function Gstr1Page() {
       const toDate = `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())}`;
 
       const payload = {
+        page: currentFilters.page, size: currentFilters.size,
+        sortBy: currentFilters.sortBy, sortDirection: currentFilters.sortDirection,
         fromDate,
         toDate,
       };
@@ -138,43 +141,33 @@ export default function Gstr1Page() {
     [companyId, filters, isSystemAdmin]
   );
 
-  const { data, isLoading, error, refetch } = useGstReport({
+  const { data: result, isLoading, error, refetch, snapshot } = useGstReport({
     fetcher: gstReportsApi.getGstr1,
   });
 
+  const [appliedCompany, setAppliedCompany] = useState(null);
+  const apply = next => {
+    setIsExportModalOpen(false);
+    setExpandedRowId(null);
+    setFilters(next);
+    setAppliedCompany(companyId);
+    if (companyId) refetch(buildPayload(next));
+  };
+
   useEffect(() => {
-    if (companyId) {
-      refetch(buildPayload());
-    }
-  }, [companyId]); // eslint-disable-line react-hooks/exhaustive-deps
+    apply(initialFilters);
+  }, [companyId]);
 
-  const handleSearch = () => {
-    setFilters((prev) => {
-      const next = { ...prev, page: 1 };
-      refetch(buildPayload(next));
-      return next;
-    });
-  };
-
-  const handleClearFilters = () => {
-    setFilters(initialFilters);
-    if (companyId) {
-      refetch(buildPayload(initialFilters));
-    }
-  };
-
-  const handleFilterChange = (name, value) => {
-    setFilters((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleColumnSort = (field) => {
-    const direction = filters.sortBy === field && filters.sortDirection === 'ASC' ? 'DESC' : 'ASC';
-    setFilters((prev) => {
-      const next = { ...prev, sortBy: field, sortDirection: direction, page: 1 };
-      refetch(buildPayload(next));
-      return next;
-    });
-  };
+  const current = !!companyId && appliedCompany === companyId && sameReport(snapshot, buildPayload());
+  const data = current && !error && !isLoading ? result : null;
+  const { page, size, sortBy, sortDirection, ...exportFilters } = snapshot || {};
+  const handleSearch = () => apply({ ...filters, page: 1 });
+  const handleClearFilters = () => apply(initialFilters);
+  const handleFilterChange = (name, value) => setFilters(prev => ({ ...prev, [name]: value }));
+  const handleColumnSort = field => apply({
+    ...filters, page: 1, sortBy: field,
+    sortDirection: filters.sortBy === field && filters.sortDirection === 'ASC' ? 'DESC' : 'ASC'
+  });
 
   const toggleRow = (id) => {
     setExpandedRowId((prev) => (prev === id ? null : id));
@@ -211,6 +204,7 @@ export default function Gstr1Page() {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              disabled={!data}
               onClick={() => window.print()}
               className="btn-secondary h-9 px-3 text-xs bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg hover:bg-zinc-50 dark:hover:bg-hover-dark/40 transition-colors shadow-2xs flex items-center gap-1.5"
             >
@@ -219,6 +213,7 @@ export default function Gstr1Page() {
             </button>
             <button
               type="button"
+              disabled={!data}
               onClick={() => setIsExportModalOpen(true)}
               className="btn-secondary h-9 px-3 text-xs bg-white dark:bg-card-dark border border-zinc-200 dark:border-border-dark rounded-lg hover:bg-zinc-50 dark:hover:bg-hover-dark/40 transition-colors shadow-2xs flex items-center gap-1.5"
             >
@@ -319,7 +314,11 @@ export default function Gstr1Page() {
         />
 
         {/* KPI Cards */}
-        <GstKpiCards cards={summaryCards} currency={currency} isLoading={isLoading} />
+        {data && <GstKpiCards cards={summaryCards} currency={currency} isLoading={isLoading} />}
+        {!isLoading && !data && <p role="alert" className="p-4">
+          {current && error ? error : 'Apply filters to view this period.'}
+          <button className="ml-3 underline" onClick={current && error ? () => apply(filters) : handleSearch}>{current && error ? 'Retry' : 'Apply filters'}</button>
+        </p>}
 
         {/* Main Data Table */}
         <div className="bg-white dark:bg-card-dark rounded-none border border-zinc-200 dark:border-border-dark flex flex-col overflow-hidden">
@@ -409,7 +408,7 @@ export default function Gstr1Page() {
               <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]/60">
                 {isLoading ? (
                   <TableRowSkeleton columns={13} rows={8} />
-                ) : !records || records.length === 0 ? (
+                ) : !data ? null : !records || records.length === 0 ? (
                   <tr>
                     <td colSpan={13} className="p-12 text-center">
                       <GstEmptyState
@@ -508,20 +507,12 @@ export default function Gstr1Page() {
                 currentPage={filters.page}
                 totalPages={pagination.totalPages || 1}
                 onPageChange={(newPage) => {
-                  setFilters((prev) => {
-                    const next = { ...prev, page: newPage };
-                    refetch(buildPayload(next));
-                    return next;
-                  });
+                  apply({ ...filters, page: newPage });
                 }}
                 totalElements={pagination.totalRecords ?? pagination.totalElements}
                 pageSize={filters.size}
                 onPageSizeChange={(newSize) => {
-                  setFilters((prev) => {
-                    const next = { ...prev, size: newSize, page: 1 };
-                    refetch(buildPayload(next));
-                    return next;
-                  });
+                  apply({ ...filters, size: newSize, page: 1 });
                 }}
               />
             </div>
@@ -530,7 +521,9 @@ export default function Gstr1Page() {
       </div>
 
       <ExportModal
-        isOpen={isExportModalOpen}
+        isOpen={!!data && isExportModalOpen}
+        defaultFilters={exportFilters}
+        hideDateRange
         onClose={() => setIsExportModalOpen(false)}
         reportName="gstr1-export"
       />

@@ -5,12 +5,10 @@ import {
 } from 'lucide-react';
 import { 
   useOpeningStockList, 
-  useOpeningStockDelete,
   useWarehouseList
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
-import { confirmDialog } from '../../../utils/confirmDialog';
 import RequirePermission from '../../../components/common/RequirePermission';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
@@ -52,7 +50,6 @@ export default function OpeningStockManagement() {
 
   const queryFilters = useMemo(() => {
     const q = {};
-    if (filters.searchKey && filters.searchKey.trim()) q.searchKey = filters.searchKey.trim();
     if (filters.openingStockNo && filters.openingStockNo.trim()) q.openingStockNo = filters.openingStockNo.trim();
     if (filters.warehouseId && filters.warehouseId.trim()) q.warehouseId = filters.warehouseId.trim();
     if (filters.status && filters.status.trim()) q.status = filters.status.trim();
@@ -65,13 +62,12 @@ export default function OpeningStockManagement() {
     sort: sortBy ? `${sortBy},${sortOrder || 'desc'}` : 'createdAt,desc'
   }), [page, apiParams.size, sortBy, sortOrder]);
 
-  const { openingStocks, pagination: pageInfo, isLoading, isFetching, refetch } = useOpeningStockList(
+  const { openingStocks, pagination: pageInfo, isLoading, isFetching, refetch, error } = useOpeningStockList(
     queryFilters,
     pageable,
     { keepPreviousData: true }
   );
 
-  const deleteMutation = useOpeningStockDelete();
 
   const handleReset = () => {
     resetFilters();
@@ -79,22 +75,6 @@ export default function OpeningStockManagement() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id, e) => {
-    if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Opening Stock Document',
-      'Are you sure you want to delete this opening stock document? This action cannot be undone.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Document deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete document' }));
-        }
-      }
-    );
-  };
 
   const columns = useMemo(() => [
     {
@@ -199,24 +179,6 @@ export default function OpeningStockManagement() {
       key: 'audit',
       component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
-    {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'OPENING_STOCK', action: 'UPDATE' },
-      onClick: (row) => navigate(buildPath(`/inventory/opening-stocks/${row.id}`)),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'OPENING_STOCK', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
-    }
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (doc) => (
@@ -246,17 +208,16 @@ export default function OpeningStockManagement() {
           selectedRows={selectedRows}
           onSelectionChange={setSelectedRows}
           columns={columns}
-          data={openingStocks || []}
+          data={error || isFetching ? [] : openingStocks || []}
           rowKey="id"
-          loading={isLoading}
+          loading={isLoading || isFetching}
           isRefreshing={isFetching}
           onRowClick={(row) => navigate(buildPath(`/inventory/opening-stocks/${row.id}`))}
 
           searchable
-          searchValue={filters.searchKey || filters.openingStockNo || ''}
+          searchValue={filters.openingStockNo || ''}
           searchPlaceholder="Search document number..."
           onSearchChange={(val) => {
-            setFilter('searchKey', val);
             setFilter('openingStockNo', val);
           }}
 
@@ -267,7 +228,7 @@ export default function OpeningStockManagement() {
           advancedFilters={advancedFilters}
 
           onReset={handleReset}
-          onRefresh={refetch}
+          onRefresh={() => refetch().catch(() => {})}
           onExport={() => setIsExportModalOpen(true)}
 
           visibleColumns={visibleColumns}
@@ -293,8 +254,8 @@ export default function OpeningStockManagement() {
           onPageSizeChange={setPageSize}
           itemName="opening stocks"
 
-          emptyMessage="No opening stock documents found"
-          emptyDescription="Try adjusting your search keywords or filter criteria to find documents."
+          emptyMessage={error ? 'Opening stock unavailable' : filters.openingStockNo ? 'No matching opening stock documents' : 'No opening stock documents found'}
+          emptyDescription={error ? 'Refresh to retry.' : 'Try a different document number or filter.'}
         />
       </div>
 

@@ -1,3 +1,4 @@
+import { workspaceCrumbs } from '../routes/workspace.js';
 import React, { useState, useCallback, useMemo, useEffect, useRef, Suspense } from 'react'
 import CompanySidebarShell from "./CompanySidebarShell";
 import { useLogoutApiMutation, authApi } from '../features/auth/services/authApi';
@@ -90,7 +91,17 @@ export default function CompanyLayout() {
 
   const { isCollapsed, toggleCollapse, mobileOpen, setMobileOpen, closeMobile } = useSidebar();
   const desktopSidebarOpen = !isCollapsed;
-  const mobileSidebarOpen = mobileOpen;
+  const [desktop, setDesktop] = useState(() => window.innerWidth >= 1024);
+  const mobileSidebarOpen = !desktop && mobileOpen;
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)');
+    const sync = () => {
+      setDesktop(media.matches);
+      if (media.matches) closeMobile();
+    };
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, [closeMobile]);
 
   const [profileOpen, setProfileOpen] = useState(false)
   const [workspacePopupOpen, setWorkspacePopupOpen] = useState(false)
@@ -299,18 +310,7 @@ export default function CompanyLayout() {
   }, [dispatch, navigate])
 
   // Breadcrumbs
-  const segments = location.pathname.split('/').filter(Boolean)
-  const breadcrumbs = segments
-    .map((seg, i) => {
-      if (!isNaN(seg) || seg.length > 24) return null
-      if (seg === 'company') return null
-      if (isSuperAdminGlobal && seg === 'super-admin') return null
-      const url = '/' + segments.slice(0, i + 1).join('/')
-      let label = seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-      if (seg === 'requests' && segments.includes('expenses')) label = 'Expense Requests'
-      return { label, url }
-    })
-    .filter(Boolean)
+  const breadcrumbs = workspaceCrumbs(location.pathname)
 
   const currentCompanyRoles = authContext?.currentCompany?.membership?.roles ||
     (authContext?.currentCompany?.membership?.role ? [authContext.currentCompany.membership.role] : []);
@@ -436,6 +436,9 @@ export default function CompanyLayout() {
           <header className="h-[56px] flex-none bg-[var(--color-surface)]/95 border-b border-[var(--color-border)] flex items-center justify-between px-3 sm:px-6 sticky top-0 z-50 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
             <div className="flex items-center gap-4">
               <button
+                type="button"
+                aria-expanded={desktop ? desktopSidebarOpen : mobileSidebarOpen}
+                aria-controls={desktop ? 'company-sidebar' : mobileSidebarOpen ? 'company-mobile-sidebar' : undefined}
                 onClick={handleToggleSidebar}
                 className="p-1.5 sm:p-2 hover:bg-zinc-100 dark:hover:bg-[#222736] rounded-xl text-zinc-500 dark:text-[#A0A6B5] transition-colors"
                 title="Toggle Sidebar"
@@ -491,9 +494,9 @@ export default function CompanyLayout() {
                   </div>
                 )}
                 {breadcrumbs.map((bc, idx) => (
-                  <React.Fragment key={bc.url}>
+                  <React.Fragment key={bc.key}>
                     <ChevronRight size={14} className="text-zinc-300 dark:text-zinc-600" />
-                    {idx === breadcrumbs.length - 1 ? (
+                    {!bc.url || idx === breadcrumbs.length - 1 ? (
                       <span className="text-[var(--color-text-primary)] dark:text-[#E6E8EE] font-bold bg-[var(--color-surface-2)] dark:bg-[#1D212C] border border-[var(--color-border)] px-2 py-1 rounded-md">{bc.label}</span>
                     ) : (
                       <Link to={bc.url} className="hover:text-primary transition-colors px-2 py-1 rounded-md hover:bg-zinc-50 dark:hover:bg-[#222736] dark:text-[#A0A6B5] dark:hover:text-[#E6E8EE]">

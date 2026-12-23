@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { warehouseLocationsApi } from '../warehouseLocations';
 
 /**
@@ -84,12 +84,9 @@ export function useWarehouseLocationCreate(options = {}) {
   return useApiMutation(warehouseLocationsApi.create, options);
 }
 
-/**
- * Update an existing warehouse location.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useWarehouseLocationUpdate(options = {}) {
-  return useApiMutation(warehouseLocationsApi.update, options);
+  return useInventoryUpdate(warehouseLocationsApi.update, options);
 }
 
 /**

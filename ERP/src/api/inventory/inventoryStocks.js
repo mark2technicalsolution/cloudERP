@@ -52,43 +52,4 @@ export const inventoryStocksApi = {
     const response = await apiClient.get(`/api/inventory/inventory-stocks/${id}`);
     return response.data?.data || response.data;
   },
-
-  /**
-   * Create a new inventory stock.
-   * POST /api/inventory/inventory-stocks
-   */
-  create: async (data) => {
-    const {
-      companyId: _c, id: _id,
-      createdAt: _ca, updatedAt: _ua, createdBy: _cb, updatedBy: _ub,
-      isDeleted: _del, version: _ver,
-      ...fields
-    } = data;
-    const response = await apiClient.post('/api/inventory/inventory-stocks', { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
-   * Update an existing inventory stock.
-   * PUT /api/inventory/inventory-stocks/{id}
-   */
-  update: async ([id, data]) => {
-    const {
-      companyId: _c, id: _id,
-      createdAt: _ca, updatedAt: _ua, createdBy: _cb, updatedBy: _ub,
-      isDeleted: _del, version: _ver,
-      ...fields
-    } = data;
-    const response = await apiClient.put(`/api/inventory/inventory-stocks/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
-   * Delete an inventory stock (soft delete).
-   * DELETE /api/inventory/inventory-stocks/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/inventory-stocks/${id}`);
-    return response.data?.data || response.data;
-  }
 };

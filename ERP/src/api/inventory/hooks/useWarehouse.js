@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { warehousesApi } from '../warehouses';
 
 /**
@@ -95,19 +95,9 @@ export function useWarehouseCreate() {
   return useApiMutation(warehousesApi.create);
 }
 
-/**
- * Update warehouse mutation.
- * Returns [updateAsync, { isLoading, error }].
- *
- * Usage:
- *   const [updateWarehouse] = useWarehouseUpdate();
- *   await updateWarehouse(id, { warehouseName: '...', ... });
- *
- * NOTE: useApiMutation passes params as-is. Since update takes (id, data),
- * call it as: updateAsync([id, updatedFields]) — useApiMutation spreads arrays.
- */
-export function useWarehouseUpdate() {
-  return useApiMutation(warehousesApi.update);
+// Pass one object to preserve the full resource ID and request body.
+export function useWarehouseUpdate(options = {}) {
+  return useInventoryUpdate(warehousesApi.update, options);
 }
 
 /**

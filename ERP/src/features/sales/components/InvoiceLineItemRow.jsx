@@ -1,3 +1,4 @@
+import { formatCurrency } from '../../../utils/formatters.js';
 import React from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import CustomSelect from '../../../components/common/CustomSelect';
@@ -12,7 +13,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
       <div className="p-1 pt-2 min-w-0">
         <CustomSelect
           className="w-full min-w-0"
-          buttonClassName={`w-full h-8 px-2 border rounded-md text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 ${error ? '!border-rose-500 !ring-1 !ring-rose-500/20' : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A3F4D]'}`}
+          buttonClassName={`w-full h-8 px-2 border rounded-md transaction-text text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] flex items-center justify-between outline-none focus:border-zinc-400 focus:ring-1 focus:ring-zinc-900/10 ${error ? '!border-rose-500 !ring-1 !ring-rose-500/20' : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A3F4D]'}`}
           value={item.itemId || ''}
           onChange={e => onUpdate(item.id, 'itemId', e.target.value)}
           searchable={true}
@@ -28,7 +29,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
                     closeDropdown();
                     if (onAddNewItem) onAddNewItem(item.id, searchTerm);
                   }}
-                  className="w-full text-left px-3 py-2 text-[11px] text-primary hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-1 font-medium"
+                  className="w-full text-left px-3 py-2 transaction-text text-primary hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-1 font-medium"
                 >
                   <Plus size={14} /> Create "{searchTerm}"
                 </button>
@@ -78,7 +79,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
             }
           }}
           onAddNew={() => setAddHsnSacTargetRowId(item.id)}
-          buttonClassName="w-full h-8 border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-[10px] text-zinc-800 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A3F4D] flex items-center justify-between bg-white dark:bg-[#1D212C]"
+          buttonClassName="w-full h-8 border border-zinc-200 dark:border-[#2A2F3D] rounded-md transaction-text text-zinc-800 dark:text-[#E6E8EE] hover:border-zinc-300 dark:hover:border-[#3A3F4D] flex items-center justify-between bg-white dark:bg-[#1D212C]"
           placeholder="Select HSN/SAC"
           preSelectedCode={item.hsnSacCode}
           preSelectedName={item.hsnSacName}
@@ -88,7 +89,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
         <input
           type="text"
           placeholder="Description"
-          className="input-field w-full h-8 text-[10px] text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] truncate"
+          className="input-field w-full h-8 transaction-text text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] truncate"
           value={item.description}
           onChange={e => onUpdate(item.id, 'description', e.target.value)}
         />
@@ -98,8 +99,8 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
           type="number"
           min="0.01"
           step="0.01"
-          className="input-field w-full h-8 text-center text-[10px]"
-          value={item.quantity % 1 === 0 ? parseInt(item.quantity) : item.quantity}
+          className="input-field w-full h-8 text-center transaction-text"
+          value={item.quantity ?? ''}
           onChange={e => onUpdate(item.id, 'quantity', e.target.value)}
           required
         />
@@ -109,7 +110,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
           type="number"
           min="0"
           step="0.01"
-          className="input-field w-full h-8 text-right text-[10px]"
+          className="input-field w-full h-8 text-right transaction-text"
           value={item.unitPrice}
           onChange={e => onUpdate(item.id, 'unitPrice', e.target.value)}
           required
@@ -119,7 +120,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
         <input
           type="text"
           placeholder="e.g. PCS"
-          className="input-field w-full h-8 text-center text-[10px] uppercase"
+          className="input-field w-full h-8 text-center transaction-text uppercase"
           value={item.unit}
           onChange={e => onUpdate(item.id, 'unit', e.target.value)}
         />
@@ -131,14 +132,14 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
           max="100"
           step="0.01"
           placeholder="0"
-          className="input-field w-full h-8 text-center text-[10px]"
-          value={item.discountPercentage || 0}
+          className="input-field w-full h-8 text-center transaction-text"
+          value={item.discountPercentage ?? ''}
           onChange={e => onUpdate(item.id, 'discountPercentage', e.target.value)}
         />
       </div>
       
       {/* Tax */}
-      <div className="p-1 pt-2 min-w-0 flex flex-col justify-center text-[8px] leading-tight">
+      <div className="p-1 pt-2 min-w-0 flex flex-col justify-center transaction-text leading-tight">
         {item.hsnSacId ? (
           <div className="flex flex-col gap-1 w-full px-1">
             <div className="text-zinc-800 dark:text-[#E6E8EE] font-semibold mb-0.5 border-b border-zinc-100 dark:border-[#2A2F3D] pb-0.5">
@@ -148,7 +149,7 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
               item.igstRate > 0 && (
                 <div className="flex justify-between items-center w-full">
                   <span className="text-zinc-500 dark:text-[#6B7184]">IGST {item.igstRate}%</span>
-                  <span className="text-zinc-700 dark:text-[#A0A6B5] font-medium">{new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR' }).format(item.igstAmount)}</span>
+                  <span className="transaction-amount font-medium">{formatCurrency(item.igstAmount, currency)}</span>
                 </div>
               )
             ) : (
@@ -156,13 +157,13 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
                 {item.cgstRate > 0 && (
                   <div className="flex justify-between items-center w-full">
                     <span className="text-zinc-500 dark:text-[#6B7184]">CGST {item.cgstRate}%</span>
-                    <span className="text-zinc-700 dark:text-[#A0A6B5] font-medium">{new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR' }).format(item.cgstAmount)}</span>
+                    <span className="transaction-amount font-medium">{formatCurrency(item.cgstAmount, currency)}</span>
                   </div>
                 )}
                 {item.sgstRate > 0 && (
                   <div className="flex justify-between items-center w-full">
                     <span className="text-zinc-500 dark:text-[#6B7184]">SGST {item.sgstRate}%</span>
-                    <span className="text-zinc-700 dark:text-[#A0A6B5] font-medium">{new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR' }).format(item.sgstAmount)}</span>
+                    <span className="transaction-amount font-medium">{formatCurrency(item.sgstAmount, currency)}</span>
                   </div>
                 )}
               </>
@@ -174,8 +175,8 @@ const InvoiceLineItemRow = ({ item, products, productsLoading, companyId, isSyst
       </div>
 
       {/* Total */}
-      <div className="p-1 pt-2 min-w-0 flex items-center justify-end pr-2 text-[10px] font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">
-        {new Intl.NumberFormat('en-IN', { style: 'currency', currency: currency || 'INR' }).format(item.totalAmount || 0)}
+      <div className="p-1 pt-2 min-w-0 flex items-center justify-end pr-2 transaction-text font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate">
+        {formatCurrency(item.totalAmount, currency)}
       </div>
 
       <div className="p-1 pt-2 pb-2 min-w-0 flex items-center justify-center">

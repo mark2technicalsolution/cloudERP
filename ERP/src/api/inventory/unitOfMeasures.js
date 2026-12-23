@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Unit of Measure API service — Inventory module.
@@ -85,7 +85,7 @@ export const unitOfMeasuresApi = {
    * PUT /api/inventory/unit-of-measures/{id}
    * Body: { data: { name, decimalPlaces, isActive } }
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     const {
       companyId: _c, id: _id, code: _code,
       createdAt: _ca, updatedAt: _ua, createdBy: _cb, updatedBy: _ub,

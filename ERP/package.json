@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/routes/__tests__/companyAuthRedirectAndRouting.test.js src/routes/__tests__/loginRemovalAndLogoutRedirect.test.js src/features/auth/__tests__/dynamicCrudPermissions.test.js src/layouts/__tests__/ownerDashboardLayout.test.js src/features/sales/components/__tests__/deliveryChallanModal.test.js src/features/sales/components/__tests__/quotationDropdownLayout.test.js src/features/sales/pages/__tests__/quotationDataMapping.test.js src/features/auth/__tests__/trialSignup.test.js src/features/auth/__tests__/organizationLogin.test.js src/features/auth/__tests__/subscriptionUx.test.js src/features/auth/__tests__/dynamicAuthContext.test.js src/features/auth/__tests__/loginFlowNavigation.test.js src/features/auth/__tests__/genericErpSsoCallbackFlow.test.js src/features/auth/__tests__/subscriptionPlanRules.test.js src/features/company-management/__tests__/companyDataIsolation.test.js src/features/auth/__tests__/planModuleAccessFlow.test.js src/features/auth/__tests__/dynamicSsoVisibility.test.js src/features/workflows/__tests__/workflowNavigation.test.js src/features/workflows/__tests__/workflowService.test.js src/features/workflows/__tests__/workflowRolesIntegration.test.js src/features/workflows/__tests__/workflowActiveCompany.test.js src/features/auth/__tests__/ownerSubscriptionPaymentFlow.test.js src/api/common/__tests__/baseApiContract.test.js src/hooks/__tests__/useDebounceHooks.test.js src/hooks/__tests__/useListQuery.test.js src/api/common/__tests__/singleFlightRefresh.test.js src/routes/__tests__/protectedRouteReturnToRoute.test.js src/utils/__tests__/serialNumberHelper.test.js src/layouts/__tests__/dynamicSidebar.test.js src/features/gst-reports/__tests__/gstSummaryDefaults.test.js src/features/finance/__tests__/hsnSacPagination.test.js src/layouts/__tests__/salesNavigationTabs.test.js src/layouts/__tests__/purchaseNavigationTabs.test.js src/layouts/__tests__/expenseNavigationTabs.test.js src/features/theme/__tests__/themePresets.test.js src/components/settings/__tests__/settingsNavbar.test.js src/features/settings/__tests__/generalSettingsApi.test.js src/features/settings/__tests__/organizationSettingsApi.test.js src/features/workflows/__tests__/salesWorkflowLifecycle.test.js src/pages/public/landing/__tests__/landingPageRedesign.test.js src/pages/settings/__tests__/rolePermissionsSettings.test.js src/features/modules/components/__tests__/featureFormDynamicActions.test.js src/features/workflows/__tests__/receiptVoucherWorkflowDropdown.test.js src/features/users/__tests__/multiCompanyUserAccess.test.js src/features/settings/__tests__/organizationManagementRedesign.test.js src/features/settings/__tests__/organizationRoleTemplates.test.js src/layouts/__tests__/ownerOrganizationSidebar.test.js src/features/sales-crm/__tests__/crmFrontendIntegration.test.js src/routes/__tests__/salesCrmRouting.test.js src/features/hr/__tests__/hrFrontendIntegration.test.js src/components/common/__tests__/detailsPrimitives.test.js"
+    "test": "node --test \"src/**/*.test.js\" \"src/**/*.spec.js\"",
+    "test:browser": "node --test src/tests/shop.browser.js",
+    "lint": "eslint src",
+    "type-check": "tsc --noEmit -p jsconfig.check.json",
+    "type-check:all": "tsc --noEmit --checkJs --skipLibCheck -p jsconfig.json --pretty false"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -34,10 +38,14 @@
     "@types/react-dom": "^18.2.19",
     "@vitejs/plugin-react": "^6.0.3",
     "autoprefixer": "^10.4.17",
+    "eslint": "9.39.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "14.0.0",
     "playwright": "^1.64.0",
     "postcss": "^8.4.35",
     "tailwindcss": "^3.4.19",
     "terser": "^5.48.0",
+    "typescript": "5.9.3",
     "vite": "^8.1.4"
   }
 }

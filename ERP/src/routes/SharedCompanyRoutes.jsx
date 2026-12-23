@@ -229,6 +229,7 @@ export default function SharedCompanyRoutes({ prefix = "" }) {
         <Route path={`${prefix}purchases/purchase-orders/:id`} element={<ProtectedRoute module="PURCHASE_ORDERS"><PurchaseOrderDetails /></ProtectedRoute>} />
         <Route path={`${prefix}purchases/goods-receipts`} element={<ProtectedRoute module="GOODS_RECEIPTS"><GoodsReceipts /></ProtectedRoute>} />
         <Route path={`${prefix}purchases/payments`} element={<ProtectedRoute module="PAYMENT_VOUCHERS"><APPayments /></ProtectedRoute>} />
+        <Route path={`${prefix}purchases/payments/:id`} element={<ProtectedRoute module="PAYMENT_VOUCHERS"><PaymentVoucherDetails /></ProtectedRoute>} />
         <Route path={`${prefix}purchases/quotations`} element={<ProtectedRoute module="PURCHASE_ORDERS"><SupplierQuotations /></ProtectedRoute>} />
         <Route path={`${prefix}purchases/supplier-quotes`} element={<ProtectedRoute module="PURCHASE_ORDERS"><SupplierQuotations /></ProtectedRoute>} />
         <Route path={`${prefix}purchases/supplier-quotations`} element={<ProtectedRoute module="PURCHASE_ORDERS"><SupplierQuotations /></ProtectedRoute>} />
@@ -262,3 +263,5 @@ export default function SharedCompanyRoutes({ prefix = "" }) {
     </>
   );
 }
+
+const PaymentVoucherDetails = lazy(() => import('../features/purchase/pages/PaymentVoucherDetails'));

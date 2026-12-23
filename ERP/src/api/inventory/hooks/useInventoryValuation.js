@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { inventoryValuationsApi } from '../inventoryValuations';
 
 /**
@@ -73,12 +73,9 @@ export function useInventoryValuationCreate(options = {}) {
   return useApiMutation(inventoryValuationsApi.create, options);
 }
 
-/**
- * Update an existing inventory valuation.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useInventoryValuationUpdate(options = {}) {
-  return useApiMutation(inventoryValuationsApi.update, options);
+  return useInventoryUpdate(inventoryValuationsApi.update, options);
 }
 
 /**

@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Inventory Valuation API service — Inventory module.
@@ -80,7 +80,7 @@ export const inventoryValuationsApi = {
    * Update an existing inventory valuation.
    * PUT /api/inventory/inventory-valuations/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     // Only send the fields defined in the swagger spec for Create/Update payload
     const fields = {
       stockMovementId: data.stockMovementId,

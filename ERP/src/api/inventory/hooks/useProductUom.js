@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { productUomsApi } from '../productUoms';
 
 /**
@@ -73,12 +73,9 @@ export function useProductUomCreate(options = {}) {
   return useApiMutation(productUomsApi.create, options);
 }
 
-/**
- * Update an existing product UOM mapping.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useProductUomUpdate(options = {}) {
-  return useApiMutation(productUomsApi.update, options);
+  return useInventoryUpdate(productUomsApi.update, options);
 }
 
 /**

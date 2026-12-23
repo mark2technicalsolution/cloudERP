@@ -7,11 +7,9 @@ import {
 } from 'lucide-react';
 import { 
   useStockAdjustmentList, 
-  useStockAdjustmentDelete 
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
-import { confirmDialog } from '../../../utils/confirmDialog';
 import RequirePermission from '../../../components/common/RequirePermission';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
@@ -70,7 +68,6 @@ export default function StockAdjustmentManagement() {
     { keepPreviousData: true }
   );
 
-  const deleteMutation = useStockAdjustmentDelete();
 
   const handleCreateNew = () => {
     setIsModalOpen(true);
@@ -80,21 +77,6 @@ export default function StockAdjustmentManagement() {
     navigate(buildPath(`/inventory/stock-adjustments/${id}`));
   };
 
-  const handleDelete = async (id) => {
-    confirmDialog(
-      'Delete Stock Adjustment',
-      'Are you sure you want to delete this stock adjustment? This action cannot be undone.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Stock adjustment deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete stock adjustment' }));
-        }
-      }
-    );
-  };
 
   const handleReset = () => {
     resetFilters();
@@ -184,24 +166,6 @@ export default function StockAdjustmentManagement() {
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
     },
-    {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'STOCK_ADJUSTMENTS', action: 'UPDATE' },
-      onClick: (row) => handleEdit(row.id),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'STOCK_ADJUSTMENTS', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
-    }
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (adj) => (

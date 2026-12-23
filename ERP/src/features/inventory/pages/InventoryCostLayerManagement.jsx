@@ -5,23 +5,17 @@ import {
 } from 'lucide-react';
 import { 
   useInventoryCostLayerList, 
-  useInventoryCostLayerDelete, 
-  useInventoryCostLayerCreate, 
-  useInventoryCostLayerUpdate,
   useProductList,
   useWarehouseList
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
-import { confirmDialog } from '../../../utils/confirmDialog';
 import RequirePermission from '../../../components/common/RequirePermission';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import AuditLogHover from '../../../components/common/AuditLogHover';
-import Modal from '../../../components/common/Modal';
 import ExportModal from '../../../components/common/ExportModal';
 import ExpandedRowDetails from '../components/ExpandedRowDetails';
-import InventoryCostLayerForm from '../components/InventoryCostLayerForm';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 
@@ -33,8 +27,6 @@ export default function InventoryCostLayerManagement() {
   const { buildPath } = useRoutePath();
 
   const [expandedRowId, setExpandedRowId] = useState(null);
-  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-  const [initialFormData, setInitialFormData] = useState(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
@@ -89,17 +81,7 @@ export default function InventoryCostLayerManagement() {
     { keepPreviousData: true }
   );
 
-  const createMutation = useInventoryCostLayerCreate();
-  const updateMutation = useInventoryCostLayerUpdate();
-  const deleteMutation = useInventoryCostLayerDelete();
 
-  const handleOpenFormModal = (initialData = null) => {
-    if (initialData && initialData.nativeEvent) {
-      initialData = null;
-    }
-    setInitialFormData(initialData);
-    setIsFormModalOpen(true);
-  };
 
   const handleReset = () => {
     resetFilters();
@@ -107,39 +89,7 @@ export default function InventoryCostLayerManagement() {
     setSelectedRows([]);
   };
 
-  const handleCreateSubmit = async (payload) => {
-    try {
-      if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Cost layer updated successfully' }));
-      } else {
-        await createMutation.mutateAsync(payload);
-        dispatch(addAlert({ type: 'success', message: 'Cost layer created successfully' }));
-      }
-      setIsFormModalOpen(false);
-      refetch();
-    } catch (error) {
-      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Operation failed' }));
-      throw error;
-    }
-  };
 
-  const handleDelete = (id, e) => {
-    if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Cost Layer',
-      'Are you sure you want to delete this cost layer? This may affect inventory valuation.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Cost layer deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete layer' }));
-        }
-      }
-    );
-  };
 
   const columns = useMemo(() => [
     {
@@ -256,24 +206,6 @@ export default function InventoryCostLayerManagement() {
       key: 'audit',
       component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
-    {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'INVENTORY', action: 'UPDATE' },
-      onClick: (row) => handleOpenFormModal(row),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'INVENTORY', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
-    }
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (layer) => (
@@ -287,12 +219,7 @@ export default function InventoryCostLayerManagement() {
         description="Track FIFO/LIFO valuation layers, cost allocations, and remaining balances"
         icon={Layers}
       >
-        <RequirePermission module="INVENTORY" action="CREATE">
-          <button onClick={() => handleOpenFormModal()} className="btn-primary flex items-center gap-2">
-            <Plus size={16} />
-            <span>New Cost Layer</span>
-          </button>
-        </RequirePermission>
+        <span className="text-xs">Read only</span>
       </PageHeader>
 
  <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
@@ -353,19 +280,6 @@ export default function InventoryCostLayerManagement() {
         />
       </div>
 
-      <Modal
-        isOpen={isFormModalOpen}
-        onClose={() => setIsFormModalOpen(false)}
-        title={initialFormData ? 'Edit Cost Layer' : 'New Cost Layer'}
-        maxWidth="max-w-2xl"
-      >
-        <InventoryCostLayerForm
-          initialData={initialFormData}
-          onSubmit={handleCreateSubmit}
-          onCancel={() => setIsFormModalOpen(false)}
-          isLoading={createMutation.isLoading || updateMutation.isLoading}
-        />
-      </Modal>
 
       <ExportModal
         isOpen={isExportModalOpen}

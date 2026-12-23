@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Product Batches API service — Inventory module.
@@ -74,7 +74,7 @@ export const productBatchesApi = {
    * Update an existing product batch.
    * PUT /api/inventory/product-batches/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     const fields = {
       productId: data.productId,
       batchNumber: data.batchNumber,

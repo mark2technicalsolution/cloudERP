@@ -539,56 +539,6 @@ export const salesApiSlice = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Sales"],
     }),
-    approveSalesInvoice: builder.mutation({
-      query: ({ invoiceId, companyId }) => ({
-        url: `/api/account/sales/invoices/${invoiceId}/approve`,
-        method: "PUT",
-        headers: { "X-Company-Id": companyId },
-      }),
-      invalidatesTags: ["Sales"],
-    }),
-    rejectSalesInvoice: builder.mutation({
-      query: ({ invoiceId, companyId }) => ({
-        url: `/api/account/sales/invoices/${invoiceId}/reject`,
-        method: "PUT",
-        headers: { "X-Company-Id": companyId },
-      }),
-      invalidatesTags: ["Sales"],
-    }),
-    postSalesInvoice: builder.mutation({
-      query: ({ invoiceId, companyId }) => ({
-        url: `/api/account/sales/invoices/${invoiceId}/post`,
-        method: "PUT",
-        headers: { "X-Company-Id": companyId },
-      }),
-      invalidatesTags: ["Sales"],
-    }),
-    cancelSalesInvoice: builder.mutation({
-      query: ({ invoiceId, companyId }) => ({
-        url: `/api/account/sales/invoices/${invoiceId}/cancel`,
-        method: "PUT",
-        headers: { "X-Company-Id": companyId },
-      }),
-      invalidatesTags: ["Sales"],
-    }),
-    markSalesInvoicePaid: builder.mutation({
-      query: ({ invoiceId, paymentAmount, companyId }) => ({
-        url: `/api/account/sales/invoices/${invoiceId}/mark-paid`,
-        method: "PUT",
-        params: { paymentAmount },
-        headers: { "X-Company-Id": companyId },
-      }),
-      invalidatesTags: ["Sales"],
-    }),
-    recordPartialPayment: builder.mutation({
-      query: ({ invoiceId, paymentAmount, companyId }) => ({
-        url: `/api/account/sales/invoices/${invoiceId}/partial-payment`,
-        method: "PUT",
-        params: { paymentAmount },
-        headers: { "X-Company-Id": companyId },
-      }),
-      invalidatesTags: ["Sales"],
-    }),
     getSalesInvoicesByStatus: builder.query({
       query: ({ status, companyId, ...params }) => ({
         url: `/api/account/sales/invoices/status/${status}`,
@@ -777,12 +727,6 @@ export const {
   useCreateSalesInvoiceMutation,
   useUpdateSalesInvoiceMutation,
   useDeleteSalesInvoiceMutation,
-  useApproveSalesInvoiceMutation,
-  useRejectSalesInvoiceMutation,
-  usePostSalesInvoiceMutation,
-  useCancelSalesInvoiceMutation,
-  useMarkSalesInvoicePaidMutation,
-  useRecordPartialPaymentMutation,
   useGetSalesInvoicesByStatusQuery,
   useGetSalesInvoiceByNumberQuery,
   useGetSalesInvoicesByCustomerQuery,

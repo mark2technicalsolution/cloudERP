@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import React, { useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -44,6 +45,7 @@ export default function Drawer({
   );
   useKeyboardShortcuts(drawerShortcuts, { priority: 15 });
 
+  const { panelProps, titleId } = useDialogFocus(isOpen, onClose);
   if (!isOpen) return null;
 
   const isRight = position === 'right';
@@ -51,8 +53,10 @@ export default function Drawer({
   return createPortal(
     <div
       className="fixed inset-0 z-[200] overflow-hidden"
-      role="dialog"
+      {...panelProps} role="dialog"
       aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : 'Dialog'}
     >
       {/* Backdrop */}
       <div aria-hidden="true"
@@ -71,7 +75,7 @@ export default function Drawer({
           <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-white dark:bg-[#1D212C] shrink-0">
             <div className="min-w-0 pr-4">
               {title && (
-                <h2 className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight truncate">
+                <h2 id={titleId} className="text-base font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight truncate">
                   {title}
                 </h2>
               )}

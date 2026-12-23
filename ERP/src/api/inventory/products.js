@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Products API service — Inventory module.
@@ -18,7 +18,7 @@ export const productsApi = {
    * @param {Object} filter   - Filter fields
    * @param {Object} pageable - { page (0-indexed), size, sort[] }
    */
-  getList: async (filter = {}, pageable = {}) => {
+  getList: async (filter = {}, pageable = {}, config = {}) => {
     const params = new URLSearchParams();
 
     // Filter fields
@@ -38,7 +38,7 @@ export const productsApi = {
       sorts.forEach(s => params.append('pageable.sort', s));
     }
 
-    const response = await apiClient.get(`/api/inventory/products?${params.toString()}`);
+    const response = await apiClient.get(`/api/inventory/products?${params.toString()}`, config);
     return response.data;
   },
 
@@ -101,7 +101,7 @@ export const productsApi = {
    * Update an existing product.
    * PUT /api/inventory/products/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     const fields = {
       sku: data.sku,
       productName: data.productName,

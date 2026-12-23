@@ -65,25 +65,3 @@ export function useInventoryCostLayerDetail(id, options = {}) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Mutation Hooks
 // ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Create a new inventory cost layer.
- */
-export function useInventoryCostLayerCreate(options = {}) {
-  return useApiMutation(inventoryCostLayersApi.create, options);
-}
-
-/**
- * Update an existing inventory cost layer.
- * Call with: mutateAsync([id, payload])
- */
-export function useInventoryCostLayerUpdate(options = {}) {
-  return useApiMutation(inventoryCostLayersApi.update, options);
-}
-
-/**
- * Delete an inventory cost layer (soft delete).
- */
-export function useInventoryCostLayerDelete(options = {}) {
-  return useApiMutation(inventoryCostLayersApi.delete, options);
-}

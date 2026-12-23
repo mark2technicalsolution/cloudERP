@@ -1,3 +1,4 @@
+import { useReceiptRefresh } from '../../../hooks/useReceiptRefresh';
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -29,7 +30,9 @@ import {
   canReconcileEInvoiceForInvoice,
 } from '../../../utils/einvoiceHelper';
 import { confirmDialog } from '../../../utils/confirmDialog';
-import PartialPaymentModal from '../components/PartialPaymentModal';
+import { receiptFor } from '../invoiceSale';
+import { useRBAC } from '../../../utils/rbac';
+import ReceiptVoucherFormModal from '../../finance/components/ReceiptVoucherFormModal';
 import { useRoutePath } from "../../../hooks/useRoutePath";
 import StatusBadge from '../../../components/common/StatusBadge';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
@@ -51,6 +54,7 @@ export default function SalesInvoiceDetails() {
   const [relatedSubTab, setRelatedSubTab] = useState('payments');
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
+  const { canCreate } = useRBAC();
   const [selectedInvoiceForPayment, setSelectedInvoiceForPayment] = useState(null);
   const [expandedRows, setExpandedRows] = useState({});
   const [cancelIrnModalOpen, setCancelIrnModalOpen] = useState(false);
@@ -116,6 +120,7 @@ export default function SalesInvoiceDetails() {
     invoiceId,
     { enabled: !!invoiceId }
   );
+  useReceiptRefresh(() => refetch());
 
   const raw = response?.data?.data || response?.data || response;
   const inv = (raw && typeof raw === 'object' && ('invoiceNumber' in raw || 'customerName' in raw || 'totalAmount' in raw))
@@ -361,12 +366,12 @@ export default function SalesInvoiceDetails() {
           <button onClick={() => handleDownloadPdf('Sales_Invoice')} className="btn-secondary flex items-center gap-2">
             <Download size={16} /> <span className="hidden sm:inline">Download PDF</span>
           </button>
-          {outstandingAmount > 0 && (
+          {canCreate('RECEIPTS') && receiptFor(inv) && (
             <button
-              onClick={() => setSelectedInvoiceForPayment(inv)}
+              onClick={() => setSelectedInvoiceForPayment(receiptFor(inv))}
               className="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
             >
-              <CreditCard size={14} /> Record Payment
+              <CreditCard size={14} /> Record Receipt
             </button>
           )}
           <button onClick={handleOpenEditModal} className="btn-primary flex items-center gap-2">
@@ -418,9 +423,9 @@ export default function SalesInvoiceDetails() {
                 <button onClick={() => alert("Share link copied")} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium">
                   <Share2 size={14} className="text-zinc-400 dark:text-[#6B7184]" /> Share Invoice
                 </button>
-                {outstandingAmount > 0 && (
-                  <button onClick={() => setSelectedInvoiceForPayment(inv)} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold border-t border-zinc-100 dark:border-[#2A2F3D]">
-                    <CreditCard size={14} className="text-emerald-500" /> Record Payment
+                {canCreate('RECEIPTS') && receiptFor(inv) && (
+                  <button onClick={() => setSelectedInvoiceForPayment(receiptFor(inv))} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold border-t border-zinc-100 dark:border-[#2A2F3D]">
+                    <CreditCard size={14} className="text-emerald-500" /> Record Receipt
                   </button>
                 )}
                 <button onClick={() => navigate(buildPath('/accounts/transactions/credit-notes'))} className="w-full text-left px-4 py-2 hover:bg-zinc-50 dark:hover:bg-[#222736] flex items-center gap-2 text-zinc-700 dark:text-[#E6E8EE] font-medium border-t border-zinc-100 dark:border-[#2A2F3D]">
@@ -535,7 +540,7 @@ export default function SalesInvoiceDetails() {
               <div className="space-y-2">
                 {[
                   { icon: <Edit size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Edit Invoice', onClick: handleOpenEditModal },
-                  { icon: <CreditCard size={16} className="text-emerald-500" />, label: 'Record Payment', onClick: () => setSelectedInvoiceForPayment(inv) },
+                  ...(canCreate('RECEIPTS') && receiptFor(inv) ? [{ icon: <CreditCard size={16} className="text-emerald-500" />, label: 'Record Receipt', onClick: () => setSelectedInvoiceForPayment(receiptFor(inv)) }] : []),
                   { icon: <Printer size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Print Invoice', onClick: () => window.print() },
                   { icon: <Download size={16} className="text-zinc-400 dark:text-[#6B7184]" />, label: 'Download PDF', onClick: () => handleDownloadPdf('Sales_Invoice') },
                   ...(einvoiceEnabled && (eInvoiceInfo?.irn || eInvoiceInfo?.einvoiceStatus === 'GENERATED')
@@ -665,12 +670,12 @@ export default function SalesInvoiceDetails() {
                 <div className="bg-[var(--color-surface)] rounded-none border border-zinc-200 dark:border-[#2A2F3D] overflow-hidden">
                   <div className="px-5 py-4 border-b border-zinc-100 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C] flex items-center justify-between">
                     <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Payment History</h3>
-                    {outstandingAmount > 0 && (
+                    {canCreate('RECEIPTS') && receiptFor(inv) && (
                       <button
-                        onClick={() => setSelectedInvoiceForPayment(inv)}
+                        onClick={() => setSelectedInvoiceForPayment(receiptFor(inv))}
                         className="px-3 py-1 bg-emerald-600 text-white rounded text-xs font-semibold hover:bg-emerald-700"
                       >
-                        Record Payment
+                        Record Receipt
                       </button>
                     )}
                   </div>
@@ -1022,12 +1027,12 @@ export default function SalesInvoiceDetails() {
         isLoading={updateMutation.isLoading}
       />
 
-      {/* Partial Payment Modal */}
       {selectedInvoiceForPayment && (
-        <PartialPaymentModal
-          invoice={selectedInvoiceForPayment}
+        <ReceiptVoucherFormModal
+          isOpen
+          collection={inv}
+          initialData={selectedInvoiceForPayment}
           onClose={() => setSelectedInvoiceForPayment(null)}
-          onSuccess={() => refetch()}
         />
       )}
 

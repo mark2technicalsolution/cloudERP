@@ -1,3 +1,6 @@
+import { persistedInvoice } from '../../sales/invoiceSale';
+import { useSelector } from 'react-redux';
+import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -19,7 +22,8 @@ import ConfirmModal from '../../../components/common/ConfirmModal';
 import DeliveryChallanFromSoModal from '../../sales/components/DeliveryChallanFromSoModal';
 import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 
-export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, onSuccess }) {
+export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, onSuccess, collection = null }) {
+  const zone = useSelector(selectBusinessZone);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { buildPath } = useRoutePath();
@@ -51,7 +55,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
   const [formData, setFormData] = useState({
     customerId: '',
     bankAccountId: '',
-    receiptDate: new Date().toISOString().split('T')[0],
+    receiptDate: businessDate(zone),
     receiptAmount: '',
     paymentMode: 'CASH',
     receiptNo: '',
@@ -109,7 +113,9 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
 
   const rawSalesInvoices = salesInvoicesData?.data?.data || salesInvoicesData?.data?.content || salesInvoicesData?.content || salesInvoicesData?.data || salesInvoicesData || [];
   const invoicesContent = Array.isArray(rawSalesInvoices) ? rawSalesInvoices : (rawSalesInvoices?.content ? rawSalesInvoices.content : (rawSalesInvoices?.data ? rawSalesInvoices.data : []));
-  const salesInvoices = Array.isArray(invoicesContent) ? invoicesContent : [];
+  const results = Array.isArray(invoicesContent) ? invoicesContent : [];
+  const salesInvoices = collection && !results.some(row => row.id === collection.id)
+    ? [collection, ...results] : results;
 
   useEffect(() => {
     if (isOpen) {
@@ -117,7 +123,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
         setFormData({
           customerId: initialData.customerId || '',
           bankAccountId: initialData.bankAccountId || '',
-          receiptDate: initialData.receiptDate || new Date().toISOString().split('T')[0],
+          receiptDate: initialData.receiptDate || businessDate(zone),
           receiptAmount: initialData.receiptAmount || '',
           paymentMode: initialData.paymentMode || 'CASH',
           receiptNo: initialData.receiptNo || '',
@@ -135,7 +141,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
         setFormData({
           customerId: '',
           bankAccountId: '',
-          receiptDate: new Date().toISOString().split('T')[0],
+          receiptDate: businessDate(zone),
           receiptAmount: '',
           paymentMode: 'CASH',
           receiptNo: '',
@@ -153,20 +159,23 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
   const updateMutation = useApiMutation(receiptVouchersApi.updateReceipt);
   const createInvoiceMutation = useApiMutation(salesInvoicesApi.create);
 
-  const handleInvoiceSubmit = async (payload) => {
+  const handleInvoiceSubmit = async (payload, flags) => {
     try {
       const res = await createInvoiceMutation.mutateAsync([payload.data || payload]);
       dispatch(addAlert({ type: 'success', message: 'Invoice created successfully' }));
-      setIsAddInvoiceOpen(false);
-      const newInvoiceId = res?.data?.id || res?.id;
+      if (!flags.print) setIsAddInvoiceOpen(false);
+      const saved = await persistedInvoice(res, payload.data.customerId, salesInvoicesApi.getById);
+      const newInvoiceId = saved.id;
       if (newInvoiceId) {
         setFormData(prev => ({
           ...prev,
           allocations: [...prev.allocations, { salesInvoiceId: newInvoiceId, allocatedAmount: '' }]
         }));
       }
+      return saved;
     } catch (err) {
       dispatch(addAlert({ type: 'error', message: err?.response?.data?.message || 'Failed to create invoice' }));
+      throw err;
     }
   };
 
@@ -174,7 +183,10 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: value,
+      ...(collection && name === 'receiptAmount' && {
+        allocations: [{ ...prev.allocations[0], allocatedAmount: value }]
+      })
     }));
   };
 
@@ -206,6 +218,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
     return totalReceipt - totalAllocated;
   };
 
+  const saving = useRef(false);
   const submitRef = useRef(null);
   const receiptShortcuts = useMemo(() => (isOpen ? {
     SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
@@ -220,6 +233,11 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
 
+    if (collection && (formData.customerId !== collection.customerId ||
+        formData.allocations.length !== 1 || formData.allocations[0].salesInvoiceId !== collection.id)) {
+      dispatch(addAlert({ type: 'error', message: 'Keep this receipt allocated to the selected invoice and customer.' }));
+      return;
+    }
     const receiptAmt = parseFloat(formData.receiptAmount) || 0;
     if (receiptAmt <= 0) {
       dispatch(addAlert({ type: 'error', message: 'Receipt amount must be greater than zero' }));
@@ -227,6 +245,10 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
     }
 
     const remaining = calculateRemainingBalance();
+    if (collection && (remaining !== 0 || !Number.isFinite(receiptAmt))) {
+      dispatch(addAlert({ type: 'error', message: 'Enter the same amount for the receipt and allocation.' }));
+      return;
+    }
     if (remaining < 0) {
       dispatch(addAlert({ type: 'error', message: 'Total allocated amount cannot exceed receipt amount' }));
       return;
@@ -273,6 +295,8 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
       }
     };
 
+    if (saving.current) return;
+    saving.current = true;
     try {
       let savedResult;
       if (isEditing) {
@@ -280,16 +304,22 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
         dispatch(addAlert({ type: 'success', message: 'Receipt voucher updated successfully' }));
       } else {
         savedResult = await createMutation.mutateAsync([payload]);
-        dispatch(addAlert({ type: 'success', message: 'Receipt voucher created successfully' }));
+        dispatch(addAlert({ type: 'success', message: collection ? 'Receipt saved. Approve and post it in Receipts to settle the invoice.' : 'Receipt voucher created successfully' }));
       }
       
       const savedReceiptData = savedResult?.data || savedResult;
+      if (collection) {
+        onClose();
+        return;
+      }
       setSavedReceipt(savedReceiptData);
       setIsDeliveryChallanConfirmOpen(true);
       
       onSuccess?.(savedReceiptData);
     } catch (err) {
       dispatch(addAlert({ type: 'error', message: err?.response?.data?.message || 'Failed to save receipt voucher' }));
+    } finally {
+      saving.current = false;
     }
   };
 
@@ -384,7 +414,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">Customer <span className="text-rose-500 ml-0.5">*</span></label>
-                    <ComboBox
+                    {collection ? <p className="py-2 font-medium">{collection.customerName || collection.customerId}</p> : <ComboBox
                       name="customerId"
                       value={formData.customerId}
                       onChange={(val) => handleInputChange({ target: { name: 'customerId', value: val } })}
@@ -397,7 +427,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                       }}
                       createSubtext="Create New Customer"
                       inputClassName="w-full h-9 pl-8 pr-2 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors"
-                    />
+                    />}
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">Bank Account</label>
@@ -484,7 +514,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                   <th className="p-1 font-semibold w-[120px] text-right">Invoice Balance</th>
                   <th className="p-1 font-semibold w-[160px]">Allocated Amount</th>
                   <th className="p-1 w-[25.6px] text-center">
-                    <button type="button" onClick={handleAddAllocation} className="p-1 text-blue-600 dark:text-[#4C8DFF] hover:bg-blue-50 dark:hover:bg-blue-950/30 rounded flex justify-center w-full" title="Add Allocation">
+                    <button disabled={!!collection} type="button" onClick={handleAddAllocation} className="p-1 text-blue-600 dark:text-[#4C8DFF] hover:bg-blue-50 dark:hover:bg-blue-950/30 rounded flex justify-center w-full" title="Add Allocation">
                       <Plus size={14} />
                     </button>
                   </th>
@@ -498,7 +528,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                   return (
                     <tr key={index} className="bg-white dark:bg-[#161922] hover:bg-zinc-50/50 dark:hover:bg-[#1D212C]/50">
                       <td className="p-1 align-middle">
-                        <ComboBox
+                        {collection ? <p className="py-2 font-medium">{collection.invoiceNumber || collection.invoiceNo || collection.id}</p> : <ComboBox
                           name={`salesInvoiceId-${index}`}
                           value={invId}
                           onChange={(val) => handleAllocationChange(index, 'salesInvoiceId', val)}
@@ -511,7 +541,7 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                           }}
                           createSubtext="Create New Sales Invoice"
                           inputClassName="w-full h-8 pl-8 pr-2 bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] text-zinc-900 dark:text-[#E6E8EE] rounded-md text-xs hover:border-zinc-300 dark:hover:border-zinc-500 focus:border-zinc-400 dark:focus:border-[#4C8DFF] outline-none"
-                        />
+                        />}
                       </td>
                       <td className="p-1 align-middle text-right font-medium text-zinc-700 dark:text-zinc-300">
                         {displayBalance}
@@ -521,13 +551,13 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                           type="number"
                           step="0.01"
                           className="input-field w-full h-8 text-right text-[10px]"
-                          value={alloc.allocatedAmount}
+                          readOnly={!!collection} value={alloc.allocatedAmount}
                           onChange={(e) => handleAllocationChange(index, 'allocatedAmount', e.target.value)}
                           placeholder="0.00"
                         />
                       </td>
                       <td className="p-1 align-middle text-center">
-                        <button type="button" onClick={() => handleRemoveAllocation(index)} className="p-1 text-zinc-400 dark:text-zinc-400 hover:text-red-500 dark:hover:text-red-400 rounded hover:bg-red-50 dark:hover:bg-red-950/30 flex justify-center w-full">
+                        <button disabled={!!collection} type="button" onClick={() => handleRemoveAllocation(index)} className="p-1 text-zinc-400 dark:text-zinc-400 hover:text-red-500 dark:hover:text-red-400 rounded hover:bg-red-50 dark:hover:bg-red-950/30 flex justify-center w-full">
                           <Trash2 size={14} />
                         </button>
                       </td>

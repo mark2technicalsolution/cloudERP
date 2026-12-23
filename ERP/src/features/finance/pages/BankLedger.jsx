@@ -1,3 +1,4 @@
+import { useReceiptRefresh } from '../../../hooks/useReceiptRefresh';
 import React, { useState, useMemo, useCallback } from 'react';
 import { 
   Building2, ArrowUpRight, ArrowDownLeft, Download, Printer, RefreshCw,
@@ -97,6 +98,7 @@ export default function BankLedger() {
       enabled: !!activeBankAccountId
     }
   );
+  useReceiptRefresh(() => refetch());
 
   const ledgerData = data?.data || {};
   const ledgerEntries = ledgerData.ledgerEntries || [];

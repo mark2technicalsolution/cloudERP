@@ -120,7 +120,7 @@ export function parseOrganizationSignupResponse(response) {
 
 export function evaluateRootIndexDestination({ authenticated, user, cookieToken, urlToken, getPostLoginRedirectPathFn } = {}) {
   if (urlToken) {
-    return `/accounts/dashboard?token=${encodeURIComponent(urlToken)}`;
+    return '/accounts/dashboard';
   }
   if ((authenticated && user) || (cookieToken && user)) {
     if (getPostLoginRedirectPathFn) {

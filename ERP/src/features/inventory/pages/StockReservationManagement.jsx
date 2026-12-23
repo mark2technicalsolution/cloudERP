@@ -5,9 +5,7 @@ import {
 } from 'lucide-react';
 import { 
   useStockReservationList, 
-  useStockReservationDelete, 
   useStockReservationCreate, 
-  useStockReservationUpdate,
   useStockReservationRelease,
   useStockReservationConsume,
   useProductList,
@@ -94,8 +92,6 @@ export default function StockReservationManagement() {
   );
 
   const createMutation = useStockReservationCreate();
-  const updateMutation = useStockReservationUpdate();
-  const deleteMutation = useStockReservationDelete();
   const releaseMutation = useStockReservationRelease();
   const consumeMutation = useStockReservationConsume();
 
@@ -115,13 +111,9 @@ export default function StockReservationManagement() {
 
   const handleCreateSubmit = async (payload) => {
     try {
-      if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
-        dispatch(addAlert({ type: 'success', message: 'Reservation updated successfully' }));
-      } else {
+      if (initialFormData?.id) return;
         await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Reservation created successfully' }));
-      }
       setIsFormModalOpen(false);
       refetch();
     } catch (error) {
@@ -130,37 +122,19 @@ export default function StockReservationManagement() {
     }
   };
 
-  const handleDelete = (id, e) => {
-    if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Reservation',
-      'Are you sure you want to delete this reservation? The reserved stock will not be automatically released.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Reservation deleted' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete' }));
-        }
-      }
-    );
-  };
 
-  const handleRelease = (id) => {
-    confirmDialog(
-      'Release Reservation',
-      'Are you sure you want to release the reserved stock back into available inventory?',
-      async () => {
-        try {
-          await releaseMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Stock released successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to release stock' }));
-        }
-      }
-    );
+  const handleRelease = async (id) => {
+    if (!await confirmDialog({
+      title: 'Release Reservation',
+      message: 'Are you sure you want to release the reserved stock back into available inventory?'
+    })) return;
+    try {
+      await releaseMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Stock released successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to release stock' }));
+    }
   };
 
   const openConsumeModal = (id) => {
@@ -330,24 +304,6 @@ export default function StockReservationManagement() {
       tooltip: 'Consume Stock',
       className: 'hover:text-emerald-600 hover:bg-emerald-50'
     },
-    {
-      key: 'edit',
-      label: 'Edit',
-      icon: Edit2,
-      permission: { module: 'STOCK_RESERVATIONS', action: 'UPDATE' },
-      onClick: (row) => handleOpenFormModal(row),
-      tooltip: 'Edit',
-      className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
-    },
-    {
-      key: 'delete',
-      label: 'Delete',
-      icon: Trash2,
-      danger: true,
-      permission: { module: 'STOCK_RESERVATIONS', action: 'DELETE' },
-      onClick: (row) => handleDelete(row.id),
-      tooltip: 'Delete'
-    }
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (res) => (
@@ -445,7 +401,7 @@ export default function StockReservationManagement() {
           initialData={initialFormData}
           onSubmit={handleCreateSubmit}
           onCancel={() => setIsFormModalOpen(false)}
-          isLoading={createMutation.isLoading || updateMutation.isLoading}
+          isLoading={createMutation.isLoading}
         />
       </Modal>
 

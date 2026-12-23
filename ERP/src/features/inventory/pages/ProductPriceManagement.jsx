@@ -135,26 +135,24 @@ export default function ProductPriceManagement() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id) => {
-    confirmDialog(
-      'Delete Price Record',
-      'Are you sure you want to delete this price record? This action cannot be undone.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Price record deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete price record' }));
-        }
-      }
-    );
+  const handleDelete = async (id) => {
+    if (!await confirmDialog({
+      title: 'Delete Price Record',
+      message: 'Are you sure you want to delete this price record? This action cannot be undone.'
+    })) return;
+    try {
+      await deleteMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Price record deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete price record' }));
+    }
   };
 
   const handleFormSubmit = async (payload) => {
     try {
       if (selectedPrice?.id) {
-        await updateMutation.mutateAsync([selectedPrice.id, payload]);
+        await updateMutation.mutateAsync({ id: selectedPrice.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Price record updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);

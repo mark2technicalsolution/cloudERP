@@ -73,20 +73,6 @@ export function useStockTransferCreate(options = {}) {
   return useApiMutation(stockTransfersApi.create, options);
 }
 
-/**
- * Update an existing stock transfer document.
- * Call with: mutateAsync([id, payload])
- */
-export function useStockTransferUpdate(options = {}) {
-  return useApiMutation(stockTransfersApi.update, options);
-}
-
-/**
- * Delete a stock transfer document (soft delete).
- */
-export function useStockTransferDelete(options = {}) {
-  return useApiMutation(stockTransfersApi.delete, options);
-}
 
 /**
  * Reverse a stock transfer document.

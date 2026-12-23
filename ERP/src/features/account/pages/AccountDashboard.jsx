@@ -1,13 +1,11 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRoutePath } from "../../../hooks/useRoutePath";
-import { useLazyGetMeQuery } from '../../../features/auth/services/authApi';
-import { selectCurrentUser, selectAuthContext } from '../../../features/auth/authSlice';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { selectCurrentUser, selectAuthContext, selectSessionStatus } from '../../../features/auth/authSlice';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAppSelector } from '../../../app/hooks';
 
 import { dashboardApi } from '../../../api/account';
 import { resolveRolePermissions } from '../../../config/rbacConfig';
-import { getCookie, setCookie, clearLegacyAuthCookies } from '../../../utils/cookieHelper';
 import {
   User, Shield, Building2, Key, Activity, Users,
   LayoutGrid, PieChart, CheckCircle2, AlertCircle,
@@ -163,10 +161,9 @@ function AccountDashboard() {
   const { buildPath } = useRoutePath();
   const currentUser = useAppSelector(selectCurrentUser);
   const authContext = useAppSelector(selectAuthContext);
-  const [triggerGetMe, { isLoading: loading }] = useLazyGetMeQuery();
+  const loading = useAppSelector(selectSessionStatus) === 'checking';
   const selectedCompany = useAppSelector((s) => s.company.selectedCompany);
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   // ── RBAC Context ──
   const rbac = useMemo(() => {
@@ -201,20 +198,6 @@ function AccountDashboard() {
   const [dashboardError, setDashboardError] = useState(null);
   const [chartRange, setChartRange] = useState('ALL');
   const [refreshKey, setRefreshKey] = useState(0);
-
-  // ── Token Handling (OAuth callback) ──
-  const urlToken = searchParams.get('token') || searchParams.get('accessToken');
-
-  useEffect(() => {
-    if (urlToken) {
-      setCookie('ACCESS_TOKEN', urlToken);
-      clearLegacyAuthCookies();
-      searchParams.delete('token');
-      searchParams.delete('accessToken');
-      setSearchParams(searchParams, { replace: true });
-      triggerGetMe();
-    }
-  }, [urlToken, searchParams, setSearchParams, triggerGetMe]);
 
   // ── Fetch Dashboard APIs ──
   const companyId = selectedCompany?.id;

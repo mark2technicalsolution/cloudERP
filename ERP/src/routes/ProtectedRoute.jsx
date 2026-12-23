@@ -3,7 +3,7 @@ import { Navigate, useLocation, useParams } from 'react-router-dom';
 import { useAppSelector, useAppDispatch } from '../app/hooks';
 import { selectSelectedCompany, setSelectedCompany } from '../features/company-management/companySlice';
 import { selectIsAuthenticated, selectCurrentUser, selectSessionStatus, selectAuthContext, setCredentials } from '../features/auth/authSlice';
-import { getCookie, clearLegacyAuthCookies } from '../utils/cookieHelper';
+import { getCookie } from '../utils/cookieHelper';
 import { parseJwt, extractRoleFromToken, useRBAC, normalizeModuleName, canAccess } from '../utils/rbac';
 import { isOwnerUser as checkIsOwnerUser } from '../utils/moduleNormalization';
 
@@ -104,11 +104,9 @@ export default function ProtectedRoute({
     );
   }
 
-  // Not authenticated? Check if token exists in query string or cookies before redirecting
+  // Not authenticated? Check for an existing session before redirecting
   if (!authenticated) {
-    const searchParams = new URLSearchParams(location.search);
-    const queryToken = searchParams.get('token') || searchParams.get('accessToken') || searchParams.get('access_token') || searchParams.get('jwt');
-    const cookieToken = queryToken || getCookie('ACCESS_TOKEN') || getCookie('auth_token') || getCookie('access_token') || (typeof localStorage !== 'undefined' ? (localStorage.getItem('ACCESS_TOKEN') || localStorage.getItem('auth_token')) : null);
+    const cookieToken = getCookie('ACCESS_TOKEN') || getCookie('auth_token') || getCookie('access_token') || (typeof localStorage !== 'undefined' ? (localStorage.getItem('ACCESS_TOKEN') || localStorage.getItem('auth_token')) : null);
 
     if (cookieToken) {
       const decoded = parseJwt(cookieToken);
@@ -125,31 +123,6 @@ export default function ProtectedRoute({
             name: decoded.companyName || 'Assigned Company',
             code: decoded.companyCode || decoded.companyId
           }));
-        }
-        if (queryToken) {
-          const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
-          const secureAttr = isHttps ? '; Secure' : '';
-          document.cookie = `ACCESS_TOKEN=${queryToken}; path=/; max-age=86400; SameSite=Lax${secureAttr}`;
-          clearLegacyAuthCookies();
-          if (typeof localStorage !== 'undefined') {
-            localStorage.setItem('ACCESS_TOKEN', queryToken);
-            try {
-              localStorage.removeItem('auth_token');
-              localStorage.removeItem('access_token');
-            } catch (_) { }
-          }
-          if (typeof window !== 'undefined' && window.history?.replaceState) {
-            try {
-              const cleanUrl = new URL(window.location.href);
-              cleanUrl.searchParams.delete('token');
-              cleanUrl.searchParams.delete('accessToken');
-              cleanUrl.searchParams.delete('access_token');
-              cleanUrl.searchParams.delete('jwt');
-              window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
-            } catch (e) {
-              // Ignore URL parsing errors
-            }
-          }
         }
         // Still wait for auth context check
         return (

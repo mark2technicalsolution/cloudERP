@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 export const salesInvoicesApi = {
   /**
@@ -95,28 +95,6 @@ export const salesInvoicesApi = {
    */
   cancel: async (id) => {
     const response = await apiClient.post(`/api/account/sales/invoices/${id}/cancel`);
-    return response.data;
-  },
-
-  /**
-   * Record partial payment
-   * POST /api/account/sales/invoices/{id}/partial-payment?paymentAmount=X
-   */
-  partialPayment: async (id, paymentAmount) => {
-    const response = await apiClient.post(`/api/account/sales/invoices/${id}/partial-payment`, null, {
-      params: { paymentAmount }
-    });
-    return response.data;
-  },
-
-  /**
-   * Mark invoice as paid
-   * POST /api/account/sales/invoices/{id}/mark-paid?paymentAmount=X
-   */
-  markPaid: async (id, paymentAmount) => {
-    const response = await apiClient.post(`/api/account/sales/invoices/${id}/mark-paid`, null, {
-      params: { paymentAmount }
-    });
     return response.data;
   },
 

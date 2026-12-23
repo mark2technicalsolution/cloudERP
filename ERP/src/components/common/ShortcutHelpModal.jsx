@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
+import { useDialogFocus } from '../../hooks/useDialogFocus';
+import React, { useMemo } from 'react';
 import { Keyboard, X, Lock } from 'lucide-react';
 import { SHORTCUT_CATEGORIES } from '../../config/shortcutConfig';
 import { useKeyboardShortcuts } from '../../context/ShortcutContext';
@@ -6,17 +7,7 @@ import { useKeyboardShortcuts } from '../../context/ShortcutContext';
 export default function ShortcutHelpModal() {
   const { shortcuts, helpOpen, closeHelp, hasPermissionForShortcut } = useKeyboardShortcuts();
 
-  useEffect(() => {
-    if (!helpOpen) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        closeHelp();
-      }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [helpOpen, closeHelp]);
+  const { panelProps } = useDialogFocus(helpOpen, closeHelp);
 
   const grouped = useMemo(() => {
     const order = [
@@ -34,10 +25,10 @@ export default function ShortcutHelpModal() {
   if (!helpOpen) return null;
 
   return (
-    <div aria-hidden="true"
+    <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-zinc-950/60 backdrop-blur-xs p-4"
       onClick={closeHelp}
-      role="dialog"
+      {...panelProps} role="dialog"
       aria-modal="true"
       aria-label="Keyboard Shortcuts"
     >

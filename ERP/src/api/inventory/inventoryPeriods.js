@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Inventory Period API service — Inventory module.
@@ -76,7 +76,7 @@ export const inventoryPeriodsApi = {
    * Update an existing inventory period.
    * PUT /api/inventory/inventory-periods/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     const {
       companyId: _c, id: _id,
       createdAt: _ca, updatedAt: _ua, createdBy: _cb, updatedBy: _ub,

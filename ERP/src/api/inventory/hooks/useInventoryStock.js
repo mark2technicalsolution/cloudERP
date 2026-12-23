@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery } from '../../../hooks/useApi';
 import { inventoryStocksApi } from '../inventoryStocks';
 
 /**
@@ -60,30 +60,4 @@ export function useInventoryStockDetail(id, options = {}) {
   );
 
   return { inventoryStock, isLoading, error, refetch };
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Mutation Hooks
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Create a new inventory stock.
- */
-export function useInventoryStockCreate(options = {}) {
-  return useApiMutation(inventoryStocksApi.create, options);
-}
-
-/**
- * Update an existing inventory stock.
- * Call with: mutateAsync([id, payload])
- */
-export function useInventoryStockUpdate(options = {}) {
-  return useApiMutation(inventoryStocksApi.update, options);
-}
-
-/**
- * Delete an inventory stock (soft delete).
- */
-export function useInventoryStockDelete(options = {}) {
-  return useApiMutation(inventoryStocksApi.delete, options);
 }

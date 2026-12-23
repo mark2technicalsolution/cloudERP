@@ -1,3 +1,4 @@
+import { loadedSelection, downloadLoaded } from '../loadedExport.js';
 import React, { useState, useMemo } from 'react';
 import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
@@ -82,11 +83,28 @@ export default function ProductManagement() {
     sort: sortBy ? `${sortBy},${sortOrder || 'asc'}` : undefined
   }), [page, apiParams.size, sortBy, sortOrder]);
 
-  const { products, pagination: pageInfo, isLoading, isFetching, refetch } = useProductList(
+  const { products, pagination: pageInfo, isLoading, isFetching, refetch, error } = useProductList(
     queryFilters,
     pageable,
     { keepPreviousData: true }
   );
+  const exportRows = loadedSelection(products || [], selectedRows);
+
+  const [offline, setOffline] = useState(() => navigator.onLine === false);
+  const retry = () => refetch().catch(() => {});
+  React.useEffect(() => {
+    const disconnected = () => setOffline(true);
+    const connected = () => {
+      setOffline(false);
+      refetch().catch(() => {});
+    };
+    window.addEventListener('offline', disconnected);
+    window.addEventListener('online', connected);
+    return () => {
+      window.removeEventListener('offline', disconnected);
+      window.removeEventListener('online', connected);
+    };
+  }, [refetch]);
 
   const { productCategories } = useProductCategoryList({}, { page: 0, size: 200 });
 
@@ -110,33 +128,31 @@ export default function ProductManagement() {
     setSelectedRows([]);
   };
 
-  const handleDelete = (id) => {
-    confirmDialog(
-      'Delete Product',
-      'Are you sure you want to delete this product? This may affect historical transactions.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Product deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete product' }));
-        }
-      }
-    );
+  const handleDelete = async (id) => {
+    if (!await confirmDialog({
+      title: 'Delete Product',
+      message: 'Are you sure you want to delete this product? This may affect historical transactions.'
+    })) return;
+    try {
+      await deleteMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Product deleted successfully' }));
+      retry();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete product' }));
+    }
   };
 
   const handleFormSubmit = async (payload) => {
     try {
       if (selectedProduct?.id) {
-        await updateMutation.mutateAsync([selectedProduct.id, payload]);
+        await updateMutation.mutateAsync({ id: selectedProduct.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Product updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Product created successfully' }));
       }
       setIsFormOpen(false);
-      refetch();
+      retry();
     } catch (error) {
       const backendData = error?.response?.data?.data;
       let errMsg = error?.response?.data?.message || 'Failed to save product';
@@ -336,6 +352,11 @@ export default function ProductManagement() {
       </PageHeader>
 
  <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
+        {(offline || error) && <p role="alert" className="p-3">
+          {offline ? 'Offline.' : 'Could not load products.'}
+          {products.length > 0 && ' Showing previously loaded products.'}
+          <button className="ml-2 underline" disabled={isFetching} onClick={retry}>Retry</button>
+        </p>}
         <DataTable
           permissionFeature="PRODUCTS"
           selectable
@@ -344,7 +365,7 @@ export default function ProductManagement() {
           columns={columns}
           data={products}
           rowKey="id"
-          loading={isLoading}
+          loading={isLoading && !products.length && !offline}
           isRefreshing={isFetching}
           onRowClick={(row) => navigate(buildPath(`/inventory/products/${row.id}`))}
           
@@ -366,7 +387,7 @@ export default function ProductManagement() {
           advancedFilters={advancedFilters}
 
           onReset={handleReset}
-          onRefresh={refetch}
+          onRefresh={retry}
           onExport={() => setIsExportModalOpen(true)}
 
           visibleColumns={visibleColumns}
@@ -391,8 +412,8 @@ export default function ProductManagement() {
           onPageSizeChange={setPageSize}
           itemName="products"
 
-          emptyMessage="No products found"
-          emptyDescription="Try adjusting your search keywords or filter criteria."
+          emptyMessage={offline ? 'Catalogue offline' : error ? 'Catalogue unavailable' : 'No products found'}
+          emptyDescription={offline || error ? 'Reconnect and retry.' : 'Try adjusting your search keywords or filter criteria.'}
         />
       </div>
 
@@ -416,8 +437,9 @@ export default function ProductManagement() {
         onClose={() => setIsExportModalOpen(false)}
         reportName="productcatalog-export"
         hideDateRange={true}
-        selectedIds={selectedRows}
+        loadedCount={exportRows.length}
         selectedCount={selectedRows.length}
+        onExportCustom={() => downloadLoaded(exportRows, false)}
       />
     </div>
   );

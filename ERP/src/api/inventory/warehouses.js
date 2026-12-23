@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Warehouse API service — Inventory module.
@@ -102,7 +102,7 @@ export const warehousesApi = {
    * Body: { data: { warehouseName, warehouseType, ... } }
    * warehouseCode is system-generated — excluded from payload.
    */
-  update: async (id, data) => {
+  update: async ({ id, data }) => {
     const {
       companyId: _c, id: _id, warehouseCode: _code,
       createdAt: _ca, updatedAt: _ua, createdBy: _cb, updatedBy: _ub,

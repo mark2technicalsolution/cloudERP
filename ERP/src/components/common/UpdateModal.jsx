@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../../hooks/useDialogFocus';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { X, Save, Loader2, Check } from 'lucide-react';
 import CustomSelect from './CustomSelect';
@@ -284,25 +285,26 @@ export default function UpdateModal({
     });
   }, [formData, initialData, allFields]);
 
+  const { panelProps, titleId } = useDialogFocus(isOpen, onClose);
   if (!isOpen) return null;
 
   const errorMsg = localError || externalError;
   const hasSections = sections?.length > 0;
 
   return createPortal(
-    <div aria-hidden="true"
+    <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-0 sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
         className="bg-white dark:bg-[#1D212C] w-full max-w-5xl h-[95dvh] sm:h-auto sm:max-h-[90vh] max-h-dvh rounded-t-2xl sm:rounded-xl shadow-sm flex flex-col overflow-hidden animate-slide-up-mobile sm:animate-slide-up border-t sm:border border-zinc-200 dark:border-[#2A2F3D]"
-        role="dialog"
+        {...panelProps} role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
+        aria-labelledby={titleId}
       >
         {/* ── Header ── */}
         <div className="flex justify-between items-center px-6 py-4 border-b border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50/80 dark:bg-[#161922] shrink-0">
-          <h2 id="modal-title" className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
+          <h2 id={titleId} className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
             {title}
           </h2>
           <button

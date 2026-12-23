@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useApiQuery, useApiMutation } from '../../../hooks/useApi';
+import { useApiQuery, useApiMutation, useInventoryUpdate } from '../../../hooks/useApi';
 import { unitOfMeasuresApi } from '../unitOfMeasures';
 
 /**
@@ -76,12 +76,9 @@ export function useUnitOfMeasureCreate(options = {}) {
   return useApiMutation(unitOfMeasuresApi.create, options);
 }
 
-/**
- * Update an existing unit of measure.
- * Call with: mutateAsync([id, payload])
- */
+// Pass one object to preserve the full resource ID and request body.
 export function useUnitOfMeasureUpdate(options = {}) {
-  return useApiMutation(unitOfMeasuresApi.update, options);
+  return useInventoryUpdate(unitOfMeasuresApi.update, options);
 }
 
 /**

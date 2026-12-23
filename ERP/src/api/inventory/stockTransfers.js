@@ -73,38 +73,6 @@ export const stockTransfersApi = {
     return response.data?.data || response.data;
   },
 
-  /**
-   * Update an existing stock transfer document.
-   * PUT /api/inventory/stock-transfers/{id}
-   */
-  update: async ([id, data]) => {
-    const fields = {
-      transferNo: data.transferNo,
-      transferDate: data.transferDate,
-      sourceWarehouseId: data.sourceWarehouseId,
-      destinationWarehouseId: data.destinationWarehouseId,
-      status: data.status,
-      stockMovementId: data.stockMovementId,
-      remarks: data.remarks,
-      initiatedBy: data.initiatedBy,
-      approvedBy: data.approvedBy,
-      approvedAt: data.approvedAt,
-      dispatchedAt: data.dispatchedAt,
-      receivedAt: data.receivedAt,
-      lines: data.lines || [],
-    };
-    const response = await apiClient.put(`/api/inventory/stock-transfers/${id}`, { data: fields });
-    return response.data?.data || response.data;
-  },
-
-  /**
-   * Delete a stock transfer document (soft delete).
-   * DELETE /api/inventory/stock-transfers/{id}
-   */
-  delete: async (id) => {
-    const response = await apiClient.delete(`/api/inventory/stock-transfers/${id}`);
-    return response.data?.data || response.data;
-  },
 
   /**
    * Reverse a stock transfer document.

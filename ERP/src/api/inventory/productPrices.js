@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Product Prices API service — Inventory module.
@@ -87,7 +87,7 @@ export const productPricesApi = {
    * Update an existing product price.
    * PUT /api/inventory/product-prices/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     const fields = {
       productId: data.productId,
       priceType: data.priceType,

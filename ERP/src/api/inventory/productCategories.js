@@ -1,4 +1,4 @@
-import apiClient from '../common/client';
+import apiClient from '../common/client.js';
 
 /**
  * @fileoverview Product Categories API service — Inventory module.
@@ -75,7 +75,7 @@ export const productCategoriesApi = {
    * Update an existing product category.
    * PUT /api/inventory/product-categories/{id}
    */
-  update: async ([id, data]) => {
+  update: async ({ id, data }) => {
     const fields = {
       parentCategoryId: data.parentCategoryId || null,
       name: data.name,

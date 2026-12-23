@@ -1,3 +1,4 @@
+import { latestReport } from './reportRequest.js';
 import { useState, useCallback, useRef } from 'react';
 
 /**
@@ -8,38 +9,15 @@ import { useState, useCallback, useRef } from 'react';
  * @param {boolean}  [options.autoFetch=true]  Automatically fetch whenever payload changes
  */
 export function useGstReport({ fetcher, autoFetch = false }) {
-  const [data, setData] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [state, setState] = useState({ data: null, error: null, isLoading: false, snapshot: null });
+  const [run] = useState(latestReport);
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
-
-  const fetchReport = useCallback(async (payload) => {
-    if (!payload) return;
-
-    const fn = fetcherRef.current;
-    if (typeof fn !== 'function') return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const res = await fn(payload);
-      setData(res);
-    } catch (err) {
-      setError(
-        err?.response?.data?.message || err.message || 'Failed to fetch GST report'
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, []); // No dependencies — fetcherRef.current is always up to date
-
-  return {
-    data,
-    isLoading,
-    error,
-    refetch: fetchReport,
-    mutateLocal: setData,
-  };
+  const refetch = useCallback(payload => {
+    if (payload) return run(fetcherRef.current, payload, setState);
+  }, [run]);
+  const mutateLocal = useCallback(value => setState(prev => ({
+    ...prev, data: typeof value === 'function' ? value(prev.data) : value
+  })), []);
+  return { ...state, refetch, mutateLocal };
 }

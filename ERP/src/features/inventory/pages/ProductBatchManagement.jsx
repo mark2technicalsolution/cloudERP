@@ -98,7 +98,7 @@ export default function ProductBatchManagement() {
   const handleCreateSubmit = async (payload) => {
     try {
       if (initialFormData?.id) {
-        await updateMutation.mutateAsync([initialFormData.id, payload]);
+        await updateMutation.mutateAsync({ id: initialFormData.id, data: payload });
         dispatch(addAlert({ type: 'success', message: 'Batch updated successfully' }));
       } else {
         await createMutation.mutateAsync(payload);
@@ -112,21 +112,19 @@ export default function ProductBatchManagement() {
     }
   };
 
-  const handleDelete = (id, e) => {
+  const handleDelete = async (id, e) => {
     if (e && e.stopPropagation) e.stopPropagation();
-    confirmDialog(
-      'Delete Product Batch',
-      'Are you sure you want to delete this batch? It might be referenced by stock lines.',
-      async () => {
-        try {
-          await deleteMutation.mutateAsync(id);
-          dispatch(addAlert({ type: 'success', message: 'Batch deleted successfully' }));
-          refetch();
-        } catch (error) {
-          dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete batch' }));
-        }
-      }
-    );
+    if (!await confirmDialog({
+      title: 'Delete Product Batch',
+      message: 'Are you sure you want to delete this batch? It might be referenced by stock lines.'
+    })) return;
+    try {
+      await deleteMutation.mutateAsync(id);
+      dispatch(addAlert({ type: 'success', message: 'Batch deleted successfully' }));
+      refetch();
+    } catch (error) {
+      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to delete batch' }));
+    }
   };
 
   const columns = useMemo(() => [

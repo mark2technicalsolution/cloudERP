@@ -1,5 +1,6 @@
 import React, { lazy } from 'react';
-import { Route, Navigate } from 'react-router-dom';
+import { workspacePath } from './workspace.js';
+import { Route, Navigate, useParams } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 
 const PurchaseModuleLayout = lazy(() => import('../components/common/PurchaseModuleLayout'));
@@ -107,9 +108,12 @@ const SalesSettings = lazy(() => import("../features/finance/pages/SalesSettings
 const TaxComplianceSettings = lazy(() => import("../features/finance/pages/TaxComplianceSettings"));
 const ExpenseTracking = lazy(() => import("../features/finance/pages/ExpenseTracking"));
 
-export const SharedAccountsRoutes = ({ prefix = '' }) => {
-  const toPath = (sub) => ('/' + prefix + sub).replace(/\/{2,}/g, '/');
+function AccountRedirect({ path }) {
+  const { companyId } = useParams();
+  return <Navigate to={workspacePath(companyId, path)} replace />;
+}
 
+export const SharedAccountsRoutes = ({ prefix = '', company = false }) => {
   return (
     <>
       <Route
@@ -120,7 +124,7 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
           </ProtectedRoute>
         }
       />
-      <Route path={`${prefix}dashboard`} element={<AccountDashboard />} />
+      {company && <Route path={`${prefix}dashboard`} element={<AccountDashboard />} />}
       <Route
         path={`${prefix}organization/financial-years`}
         element={
@@ -154,12 +158,12 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
         }
       />
       {/* Aliases for direct convenience paths */}
-      <Route path={`${prefix}chart-of-accounts`} element={<Navigate to={toPath('masters/ledgers')} replace />} />
-      <Route path={`${prefix}customers`} element={<Navigate to={toPath('masters/customers')} replace />} />
-      <Route path={`${prefix}vendors`} element={<Navigate to={toPath('masters/vendors')} replace />} />
-      <Route path={`${prefix}fiscal-years`} element={<Navigate to={toPath('organization/financial-years')} replace />} />
-      <Route path={`${prefix}accounting-periods`} element={<Navigate to={toPath('organization/accounting-periods')} replace />} />
-      <Route path={`${prefix}bank-accounts`} element={<Navigate to={toPath('masters/bank-accounts')} replace />} />
+      <Route path={`${prefix}chart-of-accounts`} element={<AccountRedirect path={prefix + 'masters/ledgers'} />} />
+      <Route path={`${prefix}customers`} element={<AccountRedirect path={prefix + 'masters/customers'} />} />
+      <Route path={`${prefix}vendors`} element={<AccountRedirect path={prefix + 'masters/vendors'} />} />
+      <Route path={`${prefix}fiscal-years`} element={<AccountRedirect path={prefix + 'organization/financial-years'} />} />
+      <Route path={`${prefix}accounting-periods`} element={<AccountRedirect path={prefix + 'organization/accounting-periods'} />} />
+      <Route path={`${prefix}bank-accounts`} element={<AccountRedirect path={prefix + 'masters/bank-accounts'} />} />
 
       {/* Masters */}
       <Route
@@ -422,14 +426,6 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
       />
       <Route
         path={`${prefix}sales/invoices/:id`}
-        element={
-          <ProtectedRoute module="SALES_INVOICES">
-            <SalesInvoiceDetails />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path={`${prefix}sales/invoices/:invoiceId`}
         element={
           <ProtectedRoute module="SALES_INVOICES">
             <SalesInvoiceDetails />
@@ -902,8 +898,8 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
         />
       </Route>
       {/* Journal Aliases */}
-      <Route path={`${prefix}transactions/journal-entries`} element={<Navigate to={toPath('transactions/journal')} replace />} />
-      <Route path={`${prefix}transactions/journals`} element={<Navigate to={toPath('transactions/journal')} replace />} />
+      <Route path={`${prefix}transactions/journal-entries`} element={<AccountRedirect path={prefix + 'transactions/journal'} />} />
+      <Route path={`${prefix}transactions/journals`} element={<AccountRedirect path={prefix + 'transactions/journal'} />} />
 
       <Route
         path={`${prefix}transactions/journal`}
@@ -955,25 +951,21 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
       />
       <Route element={<PurchaseModuleLayout />}>
         <Route
-          path={`${prefix}transactions/payments`}
+          path={`${prefix}transactions/payment-vouchers`}
           element={
             <ProtectedRoute module="PAYMENT_VOUCHERS">
               <PaymentVouchers />
             </ProtectedRoute>
           }
         />
-        <Route
-          path={`${prefix}transactions/payments/:id`}
-          element={
-            <ProtectedRoute module="PAYMENT_VOUCHERS">
-              <PaymentVoucherDetails />
-            </ProtectedRoute>
-          }
-        />
-        <Route path={`${prefix}transactions/payment-vouchers`} element={<Navigate to={toPath('transactions/payments')} replace />} />
+        {['transactions/payments/:id', 'transactions/payment-vouchers/:id', 'payments/:id'].map(path => (
+          <Route key={path} path={prefix + path} element={
+            <ProtectedRoute module="PAYMENT_VOUCHERS"><PaymentVoucherDetails /></ProtectedRoute>
+          } />
+        ))}
       </Route>
-      <Route path={`${prefix}transactions/sales-invoices`} element={<Navigate to={toPath('transactions/sales')} replace />} />
-      <Route path={`${prefix}transactions/receipt-vouchers`} element={<Navigate to={toPath('transactions/receipts')} replace />} />
+      <Route path={`${prefix}transactions/sales-invoices`} element={<AccountRedirect path={prefix + 'transactions/sales'} />} />
+      <Route path={`${prefix}transactions/receipt-vouchers`} element={<AccountRedirect path={prefix + 'transactions/receipts'} />} />
       <Route
         path={`${prefix}transactions/receipts`}
         element={
@@ -1078,7 +1070,7 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
       <Route path={`${prefix}reports/profit-loss`} element={<ProtectedRoute module="REPORTS"><ProfitLoss /></ProtectedRoute>} />
       <Route path={`${prefix}reports/balance-sheet`} element={<ProtectedRoute module="REPORTS"><BalanceSheet /></ProtectedRoute>} />
       <Route path={`${prefix}reports/cash-flow`} element={<ProtectedRoute module="REPORTS"><CashFlow /></ProtectedRoute>} />
-      <Route path={`${prefix}reports/gst`} element={<ProtectedRoute module="GST_REPORTS"><Navigate to={toPath('reports/gst/gstr1')} replace /></ProtectedRoute>} />
+      <Route path={`${prefix}reports/gst`} element={<ProtectedRoute module="GST_REPORTS"><AccountRedirect path={prefix + 'reports/gst/gstr1'} /></ProtectedRoute>} />
       <Route path={`${prefix}reports/gst/gstr1`} element={<ProtectedRoute module="GST_REPORTS"><GstReportPage reportType="gstr1" /></ProtectedRoute>} />
       <Route path={`${prefix}reports/gst/gstr3b`} element={<ProtectedRoute module="GST_REPORTS"><GstReportPage reportType="gstr3b" /></ProtectedRoute>} />
       <Route path={`${prefix}reports/gst/hsn-summary`} element={<ProtectedRoute module="GST_REPORTS"><GstReportPage reportType="hsn-summary" /></ProtectedRoute>} />
@@ -1101,7 +1093,9 @@ export const SharedAccountsRoutes = ({ prefix = '' }) => {
       <Route path={`${prefix}settings/sales`} element={<ProtectedRoute module="FINANCE"><SalesSettings /></ProtectedRoute>} />
       <Route path={`${prefix}settings/tax-compliance`} element={<ProtectedRoute module="SETTINGS"><TaxComplianceSettings /></ProtectedRoute>} />
       <Route path={`${prefix}settings/workflow`} element={<ProtectedRoute module="APPROVALS"><ApprovalWorkflow /></ProtectedRoute>} />
-      <Route path={`${prefix}settings/audit-logs`} element={<ProtectedRoute module="AUDIT_LOGS"><AuditLogsPage moduleFilter="Accounts" /></ProtectedRoute>} />
+      {prefix && (
+        <Route path={`${prefix}settings/audit-logs`} element={<ProtectedRoute module="AUDIT_LOGS"><AuditLogsPage moduleFilter="Accounts" /></ProtectedRoute>} />
+      )}
 
     </>
   );

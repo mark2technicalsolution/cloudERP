@@ -84,6 +84,7 @@ function SidebarNavItem({ item, location, level = 0, onLinkClick }) {
     <div className={level === 0 ? "mb-1" : "mt-0.5"}>
       <button
         type="button"
+        aria-expanded={!!open}
         onClick={() => toggleMenu(item.id)}
         className={`sidebar-item ${level > 0 ? 'sidebar-child-item' : ''} ${isParentActive ? (level === 0 ? 'text-[var(--color-primary)] font-bold bg-[var(--color-sidebar-hover-bg)]/70 border border-[var(--color-border)] shadow-2xs' : 'text-[var(--color-text-primary)] font-medium') : (level > 0 ? 'sidebar-child-inactive' : 'sidebar-item-inactive')}`}
         title={item.label}
@@ -97,6 +98,7 @@ function SidebarNavItem({ item, location, level = 0, onLinkClick }) {
       </button>
 
       <div
+        ref={node => { if (node) node.inert = !open; }}
         className="grid transition-[grid-template-rows] duration-standard ease-move"
         style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
       >

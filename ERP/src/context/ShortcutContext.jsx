@@ -80,6 +80,7 @@ export function ShortcutProvider({ children }) {
 
   useEffect(() => {
     const handleGlobalKeyDown = (event) => {
+      if (event.key === 'Escape' && event.target?.closest?.('[data-focus-scope],[data-custom-select-dropdown]')) return;
       // Prevent browser help popup on F1 / Alt+F1
       if (String(event.key || '').toLowerCase() === 'f1') {
         event.preventDefault();
