@@ -39,6 +39,7 @@ export default function ContactsPage() {
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
+  const [expandedRowId, setExpandedRowId] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingContact, setEditingContact] = useState(null);
 
@@ -111,8 +112,12 @@ export default function ContactsPage() {
         <div className="flex items-center gap-1.5 text-xs text-zinc-700 dark:text-[#A0A6B5]">
           <Building2 size={12} className="text-zinc-400" />
           <button
-            onClick={() => c.accountId && navigate(`${crmBase}/accounts/${c.accountId}`)}
-            className="hover:text-primary hover:underline font-medium text-left"
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (c.accountId) navigate(`${crmBase}/accounts/${c.accountId}`);
+            }}
+            className="hover:text-[var(--color-primary)] hover:underline font-medium text-left cursor-pointer"
           >
             {c.accountName || 'Independent'}
           </button>
@@ -138,7 +143,50 @@ export default function ContactsPage() {
           color = 'bg-[var(--color-primary-light)] text-[var(--color-primary)] dark:text-[var(--color-primary)]';
         }
 
-        return (
+        const renderExpandedRow = (c) => {
+    const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim() || '-';
+    const role = (c.decisionMakerRole || c.decisionRole || 'DECISION_MAKER').replace(/_/g, ' ');
+    const createdAt = c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '-';
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Contact Name</span>
+          <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fullName}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Designation</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{c.designation || 'Key Contact'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Linked Account</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{c.accountName || 'Independent'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Decision Role</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{role}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Email</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{c.email || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{c.phone || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Department</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{c.department || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{createdAt}</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
           <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${color}`}>
             {role.replace(/_/g, ' ')}
           </span>
@@ -212,6 +260,49 @@ export default function ContactsPage() {
     return actions;
   }, [contactPerms.canUpdate, contactPerms.canDelete, companyId]);
 
+  const renderExpandedRow = (c) => {
+    const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim() || '-';
+    const role = (c.decisionMakerRole || c.decisionRole || 'DECISION_MAKER').replace(/_/g, ' ');
+    const createdAt = c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '-';
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Contact Name</span>
+          <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fullName}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Designation</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{c.designation || 'Key Contact'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Linked Account</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{c.accountName || 'Independent'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Decision Role</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{role}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Email</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{c.email || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{c.phone || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Department</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{c.department || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{createdAt}</p>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
@@ -269,6 +360,11 @@ export default function ContactsPage() {
 
           // Row Actions
           rowActions={rowActions}
+
+          // Expandable Sub-rows
+          expandedRowId={expandedRowId}
+          onToggleExpand={(id) => setExpandedRowId((prev) => (prev === id ? null : id))}
+          renderExpandedRow={renderExpandedRow}
 
           // Pagination
           pagination={{

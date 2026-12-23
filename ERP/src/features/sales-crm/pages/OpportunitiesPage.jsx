@@ -11,7 +11,8 @@ import {
   DollarSign,
   Filter,
   Layers,
-  FileText
+  FileText,
+  Eye
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
@@ -56,6 +57,7 @@ export default function OpportunitiesPage() {
   const [lostReason, setLostReason] = useState('PRICE_HIGH');
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
+  const [expandedRowId, setExpandedRowId] = useState(null);
   const [stageOverrides, setStageOverrides] = useState({});
   const [selectedOpportunity, setSelectedOpportunity] = useState(null);
   const [quickTaskOpp, setQuickTaskOpp] = useState(null);
@@ -242,8 +244,11 @@ const tableColumns = useMemo(() => [
       <div className="space-y-0.5">
         <button
           type="button"
-          onClick={() => setSelectedOpportunity(o)}
-          className="font-semibold text-zinc-900 dark:text-white hover:text-primary text-xs block text-left transition-colors"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedOpportunity(o);
+          }}
+          className="font-semibold text-zinc-900 dark:text-white hover:text-[var(--color-primary)] hover:underline text-xs block text-left transition-colors cursor-pointer"
         >
           {o?.opportunityName || o?.title || val || 'Untitled Opportunity'}
         </button>
@@ -307,6 +312,14 @@ const { opportunities: oppPerms, can } = useCrmPermissions();
 const rowActions = useMemo(() => {
   const actions = [
     {
+      key: 'view',
+      label: 'View Details',
+      icon: Eye,
+      tooltip: 'View Deal Details',
+      className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
+      onClick: (row) => setSelectedOpportunity(row),
+    },
+    {
       key: 'create-quotation',
       label: 'Create Quotation',
       icon: FileText,
@@ -337,6 +350,58 @@ const rowActions = useMemo(() => {
   }
   return actions;
 }, [oppPerms.canClose]);
+
+const renderExpandedRow = (o) => {
+  const dealVal = Number(o?.dealValue ?? 0);
+  const prob = Number(o?.probabilityPct ?? o?.probabilityPercent ?? 0);
+  const weighted = (dealVal * prob) / 100;
+  const closeDate = o?.expectedCloseDate ? new Date(o.expectedCloseDate).toLocaleDateString() : 'N/A';
+
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Deal Title</span>
+        <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{o?.opportunityName || o?.title || '-'}</p>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Code</span>
+        <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">{o?.opportunityCode || '-'}</p>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Account / Contact</span>
+        <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{o?.accountName || o?.contactName || '-'}</p>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Stage</span>
+        <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{o?.currentStageName || o?.stageName || 'Open'}</p>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Deal Value</span>
+        <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">
+          ₹{dealVal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </p>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Win Probability</span>
+        <p className="text-sm font-medium font-mono text-emerald-600">{prob}%</p>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Weighted Value</span>
+        <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">
+          ₹{weighted.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </p>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Expected Close</span>
+        <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{closeDate}</p>
+      </div>
+      <div className="space-y-1">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Owner</span>
+        <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{o?.ownerName || o?.assignedToName || '-'}</p>
+      </div>
+    </div>
+  );
+};
 
 return (
   <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
@@ -469,6 +534,11 @@ return (
 
           // Row Actions
           rowActions={rowActions}
+
+          // Expandable Sub-rows
+          expandedRowId={expandedRowId}
+          onToggleExpand={(id) => setExpandedRowId((prev) => (prev === id ? null : id))}
+          renderExpandedRow={renderExpandedRow}
 
           // Pagination
           pagination={{

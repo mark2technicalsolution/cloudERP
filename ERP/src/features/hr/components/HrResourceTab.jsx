@@ -26,6 +26,7 @@ export default function HrResourceTab({
   searchPlaceholder = 'Search...',
   getRowLabel = (row) => row?.name || row?.title || row?.code || row?.id,
   onRowClick,
+  renderExpandedRow,
   createSignal,
   showToolbarCreate,
   transformRows,
@@ -34,6 +35,7 @@ export default function HrResourceTab({
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
+  const [expandedRowId, setExpandedRowId] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRow, setEditingRow] = useState(null);
   const [deletingRow, setDeletingRow] = useState(null);
@@ -173,6 +175,63 @@ export default function HrResourceTab({
 
   const entityPlural = (title || `${entityName || 'record'}s`).toLowerCase();
 
+  const defaultRenderExpandedRow = (row) => {
+    const items = [];
+    const seen = new Set();
+
+    const addItem = (key, label, value) => {
+      if (!key || seen.has(key) || value === undefined || value === null || value === '') return;
+      if (typeof value === 'object') return;
+      seen.add(key);
+      items.push({ key, label, value: String(value) });
+    };
+
+    columns.forEach((col) => {
+      const k = col.key || col.id;
+      if (k && row?.[k] !== undefined) {
+        addItem(k, col.label || k, row[k]);
+      }
+    });
+
+    fields.forEach((f) => {
+      const k = f.name;
+      if (!k || k.toLowerCase().includes('password')) return;
+      let val = row?.[k];
+      if (val !== undefined && val !== null && val !== '' && Array.isArray(f.options)) {
+        const match = f.options.find((opt) => String(opt.value) === String(val));
+        if (match?.label) val = match.label;
+      }
+      if (typeof val === 'boolean') val = val ? 'Yes' : 'No';
+      addItem(k, f.label || k, val);
+    });
+
+    if (row?.createdAt) {
+      const d = new Date(row.createdAt);
+      addItem('createdAt', 'Created At', Number.isNaN(d.getTime()) ? row.createdAt : d.toLocaleDateString());
+    }
+
+    if (items.length === 0) return null;
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        {items.slice(0, 12).map((item) => (
+          <div key={item.key} className="space-y-1">
+            <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">
+              {item.label}
+            </span>
+            <p className="text-sm font-medium text-zinc-700 dark:text-[#E6E8EE] truncate">
+              {item.value}
+            </p>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  const effectiveRenderExpandedRow = typeof renderExpandedRow === 'function'
+    ? renderExpandedRow
+    : defaultRenderExpandedRow;
+
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       <DataTable
@@ -213,6 +272,9 @@ export default function HrResourceTab({
         }}
         getRowActions={getRowActions}
         onRowClick={onRowClick}
+        expandedRowId={expandedRowId}
+        onToggleExpand={(id) => setExpandedRowId((prev) => (prev === id ? null : id))}
+        renderExpandedRow={effectiveRenderExpandedRow}
         headerActions={
           shouldShowToolbarCreate && canCreate && createItem ? (
             <Button

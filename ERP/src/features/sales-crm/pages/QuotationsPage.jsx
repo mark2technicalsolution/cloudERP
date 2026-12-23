@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   FileText,
   Plus,
-  ExternalLink,
+  Eye,
   Printer,
   Send,
   ArrowRightLeft,
@@ -42,6 +42,7 @@ export default function QuotationsPage() {
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
+  const [expandedRowId, setExpandedRowId] = useState(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [approvingQuote, setApprovingQuote] = useState(null);
   const [directApproveQuote, setDirectApproveQuote] = useState(null);
@@ -138,8 +139,12 @@ export default function QuotationsPage() {
         return (
           <div className="space-y-0.5">
             <button
-              onClick={() => navigate(`${crmBase}/quotations/${q?.id}`)}
-              className="font-semibold text-zinc-900 dark:text-white hover:text-primary text-xs text-left block transition-colors"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`${crmBase}/quotations/${q?.id}`);
+              }}
+              className="font-semibold text-zinc-900 dark:text-white hover:text-[var(--color-primary)] hover:underline text-xs text-left block transition-colors cursor-pointer"
             >
               {q?.quotationNumber || val || 'Draft Quote'}
             </button>
@@ -260,14 +265,72 @@ export default function QuotationsPage() {
     if (quotePerms.canRead) {
       actions.push({
         key: 'view',
-        label: 'View Dossier',
-        icon: ExternalLink,
+        label: 'View Details',
+        icon: Eye,
         tooltip: 'View Details',
+        className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
         onClick: (row) => navigate(`${crmBase}/quotations/${row.id}`),
       });
     }
     return actions;
   }, [crmBase, navigate, quotePerms.canSubmitApproval, quotePerms.canConvertOrder, quotePerms.canRead]);
+
+  const renderExpandedRow = (q) => {
+    const quoteDate = q?.quotationDate ? new Date(q.quotationDate).toLocaleDateString() : '-';
+    const validUntil = q?.validUntil ? new Date(q.validUntil).toLocaleDateString() : '-';
+    const createdAt = q?.createdAt ? new Date(q.createdAt).toLocaleDateString() : '-';
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Quotation #</span>
+          <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">{q?.quotationNumber || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Title</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{q?.title || 'Standard Commercial Supply'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Client Account</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{q?.accountName || 'Direct Customer'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{(q?.status || 'DRAFT').replace(/_/g, ' ')}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Subtotal</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">
+            ₹{Number(q?.subtotalAmount ?? q?.subTotal ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Tax Amount</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">
+            ₹{Number(q?.taxAmount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Total Value</span>
+          <p className="text-sm font-semibold font-mono text-primary">
+            ₹{Number(q?.totalAmount ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Quote Date</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{quoteDate}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Valid Until</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{validUntil}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{createdAt}</p>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
@@ -323,6 +386,11 @@ export default function QuotationsPage() {
 
           // Row Actions
           rowActions={rowActions}
+
+          // Expandable Sub-rows
+          expandedRowId={expandedRowId}
+          onToggleExpand={(id) => setExpandedRowId((prev) => (prev === id ? null : id))}
+          renderExpandedRow={renderExpandedRow}
 
           // Pagination
           pagination={{

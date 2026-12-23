@@ -55,6 +55,83 @@ export default function EmployeeList() {
   );
   const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
+  const resolveOptionLabel = (options, id, fallback) => {
+    if (fallback) return fallback;
+    if (!id) return '-';
+    const found = options.find((opt) => String(opt.value) === String(id));
+    return found?.label || String(id);
+  };
+
+  const formatDate = (value) => {
+    if (!value) return '-';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString();
+  };
+
+  const renderExpandedEmployeeRow = (emp) => {
+    const fullName = emp.fullName || `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || '-';
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Name</span>
+          <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{fullName}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Employee Code</span>
+          <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">{emp.employeeCode || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+          <div>
+            <HrStatusBadge status={emp.status || 'ACTIVE'} />
+          </div>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Work Email</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{emp.workEmail || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{emp.phone || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Employment Type</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{emp.employmentType || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Joining Date</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{formatDate(emp.joiningDate)}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Department</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">
+            {resolveOptionLabel(departmentOptions, emp.departmentId, emp.departmentName)}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Designation</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">
+            {resolveOptionLabel(designationOptions, emp.designationId, emp.designationTitle || emp.designationName)}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Branch</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">
+            {resolveOptionLabel(branchOptions, emp.branchId, emp.branchName)}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">PAN (Masked)</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{emp.panMasked || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Bank A/C (Masked)</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{emp.bankAccountMasked || '-'}</p>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col h-full bg-[var(--color-bg-base)] dark:bg-[var(--color-bg-base)] animate-in fade-in">
       <PageHeader
@@ -88,6 +165,7 @@ export default function EmployeeList() {
           canDelete={perms.canDelete}
           getRowLabel={(r) => r?.fullName || r?.employeeCode || r?.id}
           searchPlaceholder="Search by code, name, email..."
+          renderExpandedRow={renderExpandedEmployeeRow}
           extraRowActions={[
             {
               key: 'profile',
@@ -107,8 +185,11 @@ export default function EmployeeList() {
               render: (v, row) => (
                 <button
                   type="button"
-                  onClick={() => navigate(`${hrBase}/employees/${row.id}`)}
-                  className="text-left hover:text-primary font-semibold text-xs text-zinc-900 dark:text-[#E6E8EE]"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`${hrBase}/employees/${row.id}`);
+                  }}
+                  className="text-left hover:text-[var(--color-primary)] hover:underline font-semibold text-xs text-zinc-900 dark:text-[#E6E8EE] cursor-pointer"
                 >
                   {v || `${row.firstName || ''} ${row.lastName || ''}`.trim()}
                   {row.workEmail && <div className="text-[11px] font-normal text-zinc-500">{row.workEmail}</div>}

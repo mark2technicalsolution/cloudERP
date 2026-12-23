@@ -54,6 +54,7 @@ export default function AccountsPage() {
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
+  const [expandedRowId, setExpandedRowId] = useState(null);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingAccount, setEditingAccount] = useState(null);
@@ -142,8 +143,12 @@ export default function AccountsPage() {
       render: (val, acc) => (
         <div className="space-y-0.5">
           <button
-            onClick={() => navigate(`${crmBase}/accounts/${acc.id}`)}
-            className="font-semibold text-zinc-900 dark:text-white hover:text-primary text-xs text-left block transition-colors"
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`${crmBase}/accounts/${acc.id}`);
+            }}
+            className="font-semibold text-zinc-900 dark:text-white hover:text-[var(--color-primary)] hover:underline text-xs text-left block transition-colors cursor-pointer"
           >
             {acc.accountName || acc.name}
           </button>
@@ -165,7 +170,73 @@ export default function AccountsPage() {
         else if (tier === 'ENTERPRISE') color = 'bg-blue-500/10 text-blue-600 border border-blue-500/20';
         else if (tier === 'MID_MARKET') color = 'bg-amber-500/10 text-amber-600 border border-amber-500/20';
 
-        return (
+        const renderExpandedRow = (acc) => {
+    const createdAt = acc.createdAt ? new Date(acc.createdAt).toLocaleDateString() : '-';
+    const location = [acc.billingCity || acc.city, acc.billingState || acc.state, acc.billingCountry || acc.country]
+      .filter(Boolean)
+      .join(', ');
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Account Name</span>
+          <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{acc.accountName || acc.name || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Code</span>
+          <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">{acc.accountCode || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+          <div>
+            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${acc.isActive !== false ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'}`}>
+              {acc.isActive !== false ? 'Active' : 'Inactive'}
+            </span>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Corporate Tier</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{acc.accountTier || 'SMB'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Industry</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{acc.industry || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Credit Limit</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{formatAmount(acc.creditLimit)}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Outstanding</span>
+          <p className={`text-sm font-medium font-mono ${acc.outstandingBalance > 0 ? 'text-rose-600 font-bold' : 'text-zinc-700 dark:text-[#A0A6B5]'}`}>
+            {formatAmount(acc.outstandingBalance)}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">GSTIN</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{acc.gstin || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">PAN</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{acc.pan || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone / Email</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{acc.phone || acc.email || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{location || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{createdAt}</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
           <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${color}`}>
             {tier}
           </span>
@@ -266,6 +337,72 @@ export default function AccountsPage() {
     return actions;
   }, [crmBase, navigate, accountPerms.canRead, accountPerms.canOnboard, accountPerms.canUpdate, accountPerms.canDelete]);
 
+  const renderExpandedRow = (acc) => {
+    const createdAt = acc.createdAt ? new Date(acc.createdAt).toLocaleDateString() : '-';
+    const location = [acc.billingCity || acc.city, acc.billingState || acc.state, acc.billingCountry || acc.country]
+      .filter(Boolean)
+      .join(', ');
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Account Name</span>
+          <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{acc.accountName || acc.name || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Code</span>
+          <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">{acc.accountCode || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+          <div>
+            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${acc.isActive !== false ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'}`}>
+              {acc.isActive !== false ? 'Active' : 'Inactive'}
+            </span>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Corporate Tier</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{acc.accountTier || 'SMB'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Industry</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{acc.industry || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Credit Limit</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{formatAmount(acc.creditLimit)}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Outstanding</span>
+          <p className={`text-sm font-medium font-mono ${acc.outstandingBalance > 0 ? 'text-rose-600 font-bold' : 'text-zinc-700 dark:text-[#A0A6B5]'}`}>
+            {formatAmount(acc.outstandingBalance)}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">GSTIN</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{acc.gstin || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">PAN</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{acc.pan || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone / Email</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{acc.phone || acc.email || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{location || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{createdAt}</p>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
@@ -323,6 +460,11 @@ export default function AccountsPage() {
 
           // Row Actions
           rowActions={rowActions}
+
+          // Expandable Sub-rows
+          expandedRowId={expandedRowId}
+          onToggleExpand={(id) => setExpandedRowId((prev) => (prev === id ? null : id))}
+          renderExpandedRow={renderExpandedRow}
 
           // Pagination
           pagination={{

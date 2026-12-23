@@ -52,6 +52,7 @@ export default function LeadsPage() {
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
+  const [expandedRowId, setExpandedRowId] = useState(null);
 
   // Modals state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -175,11 +176,74 @@ export default function LeadsPage() {
       sortable: true,
       render: (val, lead) => {
         const name = lead.displayName || `${lead.firstName || ''} ${lead.lastName || ''}`.trim() || 'New Lead';
-        return (
+        const renderExpandedRow = (lead) => {
+    const name = lead.displayName || `${lead.firstName || ''} ${lead.lastName || ''}`.trim() || 'New Lead';
+    const score = lead.leadScore != null ? Number(lead.leadScore) : 0;
+    const source = lead.integrationDisplayName || lead.leadSourceName || lead.leadSource?.sourceName || lead.utmSource || 'Direct / Inbound';
+    const status = lead.leadStatusName || lead.leadStatus?.statusName || 'New / Open';
+    const createdAt = lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : '-';
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Lead Name</span>
+          <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{name}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Organization</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{lead.organizationName || 'Individual Contact'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+          <div>
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+              {status}
+            </span>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{lead.normalizedPhone || lead.phone || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Email</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{lead.email || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Lead Score</span>
+          <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">{score}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Source</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{source}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Assigned To</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{lead.assignedToName || lead.ownerName || 'Unassigned'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">
+            {[lead.city, lead.state, lead.country].filter(Boolean).join(', ') || '-'}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{createdAt}</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
           <div className="space-y-0.5">
             <button
-              onClick={() => navigate(`${crmBase}/leads/${lead.id}`)}
-              className="font-semibold text-zinc-900 dark:text-white hover:text-primary text-left text-xs block transition-colors"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`${crmBase}/leads/${lead.id}`);
+              }}
+              className="font-semibold text-zinc-900 dark:text-white hover:text-[var(--color-primary)] hover:underline text-left text-xs block transition-colors cursor-pointer"
             >
               {name}
             </button>
@@ -228,7 +292,66 @@ export default function LeadsPage() {
           badgeColor = 'bg-amber-500/10 text-amber-500 border border-amber-500/20';
           label = 'Warm';
         }
-        return (
+        const renderExpandedRow = (lead) => {
+    const name = lead.displayName || `${lead.firstName || ''} ${lead.lastName || ''}`.trim() || 'New Lead';
+    const score = lead.leadScore != null ? Number(lead.leadScore) : 0;
+    const source = lead.integrationDisplayName || lead.leadSourceName || lead.leadSource?.sourceName || lead.utmSource || 'Direct / Inbound';
+    const status = lead.leadStatusName || lead.leadStatus?.statusName || 'New / Open';
+    const createdAt = lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : '-';
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Lead Name</span>
+          <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{name}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Organization</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{lead.organizationName || 'Individual Contact'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+          <div>
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+              {status}
+            </span>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{lead.normalizedPhone || lead.phone || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Email</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{lead.email || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Lead Score</span>
+          <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">{score}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Source</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{source}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Assigned To</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{lead.assignedToName || lead.ownerName || 'Unassigned'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">
+            {[lead.city, lead.state, lead.country].filter(Boolean).join(', ') || '-'}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{createdAt}</p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
           <div className="flex items-center gap-1.5">
             <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold font-mono ${badgeColor}`}>
               {score}
@@ -325,6 +448,65 @@ export default function LeadsPage() {
     return actions;
   }, [crmBase, navigate, leadsPerms.canRead, leadsPerms.canAssign, leadsPerms.canConvert, leadsPerms.canUpdate, leadsPerms.canDelete]);
 
+  const renderExpandedRow = (lead) => {
+    const name = lead.displayName || `${lead.firstName || ''} ${lead.lastName || ''}`.trim() || 'New Lead';
+    const score = lead.leadScore != null ? Number(lead.leadScore) : 0;
+    const source = lead.integrationDisplayName || lead.leadSourceName || lead.leadSource?.sourceName || lead.utmSource || 'Direct / Inbound';
+    const status = lead.leadStatusName || lead.leadStatus?.statusName || 'New / Open';
+    const createdAt = lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : '-';
+
+    return (
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-6 p-3 sm:p-4 bg-zinc-50/60 dark:bg-[#1D212C]/60 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]/60">
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Lead Name</span>
+          <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE]">{name}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Organization</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{lead.organizationName || 'Individual Contact'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
+          <div>
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+              {status}
+            </span>
+          </div>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Phone</span>
+          <p className="text-sm font-medium font-mono text-zinc-700 dark:text-[#A0A6B5]">{lead.normalizedPhone || lead.phone || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Email</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5] truncate">{lead.email || '-'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Lead Score</span>
+          <p className="text-sm font-semibold font-mono text-zinc-900 dark:text-[#E6E8EE]">{score}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Source</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{source}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Assigned To</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{lead.assignedToName || lead.ownerName || 'Unassigned'}</p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Location</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">
+            {[lead.city, lead.state, lead.country].filter(Boolean).join(', ') || '-'}
+          </p>
+        </div>
+        <div className="space-y-1">
+          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Created At</span>
+          <p className="text-sm font-medium text-zinc-700 dark:text-[#A0A6B5]">{createdAt}</p>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
@@ -392,6 +574,11 @@ export default function LeadsPage() {
 
           // Row Actions
           rowActions={rowActions}
+
+          // Expandable Sub-rows
+          expandedRowId={expandedRowId}
+          onToggleExpand={(id) => setExpandedRowId((prev) => (prev === id ? null : id))}
+          renderExpandedRow={renderExpandedRow}
 
           // Pagination
           pagination={{
