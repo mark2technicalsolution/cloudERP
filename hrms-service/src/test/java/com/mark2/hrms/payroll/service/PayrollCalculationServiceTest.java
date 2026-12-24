@@ -29,6 +29,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -293,5 +295,146 @@ class PayrollCalculationServiceTest {
         PayrollRunResponse finalized = service.finalizeRun(runId);
         assertThat(finalized.getStatus()).isEqualTo(PayrollRunStatus.APPROVED);
         assertThat(savedItem.getFinalizedAt()).isNotNull();
+    }
+
+    @Test
+    void summarizeAttendance_countsHalfDayAsHalfPaidDayAndLateAsFullPaidDay() {
+        UUID empId = UUID.randomUUID();
+        LocalDate start = LocalDate.of(2026, 12, 1);
+        LocalDate end = LocalDate.of(2026, 12, 31);
+
+        AttendanceRecord halfDayLate = AttendanceRecord.builder()
+                .employeeId(empId).attendanceDate(LocalDate.of(2026, 12, 10))
+                .status(AttendanceStatus.HALF_DAY).lateMinutes(45).overtimeHours(BigDecimal.ZERO).build();
+        AttendanceRecord fullDayLate = AttendanceRecord.builder()
+                .employeeId(empId).attendanceDate(LocalDate.of(2026, 12, 11))
+                .status(AttendanceStatus.LATE).lateMinutes(30).overtimeHours(BigDecimal.ZERO).build();
+
+        Object halfSummary = org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                service, "summarizeAttendance",
+                empId, List.of(halfDayLate), List.of(), new java.util.HashMap<>(), start, end, new BigDecimal("26"));
+        Object lateSummary = org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                service, "summarizeAttendance",
+                empId, List.of(fullDayLate), List.of(), new java.util.HashMap<>(), start, end, new BigDecimal("26"));
+
+        BigDecimal halfPaidDays = (BigDecimal) org.springframework.test.util.ReflectionTestUtils.getField(halfSummary, "presentDays");
+        BigDecimal latePaidDays = (BigDecimal) org.springframework.test.util.ReflectionTestUtils.getField(lateSummary, "presentDays");
+
+        assertThat(halfPaidDays).isEqualByComparingTo("0.50");
+        assertThat(latePaidDays).isEqualByComparingTo("1.00");
+    }
+
+    @Test
+    void summarizeAttendance_excludesUnresolvedMissingPunchWithoutAutoDeduction() {
+        UUID empId = UUID.randomUUID();
+        LocalDate start = LocalDate.of(2026, 12, 1);
+        LocalDate end = LocalDate.of(2026, 12, 31);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+
+        AttendanceRecord unresolvedMissingOut = AttendanceRecord.builder()
+                .employeeId(empId).attendanceDate(LocalDate.of(2026, 12, 10))
+                .checkInTime(OffsetDateTime.of(2026, 12, 10, 9, 0, 0, 0, ist))
+                .checkOutTime(null)
+                .shiftEndAt(OffsetDateTime.of(2026, 12, 10, 17, 0, 0, 0, ist))
+                .isMissingPunch(true)
+                .status(AttendanceStatus.PRESENT)
+                .overtimeHours(BigDecimal.ZERO)
+                .build();
+
+        AttendanceRecord completeDay = AttendanceRecord.builder()
+                .employeeId(empId).attendanceDate(LocalDate.of(2026, 12, 11))
+                .checkInTime(OffsetDateTime.of(2026, 12, 11, 9, 0, 0, 0, ist))
+                .checkOutTime(OffsetDateTime.of(2026, 12, 11, 17, 0, 0, 0, ist))
+                .shiftEndAt(OffsetDateTime.of(2026, 12, 11, 17, 0, 0, 0, ist))
+                .isMissingPunch(false)
+                .status(AttendanceStatus.PRESENT)
+                .overtimeHours(BigDecimal.ZERO)
+                .build();
+
+        Object summary = org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                service, "summarizeAttendance",
+                empId, List.of(unresolvedMissingOut, completeDay), List.of(), new java.util.HashMap<>(), start, end, new BigDecimal("26"));
+
+        BigDecimal presentDays = (BigDecimal) org.springframework.test.util.ReflectionTestUtils.getField(summary, "presentDays");
+        BigDecimal absentDays = (BigDecimal) org.springframework.test.util.ReflectionTestUtils.getField(summary, "absentDays");
+
+        assertThat(presentDays).isEqualByComparingTo("1.00");
+        assertThat(absentDays).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void previewAndFinalizeRun_blocksUnresolvedAttendanceAndSucceedsAfterRegularization() {
+        UUID companyId = UUID.randomUUID();
+        UUID runId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID otherEmpId = UUID.randomUUID();
+        CompanyContextHolder.setCompanyId(companyId);
+
+        LocalDate start = LocalDate.of(2026, 12, 1);
+        LocalDate end = LocalDate.of(2026, 12, 31);
+        PayrollRun run = PayrollRun.builder()
+                .payrollMonth(12).payrollYear(2026).periodStart(start).periodEnd(end)
+                .status(PayrollRunStatus.PROCESSING).build();
+        run.setId(runId);
+        run.setCompanyId(companyId);
+
+        Employee emp = Employee.builder().employeeCode("EMP-001").firstName("Asha").status(EmployeeStatus.ACTIVE).build();
+        emp.setId(empId);
+        emp.setCompanyId(companyId);
+
+        PayrollItem item = PayrollItem.builder()
+                .payrollRunId(runId).employeeId(empId)
+                .grossEarnings(new BigDecimal("10000.00")).netPay(new BigDecimal("9000.00"))
+                .salarySnapshotJson(tools.jackson.databind.node.JsonNodeFactory.instance.objectNode())
+                .salarySnapshotHash("hash1")
+                .statutorySnapshotJson(tools.jackson.databind.node.JsonNodeFactory.instance.objectNode())
+                .statutorySnapshotHash("hash2")
+                .build();
+        item.setId(UUID.randomUUID());
+
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+        AttendanceRecord unresolved = AttendanceRecord.builder()
+                .employeeId(empId).attendanceDate(LocalDate.of(2026, 12, 10))
+                .checkInTime(OffsetDateTime.of(2026, 12, 10, 9, 0, 0, 0, ist))
+                .checkOutTime(null).isMissingPunch(true).status(AttendanceStatus.PRESENT).build();
+
+        // Unaffected employee not in this payroll run should not block it
+        AttendanceRecord unrelatedEmpUnresolved = AttendanceRecord.builder()
+                .employeeId(otherEmpId).attendanceDate(LocalDate.of(2026, 12, 10))
+                .checkInTime(null).checkOutTime(OffsetDateTime.of(2026, 12, 10, 17, 0, 0, 0, ist))
+                .isMissingPunch(true).status(AttendanceStatus.PRESENT).build();
+
+        when(payrollRunRepository.findByIdAndCompanyIdAndIsDeletedFalse(runId, companyId)).thenReturn(Optional.of(run));
+        when(payrollItemRepository.findAllByCompanyIdAndPayrollRunIdAndIsDeletedFalse(companyId, runId)).thenReturn(List.of(item));
+        when(employeeRepository.findAllByCompanyIdAndIsDeletedFalse(companyId)).thenReturn(List.of(emp));
+        when(attendanceRecordRepository.findAllByCompanyIdAndAttendanceDateBetweenAndIsDeletedFalse(companyId, start, end))
+                .thenReturn(List.of(unresolved, unrelatedEmpUnresolved));
+        when(payrollRunMapper.toResponse(any(PayrollRun.class))).thenAnswer(inv -> {
+            PayrollRun r = inv.getArgument(0);
+            PayrollRunResponse resp = new PayrollRunResponse();
+            resp.setId(r.getId());
+            resp.setStatus(r.getStatus());
+            return resp;
+        });
+
+        PayrollRunResponse preview = service.previewRun(runId);
+        assertThat(preview.getProvisional()).isTrue();
+        assertThat(preview.getUnresolvedAttendanceCount()).isEqualTo(1);
+        assertThat(preview.getUnresolvedAttendance().get(0).getMissingType()).isEqualTo("MISSING_OUT");
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.finalizeRun(runId))
+                .isInstanceOf(com.mark2.hrms.common.web.UnresolvedAttendanceException.class)
+                .hasMessageContaining("Payroll cannot be finalized because unresolved attendance punches exist");
+
+        // Regularize record and retry finalization -> succeeds
+        unresolved.setCheckOutTime(OffsetDateTime.of(2026, 12, 10, 17, 0, 0, 0, ist));
+        unresolved.setIsMissingPunch(false);
+        when(payrollRunRepository.save(any(PayrollRun.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(payrollItemRepository.save(any(PayrollItem.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        PayrollRunResponse finalized = service.finalizeRun(runId);
+        assertThat(finalized.getStatus()).isEqualTo(PayrollRunStatus.APPROVED);
+        assertThat(finalized.getProvisional()).isFalse();
+        assertThat(finalized.getUnresolvedAttendanceCount()).isZero();
     }
 }

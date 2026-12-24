@@ -17,6 +17,7 @@ import {
   useGetEmployeesQuery,
   useGetHolidaysQuery,
 } from '../../../api/hr';
+import { getMissingPunchInfo, MISSING_PUNCH_CELL_META } from './attendanceCalendarUtils.js';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -368,11 +369,19 @@ export default function AttendanceCalendarView({ companyId }) {
               }
 
               const statusKey = cell.record?.status ? String(cell.record.status).toUpperCase() : null;
-              const meta = statusKey
-                ? STATUS_META[statusKey] || STATUS_META.PRESENT
-                : cell.holiday
-                  ? STATUS_META.HOLIDAY
-                  : null;
+              const missingInfo = getMissingPunchInfo(cell.record, cell.dateKey, todayKey);
+              const meta = missingInfo.isMissingPunch
+                ? {
+                    label: missingInfo.warningLabel,
+                    short: missingInfo.shortBadge,
+                    cellCls: MISSING_PUNCH_CELL_META.cellCls,
+                    badgeCls: MISSING_PUNCH_CELL_META.badgeCls,
+                  }
+                : statusKey
+                  ? STATUS_META[statusKey] || STATUS_META.PRESENT
+                  : cell.holiday
+                    ? STATUS_META.HOLIDAY
+                    : null;
               const isSelected = cell.dateKey === selectedDateKey;
               const isToday = cell.dateKey === todayKey;
 
@@ -407,11 +416,15 @@ export default function AttendanceCalendarView({ companyId }) {
                       <p className="text-[11px] font-medium text-[var(--color-text-primary)] truncate">
                         {meta?.label || cell.record.status}
                       </p>
-                      {(cell.record.workingHours !== null && cell.record.workingHours !== undefined) && (
+                      {missingInfo.isMissingPunch ? (
+                        <p className="text-[10px] font-medium text-amber-700 dark:text-amber-300 truncate">
+                          {missingInfo.isOngoingShift ? 'Shift in progress' : 'Action needed'}
+                        </p>
+                      ) : (cell.record.workingHours !== null && cell.record.workingHours !== undefined) ? (
                         <p className="text-[10px] font-mono text-[var(--color-text-muted)] truncate">
                           {Number(cell.record.workingHours).toFixed(1)}h
                         </p>
-                      )}
+                      ) : null}
                     </div>
                   ) : cell.holiday ? (
                     <p className="text-[10px] text-[var(--color-text-muted)] truncate mt-1">
@@ -432,6 +445,7 @@ export default function AttendanceCalendarView({ companyId }) {
               { label: 'Late', dot: 'bg-orange-500' },
               { label: 'On Leave', dot: 'bg-sky-500' },
               { label: 'WFH', dot: 'bg-teal-500' },
+              { label: 'Missing Punch', dot: 'bg-amber-500' },
               { label: 'Holiday / Off', dot: 'bg-zinc-400' },
             ].map((l) => (
               <span key={l.label} className="inline-flex items-center gap-1.5">
@@ -461,6 +475,23 @@ export default function AttendanceCalendarView({ companyId }) {
 
           {selectedRecord ? (
             <div className="space-y-3 text-xs">
+              {(() => {
+                const detailMissing = getMissingPunchInfo(selectedRecord, selectedDateKey, todayKey);
+                if (!detailMissing.isMissingPunch) return null;
+                return (
+                  <div className="flex items-start gap-2 p-2 rounded border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200">
+                    <AlertCircle size={14} className="shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold">{detailMissing.warningLabel}</p>
+                      <p className="text-[11px] opacity-90">
+                        {detailMissing.isOngoingShift
+                          ? 'Ongoing shift — check-out punch pending.'
+                          : 'Incomplete punch record — regularize missing punch.'}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })()}
               <div className="flex items-center justify-between">
                 <span className="text-[var(--color-text-muted)]">Status</span>
                 <span
@@ -471,6 +502,14 @@ export default function AttendanceCalendarView({ companyId }) {
                   {(STATUS_META[String(selectedRecord.status || '').toUpperCase()] || STATUS_META.PRESENT).label}
                 </span>
               </div>
+              {selectedRecord.lateMinutes > 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="text-[var(--color-text-muted)]">Late Arrival</span>
+                  <span className="font-mono font-semibold text-orange-600 dark:text-orange-400">
+                    {selectedRecord.lateMinutes} min
+                  </span>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[var(--color-border)]">
                 <div>

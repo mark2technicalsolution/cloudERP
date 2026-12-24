@@ -10,7 +10,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestControllerAdvice
 @Slf4j
@@ -48,6 +50,30 @@ public class GlobalExceptionHandler {
         log.warn("Conflict error: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiResponse.error(HttpStatus.CONFLICT.value(), ex.getMessage(), List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(UnresolvedAttendanceException.class)
+    public ResponseEntity<ApiResponse<Map<String, Object>>> handleUnresolvedAttendance(UnresolvedAttendanceException ex) {
+        List<String> errors = ex.getAffectedRecords().stream()
+                .map(issue -> String.format("%s (%s) - %s: %s",
+                        issue.getEmployeeCode() != null ? issue.getEmployeeCode() : issue.getEmployeeId(),
+                        issue.getEmployeeName() != null ? issue.getEmployeeName() : "Employee",
+                        issue.getAttendanceDate(),
+                        issue.getMissingType()))
+                .toList();
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("code", "UNRESOLVED_ATTENDANCE_PUNCHES");
+        payload.put("unresolvedCount", ex.getAffectedRecords().size());
+        payload.put("affectedRecords", ex.getAffectedRecords());
+        log.warn("Payroll finalization blocked due to {} unresolved attendance record(s)", ex.getAffectedRecords().size());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.<Map<String, Object>>builder()
+                        .success(false)
+                        .status(HttpStatus.BAD_REQUEST.value())
+                        .message(ex.getMessage())
+                        .data(payload)
+                        .errors(errors)
+                        .build());
     }
 
     @ExceptionHandler({BusinessRuleException.class, IllegalArgumentException.class, IllegalStateException.class})

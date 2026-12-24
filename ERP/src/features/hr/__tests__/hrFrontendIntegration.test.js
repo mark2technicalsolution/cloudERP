@@ -11,6 +11,10 @@ import path from 'node:path';
 
 const resolveErp = (rel) => path.resolve(import.meta.dirname, '../../../../../', rel);
 import {
+  getMissingPunchInfo,
+  MISSING_PUNCH_CELL_META,
+} from '../components/attendanceCalendarUtils.js';
+import {
   getEndpointContract,
   normalizeRequestParams,
   unwrapResponseByContract,
@@ -358,5 +362,60 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     assert.ok(payrollSrc.includes('transformRows={enrichSalaryRows}'), 'Employee Salaries tab should enrich rows');
     assert.ok(payrollSrc.includes("id: 'employeeCode'"), 'Employee Salaries table should use employeeCode column');
     assert.ok(tabSrc.includes("typeof transformRows === 'function'"), 'HrResourceTab should support transformRows');
+  });
+
+  it('17. AttendanceCalendarView distinguishes Missing Punch In, Missing Punch Out, ongoing shifts, and completed pairs', () => {
+    const missingOut = getMissingPunchInfo(
+      { checkInTime: '2026-12-10T03:30:00Z', checkOutTime: null, isMissingPunch: true, status: 'PRESENT', shiftEndAt: '2026-12-10T12:30:00Z' },
+      '2026-12-10',
+      '2026-12-11',
+      new Date('2026-12-11T05:00:00Z')
+    );
+    assert.equal(missingOut.isMissingPunch, true);
+    assert.equal(missingOut.missingType, 'OUT');
+    assert.equal(missingOut.warningLabel, 'Missing Punch Out');
+    assert.equal(missingOut.shortBadge, 'MPO');
+    assert.equal(missingOut.isOngoingShift, false);
+
+    const ongoing = getMissingPunchInfo(
+      { checkInTime: '2026-12-24T03:30:00Z', checkOutTime: null, isMissingPunch: true, status: 'PRESENT', shiftEndAt: '2026-12-24T12:30:00Z' },
+      '2026-12-24',
+      '2026-12-24',
+      new Date('2026-12-24T06:00:00Z')
+    );
+    assert.equal(ongoing.isMissingPunch, true);
+    assert.equal(ongoing.warningLabel, 'Missing Punch Out');
+    assert.equal(ongoing.isOngoingShift, true);
+
+    const missingIn = getMissingPunchInfo(
+      { checkInTime: null, checkOutTime: '2026-12-10T12:00:00Z', isMissingPunch: true, status: 'PRESENT' },
+      '2026-12-10',
+      '2026-12-11'
+    );
+    assert.equal(missingIn.isMissingPunch, true);
+    assert.equal(missingIn.missingType, 'IN');
+    assert.equal(missingIn.warningLabel, 'Missing Punch In');
+    assert.equal(missingIn.shortBadge, 'MPI');
+
+    const completed = getMissingPunchInfo(
+      { checkInTime: '2026-12-10T03:30:00Z', checkOutTime: '2026-12-10T12:00:00Z', isMissingPunch: false, status: 'HALF_DAY' },
+      '2026-12-10',
+      '2026-12-11'
+    );
+    assert.equal(completed.isMissingPunch, false);
+    assert.ok(MISSING_PUNCH_CELL_META.badgeCls.includes('amber'));
+
+    const calSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/components/AttendanceCalendarView.jsx'), 'utf8');
+    assert.ok(calSrc.includes('getMissingPunchInfo'), 'AttendanceCalendarView should use getMissingPunchInfo');
+    assert.ok(calSrc.includes('detailMissing.warningLabel'), 'AttendanceCalendarView should render Missing Punch In/Out warning');
+  });
+
+  it('18. PayrollPage wires provisional preview and UNRESOLVED_ATTENDANCE_PUNCHES finalization error banner', () => {
+    const apiSrc = fs.readFileSync(resolveErp('ERP/src/api/hr/hr.api.js'), 'utf8');
+    const payrollSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/pages/PayrollPage.jsx'), 'utf8');
+    assert.ok(apiSrc.includes('/api/hr/payroll-runs/${id}/preview'), 'hr.api.js should expose payroll preview endpoint');
+    assert.ok(apiSrc.includes('useLazyPreviewPayrollRunQuery'), 'hr.api.js should export useLazyPreviewPayrollRunQuery');
+    assert.ok(payrollSrc.includes('UNRESOLVED_ATTENDANCE_PUNCHES'), 'PayrollPage should handle unresolved attendance finalization errors');
+    assert.ok(payrollSrc.includes('Provisional Payroll Preview'), 'PayrollPage should display provisional preview table');
   });
 });

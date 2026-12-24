@@ -31,6 +31,7 @@ public class AttendancePunchService {
     private final EmployeeRepository employeeRepository;
     private final GeofenceValidationService geofenceValidationService;
     private final AttendanceEnrichmentHelper enrichmentHelper;
+    private final AttendanceRollupService rollupService;
 
     @Transactional(readOnly = true)
     public Page<AttendancePunchResponse> list(int page, int size) {
@@ -87,7 +88,14 @@ public class AttendancePunchService {
         }
 
         AttendancePunch saved = repository.save(entity);
+        if (saved.getPunchTime() != null && !Boolean.TRUE.equals(saved.getIsDuplicateIgnored())) {
+            var rolledUp = rollupService.rollupAttendanceForDate(
+                    companyId, saved.getEmployeeId(), saved.getPunchTime().toLocalDate());
+            if (rolledUp != null) {
+                saved.setAttendanceRecordId(rolledUp.getId());
+            }
+        }
         log.info("Created attendance punch: companyId={}, id={}", companyId, saved.getId());
-        return mapper.toResponse(saved);
+        return enrichmentHelper.enrichPunch(companyId, mapper.toResponse(saved));
     }
 }

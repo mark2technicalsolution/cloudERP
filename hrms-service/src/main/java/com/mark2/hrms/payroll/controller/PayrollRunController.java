@@ -61,6 +61,11 @@ public class PayrollRunController {
         return ResponseEntity.ok(ApiResponse.ok(service.update(id, request.getData()), "Payroll run updated successfully"));
     }
 
+    @GetMapping("/{id}/preview")
+    public ResponseEntity<ApiResponse<PayrollRunResponse>> preview(@PathVariable UUID id) {
+        return ResponseEntity.ok(ApiResponse.ok(calculationService.previewRun(id), "Payroll run preview retrieved successfully"));
+    }
+
     @PostMapping("/{id}/calculate")
     public ResponseEntity<ApiResponse<PayrollRunResponse>> calculate(@PathVariable UUID id) {
         return ResponseEntity.ok(ApiResponse.ok(calculationService.calculateRun(id), "Payroll run calculated successfully"));

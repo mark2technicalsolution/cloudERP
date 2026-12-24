@@ -9,8 +9,10 @@ import com.mark2.hrms.common.enums.PunchType;
 import com.mark2.hrms.employee.entity.Employee;
 import com.mark2.hrms.employee.repository.EmployeeRepository;
 import com.mark2.hrms.integration.notification.HrNotificationService;
+import com.mark2.hrms.org.entity.Branch;
 import com.mark2.hrms.org.entity.HrCompanySettings;
 import com.mark2.hrms.org.entity.Shift;
+import com.mark2.hrms.org.repository.BranchRepository;
 import com.mark2.hrms.org.repository.HrCompanySettingsRepository;
 import com.mark2.hrms.org.repository.ShiftRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,27 +46,35 @@ public class AttendanceRollupService {
     @Lazy
     private HrNotificationService hrNotificationService;
 
+    @Autowired(required = false)
+    private BranchRepository branchRepository;
+
     @Transactional
     public AttendanceRecord rollupAttendanceForDate(UUID companyId, UUID employeeId, LocalDate workDate) {
-        OffsetDateTime windowStart = workDate.minusDays(1).atStartOfDay().atOffset(ZoneOffset.UTC);
-        OffsetDateTime windowEnd = workDate.plusDays(2).atStartOfDay().atOffset(ZoneOffset.UTC);
-
-        List<AttendancePunch> punches = punchRepository
-                .findAllByCompanyIdAndEmployeeIdAndPunchTimeBetweenOrderByPunchTimeAsc(
-                        companyId, employeeId, windowStart, windowEnd)
-                .stream()
-                .filter(p -> !Boolean.TRUE.equals(p.getIsDuplicateIgnored()))
-                .filter(p -> p.getPunchTime().toLocalDate().equals(workDate))
-                .toList();
-
         Employee employee = employeeRepository.findByIdAndCompanyIdAndIsDeletedFalse(employeeId, companyId).orElse(null);
         Shift shift = resolveShift(companyId, employee);
+        ZoneId employeeZone = resolveEmployeeZone(companyId, employee);
 
         LocalTime shiftStart = shift != null ? shift.getStartTime() : LocalTime.of(9, 0);
         LocalTime shiftEnd = shift != null ? shift.getEndTime() : LocalTime.of(18, 0);
         int graceMinutes = shift != null && shift.getGraceMinutes() != null ? shift.getGraceMinutes() : 15;
         BigDecimal fullDayHours = shift != null && shift.getFullDayHours() != null ? shift.getFullDayHours() : DEFAULT_FULL_DAY;
         BigDecimal halfDayHours = shift != null && shift.getHalfDayHours() != null ? shift.getHalfDayHours() : DEFAULT_HALF_DAY;
+
+        boolean isNightShift = (shift != null && Boolean.TRUE.equals(shift.getIsNightShift())) || shiftEnd.isBefore(shiftStart);
+        ZonedDateTime shiftStartZdt = ZonedDateTime.of(workDate, shiftStart, employeeZone);
+        ZonedDateTime shiftEndZdt = ZonedDateTime.of(isNightShift ? workDate.plusDays(1) : workDate, shiftEnd, employeeZone);
+
+        OffsetDateTime windowStart = workDate.minusDays(1).atStartOfDay(employeeZone).toOffsetDateTime();
+        OffsetDateTime windowEnd = workDate.plusDays(2).atStartOfDay(employeeZone).toOffsetDateTime();
+
+        List<AttendancePunch> punches = punchRepository
+                .findAllByCompanyIdAndEmployeeIdAndPunchTimeBetweenOrderByPunchTimeAsc(
+                        companyId, employeeId, windowStart, windowEnd)
+                .stream()
+                .filter(p -> !Boolean.TRUE.equals(p.getIsDuplicateIgnored()))
+                .filter(p -> belongsToShiftWorkDate(p, workDate, employeeZone, isNightShift, shiftStartZdt, shiftEndZdt))
+                .toList();
 
         AttendanceRecord record = recordRepository
                 .findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, employeeId, workDate)
@@ -91,81 +101,99 @@ public class AttendanceRollupService {
             return recordRepository.save(record);
         }
 
-        ZoneOffset zoneOffset = punches.get(0).getPunchTime().getOffset();
-        OffsetDateTime shiftStartAt = OffsetDateTime.of(workDate, shiftStart, zoneOffset);
-        LocalDate endDate = (shift != null && Boolean.TRUE.equals(shift.getIsNightShift())) || shiftEnd.isBefore(shiftStart)
-                ? workDate.plusDays(1)
-                : workDate;
-        OffsetDateTime shiftEndAt = OffsetDateTime.of(endDate, shiftEnd, zoneOffset);
+        OffsetDateTime shiftStartAt = shiftStartZdt.toOffsetDateTime();
+        OffsetDateTime shiftEndAt = shiftEndZdt.toOffsetDateTime();
         record.setShiftStartAt(shiftStartAt);
         record.setShiftEndAt(shiftEndAt);
 
         AttendancePunch checkInPunch = punches.stream()
                 .filter(p -> p.getPunchType() == PunchType.IN)
                 .findFirst()
-                .orElse(punches.get(0));
+                .orElseGet(() -> punches.stream()
+                        .filter(p -> p.getPunchType() != PunchType.OUT)
+                        .findFirst()
+                        .orElse(null));
 
         AttendancePunch checkOutPunch = null;
         for (int i = punches.size() - 1; i >= 0; i--) {
             AttendancePunch p = punches.get(i);
-            if (p.getPunchType() == PunchType.OUT && !p.getId().equals(checkInPunch.getId())) {
+            if (p.getPunchType() == PunchType.OUT && (checkInPunch == null || !p.getId().equals(checkInPunch.getId()))) {
                 checkOutPunch = p;
                 break;
             }
         }
-        if (checkOutPunch == null && punches.size() > 1) {
+        if (checkOutPunch == null && checkInPunch != null && punches.size() > 1) {
             AttendancePunch last = punches.get(punches.size() - 1);
             if (!last.getId().equals(checkInPunch.getId())) {
                 checkOutPunch = last;
             }
         }
 
-        record.setCheckInTime(checkInPunch.getPunchTime());
-        record.setCheckInSource(checkInPunch.getSource());
         record.setTotalPunchCount(punches.size());
 
-        int lateMinutes = 0;
-        OffsetDateTime graceCutoff = shiftStartAt.plusMinutes(graceMinutes);
-        if (checkInPunch.getPunchTime().isAfter(graceCutoff)) {
-            lateMinutes = (int) Duration.between(shiftStartAt, checkInPunch.getPunchTime()).toMinutes();
-        }
-        record.setLateMinutes(Math.max(0, lateMinutes));
-
-        if (checkOutPunch == null || checkOutPunch.getPunchTime().isBefore(checkInPunch.getPunchTime())) {
-            record.setCheckOutTime(null);
-            record.setCheckOutSource(null);
+        if (checkInPunch == null) {
+            // OUT-only punch: never treat OUT as check-in; preserve actual OUT timestamp and flag missing IN
+            record.setCheckInTime(null);
+            record.setCheckInSource(null);
+            record.setLateMinutes(0);
+            record.setCheckOutTime(checkOutPunch != null ? checkOutPunch.getPunchTime() : null);
+            record.setCheckOutSource(checkOutPunch != null ? checkOutPunch.getSource() : null);
             record.setIsMissingPunch(true);
             record.setWorkingHours(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
             record.setOvertimeHours(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
-            record.setEarlyDepartureMinutes(0);
-            record.setStatus(lateMinutes > 0 ? AttendanceStatus.LATE : AttendanceStatus.PRESENT);
-        } else {
-            record.setCheckOutTime(checkOutPunch.getPunchTime());
-            record.setCheckOutSource(checkOutPunch.getSource());
-            record.setIsMissingPunch(false);
-
-            long workedMinutes = Duration.between(checkInPunch.getPunchTime(), checkOutPunch.getPunchTime()).toMinutes();
-            BigDecimal workingHours = BigDecimal.valueOf(workedMinutes)
-                    .divide(SIXTY, 2, RoundingMode.HALF_UP);
-            record.setWorkingHours(workingHours);
-
             int earlyMinutes = 0;
-            if (checkOutPunch.getPunchTime().isBefore(shiftEndAt)) {
+            if (checkOutPunch != null && checkOutPunch.getPunchTime().isBefore(shiftEndAt)) {
                 earlyMinutes = (int) Duration.between(checkOutPunch.getPunchTime(), shiftEndAt).toMinutes();
             }
             record.setEarlyDepartureMinutes(Math.max(0, earlyMinutes));
+            record.setStatus(AttendanceStatus.PRESENT);
+        } else {
+            record.setCheckInTime(checkInPunch.getPunchTime());
+            record.setCheckInSource(checkInPunch.getSource());
 
-            BigDecimal overtimeHours = workingHours.subtract(fullDayHours).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
-            record.setOvertimeHours(overtimeHours);
+            int lateMinutes = 0;
+            OffsetDateTime graceCutoff = shiftStartAt.plusMinutes(graceMinutes);
+            if (checkInPunch.getPunchTime().isAfter(graceCutoff)) {
+                lateMinutes = (int) Duration.between(shiftStartAt, checkInPunch.getPunchTime()).toMinutes();
+            }
+            record.setLateMinutes(Math.max(0, lateMinutes));
 
-            if (workingHours.compareTo(halfDayHours) < 0) {
-                record.setStatus(AttendanceStatus.HALF_DAY);
-            } else if (workingHours.compareTo(fullDayHours) < 0 && workingHours.compareTo(halfDayHours) >= 0) {
-                record.setStatus(lateMinutes > 0 ? AttendanceStatus.LATE : AttendanceStatus.HALF_DAY);
-            } else if (lateMinutes > 0) {
-                record.setStatus(AttendanceStatus.LATE);
+            if (checkOutPunch == null || checkOutPunch.getPunchTime().isBefore(checkInPunch.getPunchTime())) {
+                boolean isOngoingShift = OffsetDateTime.now(employeeZone).isBefore(shiftEndAt);
+                record.setCheckOutTime(null);
+                record.setCheckOutSource(null);
+                record.setIsMissingPunch(!isOngoingShift);
+                record.setWorkingHours(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+                record.setOvertimeHours(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
+                record.setEarlyDepartureMinutes(0);
+                record.setStatus(lateMinutes > 0 ? AttendanceStatus.LATE : AttendanceStatus.PRESENT);
             } else {
-                record.setStatus(AttendanceStatus.PRESENT);
+                record.setCheckOutTime(checkOutPunch.getPunchTime());
+                record.setCheckOutSource(checkOutPunch.getSource());
+                record.setIsMissingPunch(false);
+
+                long workedMinutes = Duration.between(checkInPunch.getPunchTime(), checkOutPunch.getPunchTime()).toMinutes();
+                BigDecimal workingHours = BigDecimal.valueOf(workedMinutes)
+                        .divide(SIXTY, 2, RoundingMode.HALF_UP);
+                record.setWorkingHours(workingHours);
+
+                int earlyMinutes = 0;
+                if (checkOutPunch.getPunchTime().isBefore(shiftEndAt)) {
+                    earlyMinutes = (int) Duration.between(checkOutPunch.getPunchTime(), shiftEndAt).toMinutes();
+                }
+                record.setEarlyDepartureMinutes(Math.max(0, earlyMinutes));
+
+                BigDecimal overtimeHours = workingHours.subtract(fullDayHours).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+                record.setOvertimeHours(overtimeHours);
+
+                // Half-day worked hours take precedence over late-arrival status; lateMinutes remains preserved
+                if (workingHours.compareTo(fullDayHours) < 0) {
+                    record.setStatus(AttendanceStatus.HALF_DAY);
+                } else if (lateMinutes > 0) {
+                    record.setStatus(AttendanceStatus.LATE);
+                } else {
+                    record.setStatus(AttendanceStatus.PRESENT);
+                }
             }
         }
 
@@ -193,6 +221,40 @@ public class AttendanceRollupService {
                 companyId, employeeId, workDate, saved.getWorkingHours(), saved.getLateMinutes(),
                 saved.getEarlyDepartureMinutes(), saved.getOvertimeHours(), saved.getStatus());
         return saved;
+    }
+
+    private ZoneId resolveEmployeeZone(UUID companyId, Employee employee) {
+        if (employee != null && employee.getBranchId() != null && branchRepository != null) {
+            Optional<Branch> branchOpt = branchRepository.findByIdAndCompanyIdAndIsDeletedFalse(employee.getBranchId(), companyId);
+            if (branchOpt.isPresent() && branchOpt.get().getTimezone() != null && !branchOpt.get().getTimezone().isBlank()) {
+                try {
+                    return ZoneId.of(branchOpt.get().getTimezone().trim());
+                } catch (Exception ignored) {
+                    // Fall back to default IST timezone
+                }
+            }
+        }
+        return ZoneId.of("Asia/Kolkata");
+    }
+
+    private boolean belongsToShiftWorkDate(AttendancePunch punch,
+                                           LocalDate workDate,
+                                           ZoneId employeeZone,
+                                           boolean isNightShift,
+                                           ZonedDateTime shiftStartZdt,
+                                           ZonedDateTime shiftEndZdt) {
+        ZonedDateTime punchZdt = punch.getPunchTime().atZoneSameInstant(employeeZone);
+        LocalDate punchDate = punchZdt.toLocalDate();
+        if (!isNightShift) {
+            return punchDate.equals(workDate);
+        }
+        if (punchDate.equals(workDate)) {
+            return punch.getPunchType() != PunchType.OUT || !punchZdt.isBefore(shiftStartZdt.minusHours(2));
+        }
+        if (punchDate.equals(workDate.plusDays(1))) {
+            return punch.getPunchType() != PunchType.IN && !punchZdt.isAfter(shiftEndZdt.plusHours(6));
+        }
+        return false;
     }
 
     private Shift resolveShift(UUID companyId, Employee employee) {
