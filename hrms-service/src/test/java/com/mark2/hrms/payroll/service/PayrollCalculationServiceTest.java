@@ -294,4 +294,31 @@ class PayrollCalculationServiceTest {
         assertThat(finalized.getStatus()).isEqualTo(PayrollRunStatus.APPROVED);
         assertThat(savedItem.getFinalizedAt()).isNotNull();
     }
+
+    @Test
+    void summarizeAttendance_countsHalfDayAsHalfPaidDayAndLateAsFullPaidDay() {
+        UUID empId = UUID.randomUUID();
+        LocalDate start = LocalDate.of(2026, 12, 1);
+        LocalDate end = LocalDate.of(2026, 12, 31);
+
+        AttendanceRecord halfDayLate = AttendanceRecord.builder()
+                .employeeId(empId).attendanceDate(LocalDate.of(2026, 12, 10))
+                .status(AttendanceStatus.HALF_DAY).lateMinutes(45).overtimeHours(BigDecimal.ZERO).build();
+        AttendanceRecord fullDayLate = AttendanceRecord.builder()
+                .employeeId(empId).attendanceDate(LocalDate.of(2026, 12, 11))
+                .status(AttendanceStatus.LATE).lateMinutes(30).overtimeHours(BigDecimal.ZERO).build();
+
+        Object halfSummary = org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                service, "summarizeAttendance",
+                empId, List.of(halfDayLate), List.of(), new java.util.HashMap<>(), start, end, new BigDecimal("26"));
+        Object lateSummary = org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                service, "summarizeAttendance",
+                empId, List.of(fullDayLate), List.of(), new java.util.HashMap<>(), start, end, new BigDecimal("26"));
+
+        BigDecimal halfPaidDays = (BigDecimal) org.springframework.test.util.ReflectionTestUtils.getField(halfSummary, "presentDays");
+        BigDecimal latePaidDays = (BigDecimal) org.springframework.test.util.ReflectionTestUtils.getField(lateSummary, "presentDays");
+
+        assertThat(halfPaidDays).isEqualByComparingTo("0.50");
+        assertThat(latePaidDays).isEqualByComparingTo("1.00");
+    }
 }

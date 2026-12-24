@@ -1,8 +1,11 @@
 package com.mark2.hrms.attendance.service;
 
 import com.mark2.hrms.attendance.controller.BiometricWebhookController;
+import com.mark2.hrms.attendance.dto.request.AttendancePunchRequest;
 import com.mark2.hrms.attendance.dto.request.BiometricWebhookPushRequest;
+import com.mark2.hrms.attendance.dto.response.AttendancePunchResponse;
 import com.mark2.hrms.attendance.dto.response.BiometricWebhookPushResponse;
+import com.mark2.hrms.attendance.mapper.AttendancePunchMapper;
 import com.mark2.hrms.attendance.entity.AttendancePunch;
 import com.mark2.hrms.attendance.entity.AttendanceRecord;
 import com.mark2.hrms.attendance.entity.BiometricDevice;
@@ -17,6 +20,7 @@ import com.mark2.hrms.common.enums.AttendanceStatus;
 import com.mark2.hrms.common.enums.PunchSource;
 import com.mark2.hrms.common.enums.PunchType;
 import com.mark2.hrms.common.security.HrmsCryptoService;
+import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.ApiResponse;
 import com.mark2.hrms.employee.entity.Employee;
 import com.mark2.hrms.employee.repository.EmployeeRepository;
@@ -200,5 +204,221 @@ class AttendanceRollupAndWebhookTest {
         assertThat(body.getErrors()).hasSize(1);
         verify(deviceLogRepository, times(2)).save(any(BiometricDeviceLog.class));
         verify(recordRepository, times(1)).save(any(AttendanceRecord.class));
+    }
+
+    private Shift buildDayShift(UUID shiftId) {
+        Shift shift = Shift.builder()
+                .code("DAY").name("Day Shift")
+                .startTime(LocalTime.of(9, 0))
+                .endTime(LocalTime.of(17, 0))
+                .graceMinutes(15)
+                .fullDayHours(new BigDecimal("8.00"))
+                .halfDayHours(new BigDecimal("4.00"))
+                .build();
+        shift.setId(shiftId);
+        return shift;
+    }
+
+    private AttendancePunch punch(UUID companyId, UUID empId, LocalDate date, LocalTime time, ZoneOffset offset, PunchType type, String key) {
+        AttendancePunch p = AttendancePunch.builder()
+                .companyId(companyId)
+                .employeeId(empId)
+                .punchTime(OffsetDateTime.of(date, time, offset))
+                .punchType(type)
+                .source(PunchSource.WEB_ESS)
+                .idempotencyKey(key)
+                .build();
+        p.setId(UUID.randomUUID());
+        return p;
+    }
+
+    private void stubRollupContext(UUID companyId, UUID empId, UUID shiftId, LocalDate workDate, List<AttendancePunch> punches) {
+        Shift shift = buildDayShift(shiftId);
+        Employee emp = Employee.builder().employeeCode("E1").firstName("Ravi").defaultShiftId(shiftId).build();
+        emp.setId(empId);
+
+        when(punchRepository.findAllByCompanyIdAndEmployeeIdAndPunchTimeBetweenOrderByPunchTimeAsc(
+                eq(companyId), eq(empId), any(), any())).thenReturn(punches);
+        when(employeeRepository.findByIdAndCompanyIdAndIsDeletedFalse(empId, companyId)).thenReturn(Optional.of(emp));
+        when(shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(shiftId, companyId)).thenReturn(Optional.of(shift));
+        when(recordRepository.findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, empId, workDate))
+                .thenReturn(Optional.empty());
+        when(recordRepository.save(any(AttendanceRecord.class))).thenAnswer(inv -> {
+            AttendanceRecord r = inv.getArgument(0);
+            if (r.getId() == null) r.setId(UUID.randomUUID());
+            return r;
+        });
+    }
+
+    @Test
+    void rollup_fullDayOnTime_setsPresentAndZeroLate() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+
+        stubRollupContext(companyId, empId, shiftId, workDate, List.of(
+                punch(companyId, empId, workDate, LocalTime.of(9, 5), ist, PunchType.IN, "fd-in"),
+                punch(companyId, empId, workDate, LocalTime.of(17, 15), ist, PunchType.OUT, "fd-out")
+        ));
+
+        AttendanceRecord result = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(result.getStatus()).isEqualTo(AttendanceStatus.PRESENT);
+        assertThat(result.getLateMinutes()).isEqualTo(0);
+        assertThat(result.getIsMissingPunch()).isFalse();
+        assertThat(result.getWorkingHours()).isEqualByComparingTo("8.17");
+    }
+
+    @Test
+    void rollup_fullDayLate_setsLateAndPreservesLateMinutes() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+
+        stubRollupContext(companyId, empId, shiftId, workDate, List.of(
+                punch(companyId, empId, workDate, LocalTime.of(9, 45), ist, PunchType.IN, "fdl-in"),
+                punch(companyId, empId, workDate, LocalTime.of(18, 0), ist, PunchType.OUT, "fdl-out")
+        ));
+
+        AttendanceRecord result = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(result.getStatus()).isEqualTo(AttendanceStatus.LATE);
+        assertThat(result.getLateMinutes()).isEqualTo(45);
+        assertThat(result.getIsMissingPunch()).isFalse();
+        assertThat(result.getWorkingHours()).isEqualByComparingTo("8.25");
+    }
+
+    @Test
+    void rollup_halfDayOnTime_setsHalfDay() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+
+        stubRollupContext(companyId, empId, shiftId, workDate, List.of(
+                punch(companyId, empId, workDate, LocalTime.of(9, 0), ist, PunchType.IN, "hdo-in"),
+                punch(companyId, empId, workDate, LocalTime.of(13, 30), ist, PunchType.OUT, "hdo-out")
+        ));
+
+        AttendanceRecord result = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(result.getStatus()).isEqualTo(AttendanceStatus.HALF_DAY);
+        assertThat(result.getLateMinutes()).isEqualTo(0);
+        assertThat(result.getWorkingHours()).isEqualByComparingTo("4.50");
+    }
+
+    @Test
+    void rollup_halfDayLate_preservesHalfDayAndLateMinutes() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+
+        stubRollupContext(companyId, empId, shiftId, workDate, List.of(
+                punch(companyId, empId, workDate, LocalTime.of(10, 0), ist, PunchType.IN, "hdl-in"),
+                punch(companyId, empId, workDate, LocalTime.of(14, 30), ist, PunchType.OUT, "hdl-out")
+        ));
+
+        AttendanceRecord result = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(result.getStatus()).isEqualTo(AttendanceStatus.HALF_DAY);
+        assertThat(result.getLateMinutes()).isEqualTo(60);
+        assertThat(result.getWorkingHours()).isEqualByComparingTo("4.50");
+        assertThat(result.getIsMissingPunch()).isFalse();
+    }
+
+    @Test
+    void rollup_inOnly_flagsMissingPunchOutWithoutHalfDayClassification() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+        AttendancePunch inPunch = punch(companyId, empId, workDate, LocalTime.of(9, 10), ist, PunchType.IN, "in-only");
+
+        stubRollupContext(companyId, empId, shiftId, workDate, List.of(inPunch));
+
+        AttendanceRecord result = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(result.getIsMissingPunch()).isTrue();
+        assertThat(result.getCheckInTime()).isEqualTo(inPunch.getPunchTime());
+        assertThat(result.getCheckOutTime()).isNull();
+        assertThat(result.getStatus()).isNotEqualTo(AttendanceStatus.HALF_DAY);
+        assertThat(result.getWorkingHours()).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void rollup_outOnly_neverTreatsOutAsInAndPreservesCheckOutTime() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+        AttendancePunch outPunch = punch(companyId, empId, workDate, LocalTime.of(17, 5), ist, PunchType.OUT, "out-only");
+
+        stubRollupContext(companyId, empId, shiftId, workDate, List.of(outPunch));
+
+        AttendanceRecord result = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(result.getIsMissingPunch()).isTrue();
+        assertThat(result.getCheckInTime()).isNull();
+        assertThat(result.getCheckInSource()).isNull();
+        assertThat(result.getCheckOutTime()).isEqualTo(outPunch.getPunchTime());
+        assertThat(result.getCheckOutSource()).isEqualTo(PunchSource.WEB_ESS);
+        assertThat(result.getStatus()).isNotEqualTo(AttendanceStatus.HALF_DAY);
+        assertThat(result.getWorkingHours()).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    void manualPunchCreate_triggersRollupAndIdempotentDuplicateSkipsDuplicateRollup() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+
+        AttendancePunchMapper punchMapper = mock(AttendancePunchMapper.class);
+        GeofenceValidationService geofenceValidationService = mock(GeofenceValidationService.class);
+        AttendanceEnrichmentHelper enrichmentHelper = mock(AttendanceEnrichmentHelper.class);
+        AttendancePunchService punchService = new AttendancePunchService(
+                punchRepository, punchMapper, employeeRepository, geofenceValidationService, enrichmentHelper, rollupService);
+
+        AttendancePunchRequest req = AttendancePunchRequest.builder()
+                .employeeId(empId)
+                .punchTime(OffsetDateTime.of(workDate, LocalTime.of(9, 0), ist))
+                .punchType(PunchType.IN)
+                .source(PunchSource.MANUAL)
+                .idempotencyKey("manual-key-1")
+                .build();
+
+        AttendancePunch mapped = punch(companyId, empId, workDate, LocalTime.of(9, 0), ist, PunchType.IN, "manual-key-1");
+        AttendancePunchResponse respDto = AttendancePunchResponse.builder().id(mapped.getId()).employeeId(empId).build();
+
+        when(punchRepository.findByCompanyIdAndIdempotencyKey(companyId, "manual-key-1")).thenReturn(Optional.empty());
+        when(punchMapper.toEntity(req)).thenReturn(mapped);
+        when(punchRepository.save(any(AttendancePunch.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(punchMapper.toResponse(any(AttendancePunch.class))).thenReturn(respDto);
+        when(enrichmentHelper.enrichPunch(eq(companyId), any(AttendancePunchResponse.class))).thenReturn(respDto);
+        stubRollupContext(companyId, empId, shiftId, workDate, List.of(mapped));
+
+        CompanyContextHolder.setCompanyId(companyId);
+        try {
+            AttendancePunchResponse created = punchService.create(req);
+            assertThat(created).isNotNull();
+            verify(recordRepository, times(1)).save(any(AttendanceRecord.class));
+
+            // Repeated identical idempotency key must not trigger another rollup
+            when(punchRepository.findByCompanyIdAndIdempotencyKey(companyId, "manual-key-1")).thenReturn(Optional.of(mapped));
+            punchService.create(req);
+            verify(recordRepository, times(1)).save(any(AttendanceRecord.class));
+        } finally {
+            CompanyContextHolder.clear();
+        }
     }
 }
