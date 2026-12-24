@@ -2,7 +2,7 @@
 # ==============================================================================
 # Cloud ERP - Production Deployment Automation Script (deploy-project)
 # ==============================================================================
-# Idempotent: pulls prebuilt images from Docker Hub (mohit950/clouderp).
+# Idempotent: pulls prebuilt images from Docker Hub (mark2technicalsolution/clouderp).
 # Never drops database volumes or runs destructive commands.
 # Returns non-zero exit code if deployment fails.
 # ==============================================================================
@@ -172,13 +172,13 @@ RELEASE_TIMESTAMP=${TIMESTAMP}
 EOF
 
 # 5. Pull new CloudERP images from Docker Hub
-log_info "Step 5/7: Pulling prebuilt images from Docker Hub (mohit950/clouderp)..."
+log_info "Step 5/7: Pulling prebuilt images from Docker Hub (mark2technicalsolution/clouderp)..."
 if ! $DOCKER_COMPOSE -f "$COMPOSE_FILE" --env-file "$ENV_FILE" pull; then
     log_error "Failed to pull Docker images for tag: ${TAG}."
     MISSING_SERVICES=()
     for svc in frontend gateway auth account inventory workflow communication manufacturing sales-crm hrms; do
-        if ! docker manifest inspect "mohit950/clouderp:${svc}-${TAG}" &> /dev/null; then
-            MISSING_SERVICES+=("${svc} (mohit950/clouderp:${svc}-${TAG})")
+        if ! docker manifest inspect "mark2technicalsolution/clouderp:${svc}-${TAG}" &> /dev/null; then
+            MISSING_SERVICES+=("${svc} (mark2technicalsolution/clouderp:${svc}-${TAG})")
         fi
     done
     if [ ${#MISSING_SERVICES[@]} -gt 0 ]; then

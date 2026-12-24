@@ -29,7 +29,7 @@ This deployment package runs Cloud ERP as a high-performance, containerized micr
                ▼
 ┌──────────────────────────────┐
 │          Docker Hub          │
-│   (mohit950/clouderp)        │
+│   (mark2technicalsolution/clouderp)        │
 └──────────────┬───────────────┘
                │ 4. SSH trigger deployment on server
                ▼
@@ -49,16 +49,16 @@ This deployment package runs Cloud ERP as a high-performance, containerized micr
 
 ## 2. Docker Hub Image Strategy
 
-All microservices are stored in the single repository **`mohit950/clouderp`** using service-specific tags:
+All microservices are stored in the single repository **`mark2technicalsolution/clouderp`** using service-specific tags:
 
 | Service | Latest Tag | Immutable Git SHA Tag |
 | :--- | :--- | :--- |
-| **Frontend UI (Nginx + Vite)** | `mohit950/clouderp:frontend-latest` | `mohit950/clouderp:frontend-${GITHUB_SHA}` |
-| **API Gateway** | `mohit950/clouderp:gateway-latest` | `mohit950/clouderp:gateway-${GITHUB_SHA}` |
-| **Authentication & SSO** | `mohit950/clouderp:auth-latest` | `mohit950/clouderp:auth-${GITHUB_SHA}` |
-| **Account Service** | `mohit950/clouderp:account-latest` | `mohit950/clouderp:account-${GITHUB_SHA}` |
-| **Inventory Service** | `mohit950/clouderp:inventory-latest` | `mohit950/clouderp:inventory-${GITHUB_SHA}` |
-| **Workflow Service** | `mohit950/clouderp:workflow-latest` | `mohit950/clouderp:workflow-${GITHUB_SHA}` |
+| **Frontend UI (Nginx + Vite)** | `mark2technicalsolution/clouderp:frontend-latest` | `mark2technicalsolution/clouderp:frontend-${GITHUB_SHA}` |
+| **API Gateway** | `mark2technicalsolution/clouderp:gateway-latest` | `mark2technicalsolution/clouderp:gateway-${GITHUB_SHA}` |
+| **Authentication & SSO** | `mark2technicalsolution/clouderp:auth-latest` | `mark2technicalsolution/clouderp:auth-${GITHUB_SHA}` |
+| **Account Service** | `mark2technicalsolution/clouderp:account-latest` | `mark2technicalsolution/clouderp:account-${GITHUB_SHA}` |
+| **Inventory Service** | `mark2technicalsolution/clouderp:inventory-latest` | `mark2technicalsolution/clouderp:inventory-${GITHUB_SHA}` |
+| **Workflow Service** | `mark2technicalsolution/clouderp:workflow-latest` | `mark2technicalsolution/clouderp:workflow-${GITHUB_SHA}` |
 
 * **Immutable Rollbacks**: The Git SHA tag ensures exact reproducibility and instantaneous rollback to any specific build.
 * **No Server Compilations**: The production VPS pulls pre-compiled Docker images, saving CPU/memory and avoiding long build delays on the server.
@@ -167,7 +167,7 @@ ssh user@YOUR_SERVER_IP
 # 2. Clone the repository into /opt/cloudERP
 sudo mkdir -p /opt/cloudERP
 sudo chown -R $USER:$USER /opt/cloudERP
-git clone https://github.com/hm566339/cloudERP.git /opt/cloudERP
+git clone https://github.com/mark2technicalsolution/cloudERP.git /opt/cloudERP
 cd /opt/cloudERP
 
 # 3. Create production .env file

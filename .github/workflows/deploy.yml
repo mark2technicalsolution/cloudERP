@@ -105,8 +105,8 @@ jobs:
             ALL_SERVICES=(frontend gateway auth account inventory workflow communication manufacturing sales-crm hrms)
             for svc in "${ALL_SERVICES[@]}"; do
               if ! echo "$MATRIX" | jq -e --arg s "$svc" 'index($s) != null' > /dev/null 2>&1; then
-                if ! docker manifest inspect "mohit950/clouderp:${svc}-latest" > /dev/null 2>&1; then
-                  echo "Image mohit950/clouderp:${svc}-latest not found on Docker Hub; scheduling build for $svc."
+                if ! docker manifest inspect "mark2technicalsolution/clouderp:${svc}-latest" > /dev/null 2>&1; then
+                  echo "Image mark2technicalsolution/clouderp:${svc}-latest not found on Docker Hub; scheduling build for $svc."
                   MATRIX=$(echo "$MATRIX" | jq -c --arg s "$svc" '. + [$s]')
                 fi
               fi
@@ -251,8 +251,8 @@ jobs:
           file: ${{ steps.meta.outputs.dockerfile }}
           push: true
           tags: |
-            mohit950/clouderp:${{ matrix.service }}-latest
-            mohit950/clouderp:${{ matrix.service }}-${{ github.sha }}
+            mark2technicalsolution/clouderp:${{ matrix.service }}-latest
+            mark2technicalsolution/clouderp:${{ matrix.service }}-${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
