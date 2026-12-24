@@ -9,6 +9,7 @@ import com.mark2.hrms.common.enums.*;
 import com.mark2.hrms.common.tenant.CompanyContextHolder;
 import com.mark2.hrms.common.web.BusinessRuleException;
 import com.mark2.hrms.common.web.ResourceNotFoundException;
+import com.mark2.hrms.common.web.UnresolvedAttendanceException;
 import com.mark2.hrms.config.security.CurrentUserContext;
 import com.mark2.hrms.employee.entity.Employee;
 import com.mark2.hrms.employee.repository.EmployeeRepository;
@@ -22,6 +23,7 @@ import com.mark2.hrms.org.entity.HrCompanySettings;
 import com.mark2.hrms.org.repository.BranchRepository;
 import com.mark2.hrms.org.repository.HrCompanySettingsRepository;
 import com.mark2.hrms.payroll.dto.response.PayrollRunResponse;
+import com.mark2.hrms.payroll.dto.response.UnresolvedAttendanceIssue;
 import com.mark2.hrms.payroll.entity.*;
 import com.mark2.hrms.payroll.mapper.PayrollRunMapper;
 import com.mark2.hrms.payroll.repository.*;
@@ -361,6 +363,13 @@ public class PayrollCalculationService {
         log.info("Calculated payroll run: companyId={}, runId={}, employees={}, totalGross={}, totalNet={}",
                 companyId, savedRun.getId(), processedCount, savedRun.getTotalGross(), savedRun.getTotalNet());
         PayrollRunResponse response = payrollRunMapper.toResponse(savedRun);
+        Map<UUID, Employee> empMap = activeEmployees.stream()
+                .collect(Collectors.toMap(Employee::getId, e -> e, (a, b) -> a));
+        List<UnresolvedAttendanceIssue> unresolvedIssues = collectUnresolvedAttendanceIssues(
+                periodAttendance, processedEmployeeIds, empMap, OffsetDateTime.now());
+        response.setProvisional(!unresolvedIssues.isEmpty());
+        response.setUnresolvedAttendanceCount(unresolvedIssues.size());
+        response.setUnresolvedAttendance(unresolvedIssues);
         if (auditLogWriter != null) {
             auditLogWriter.record(companyId, CurrentUserContext.getUserId(), "PAYROLL",
                     "payroll_runs", savedRun.getId(), "CALCULATE", null, objectMapper.valueToTree(response), null);
@@ -368,6 +377,19 @@ public class PayrollCalculationService {
         if (hrNotificationService != null) {
             hrNotificationService.enqueuePayrollCalculated(savedRun, processedCount);
         }
+        return response;
+    }
+
+    @Transactional(readOnly = true)
+    public PayrollRunResponse previewRun(UUID payrollRunId) {
+        UUID companyId = CompanyContextHolder.requireCompanyId();
+        PayrollRun run = payrollRunRepository.findByIdAndCompanyIdAndIsDeletedFalse(payrollRunId, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Payroll run not found: " + payrollRunId));
+        PayrollRunResponse response = payrollRunMapper.toResponse(run);
+        List<UnresolvedAttendanceIssue> unresolvedIssues = findUnresolvedAttendanceForRun(companyId, run, null);
+        response.setProvisional(!unresolvedIssues.isEmpty());
+        response.setUnresolvedAttendanceCount(unresolvedIssues.size());
+        response.setUnresolvedAttendance(unresolvedIssues);
         return response;
     }
 
@@ -389,6 +411,9 @@ public class PayrollCalculationService {
         PayrollRun saved = payrollRunRepository.save(run);
         log.info("Finalized payroll run: companyId={}, runId={}, status={}", companyId, saved.getId(), saved.getStatus());
         PayrollRunResponse response = payrollRunMapper.toResponse(saved);
+        response.setProvisional(false);
+        response.setUnresolvedAttendanceCount(0);
+        response.setUnresolvedAttendance(List.of());
         if (auditLogWriter != null) {
             auditLogWriter.record(companyId, CurrentUserContext.getUserId(), "PAYROLL",
                     "payroll_runs", saved.getId(), "FINALIZE", null, objectMapper.valueToTree(response), null);
@@ -405,6 +430,12 @@ public class PayrollCalculationService {
         OffsetDateTime effectiveTime = finalizedAt != null ? finalizedAt : OffsetDateTime.now();
         PayrollRun run = payrollRunRepository.findByIdAndCompanyIdAndIsDeletedFalse(payrollRunId, companyId).orElse(null);
         List<PayrollItem> items = payrollItemRepository.findAllByCompanyIdAndPayrollRunIdAndIsDeletedFalse(companyId, payrollRunId);
+        if (run != null) {
+            List<UnresolvedAttendanceIssue> unresolvedIssues = findUnresolvedAttendanceForRun(companyId, run, items);
+            if (!unresolvedIssues.isEmpty()) {
+                throw new UnresolvedAttendanceException(unresolvedIssues);
+            }
+        }
         for (PayrollItem item : items) {
             if (item.getFinalizedAt() == null) {
                 if (item.getSalarySnapshotJson() == null || item.getSalarySnapshotHash() == null
@@ -618,8 +649,13 @@ public class PayrollCalculationService {
         BigDecimal absent = BigDecimal.ZERO;
         BigDecimal otHours = BigDecimal.ZERO;
 
+        OffsetDateTime now = OffsetDateTime.now();
         for (AttendanceRecord r : records) {
             if (!r.getEmployeeId().equals(employeeId)) continue;
+            if (isUnresolvedMissingPunch(r, now)) {
+                // Do not count unresolved missing-punch days as full payable days or auto-deduct them as absent/half-day
+                continue;
+            }
             if (r.getOvertimeHours() != null) {
                 otHours = otHours.add(r.getOvertimeHours());
             }
@@ -824,6 +860,91 @@ public class PayrollCalculationService {
     private boolean isLoanDue(EmployeeLoan loan, int month, int year) {
         if (loan.getOutstandingAmount() == null || loan.getOutstandingAmount().compareTo(BigDecimal.ZERO) <= 0) return false;
         return loan.getStartYear() < year || (loan.getStartYear() == year && loan.getStartMonth() <= month);
+    }
+
+    private List<UnresolvedAttendanceIssue> findUnresolvedAttendanceForRun(UUID companyId,
+                                                                           PayrollRun run,
+                                                                           List<PayrollItem> existingItems) {
+        LocalDate periodStart = run.getPeriodStart();
+        LocalDate periodEnd = run.getPeriodEnd();
+        if (periodStart == null || periodEnd == null) {
+            return List.of();
+        }
+        List<Employee> companyEmployees = employeeRepository.findAllByCompanyIdAndIsDeletedFalse(companyId);
+        Map<UUID, Employee> empMap = companyEmployees.stream()
+                .collect(Collectors.toMap(Employee::getId, e -> e, (a, b) -> a));
+
+        Set<UUID> targetEmployeeIds;
+        if (existingItems != null && !existingItems.isEmpty()) {
+            targetEmployeeIds = existingItems.stream()
+                    .map(PayrollItem::getEmployeeId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
+        } else {
+            targetEmployeeIds = companyEmployees.stream()
+                    .filter(e -> isEligibleForPeriod(e, periodStart, periodEnd))
+                    .map(Employee::getId)
+                    .collect(Collectors.toSet());
+        }
+        if (targetEmployeeIds.isEmpty()) {
+            return List.of();
+        }
+        List<AttendanceRecord> periodAttendance = attendanceRecordRepository
+                .findAllByCompanyIdAndAttendanceDateBetweenAndIsDeletedFalse(companyId, periodStart, periodEnd);
+        return collectUnresolvedAttendanceIssues(periodAttendance, targetEmployeeIds, empMap, OffsetDateTime.now());
+    }
+
+    private List<UnresolvedAttendanceIssue> collectUnresolvedAttendanceIssues(List<AttendanceRecord> periodAttendance,
+                                                                              Set<UUID> employeeIds,
+                                                                              Map<UUID, Employee> empMap,
+                                                                              OffsetDateTime now) {
+        if (periodAttendance == null || periodAttendance.isEmpty() || employeeIds == null || employeeIds.isEmpty()) {
+            return List.of();
+        }
+        return periodAttendance.stream()
+                .filter(r -> r.getEmployeeId() != null && employeeIds.contains(r.getEmployeeId()))
+                .filter(r -> isUnresolvedMissingPunch(r, now))
+                .sorted(Comparator.comparing(AttendanceRecord::getAttendanceDate)
+                        .thenComparing(r -> String.valueOf(r.getEmployeeId())))
+                .map(r -> {
+                    Employee emp = empMap.get(r.getEmployeeId());
+                    String empName = emp != null
+                            ? (emp.getFirstName() + (emp.getLastName() != null ? " " + emp.getLastName() : "")).trim()
+                            : null;
+                    String missingType = resolveMissingType(r);
+                    return UnresolvedAttendanceIssue.builder()
+                            .employeeId(r.getEmployeeId())
+                            .employeeCode(emp != null ? emp.getEmployeeCode() : null)
+                            .employeeName(empName)
+                            .attendanceDate(r.getAttendanceDate())
+                            .missingType(missingType)
+                            .currentStatus(r.getStatus())
+                            .resolutionRequired(true)
+                            .build();
+                })
+                .toList();
+    }
+
+    private boolean isUnresolvedMissingPunch(AttendanceRecord r, OffsetDateTime now) {
+        if (r == null) return false;
+        boolean hasIn = r.getCheckInTime() != null;
+        boolean hasOut = r.getCheckOutTime() != null;
+        if (!hasIn && hasOut) {
+            return true;
+        }
+        if (hasIn && !hasOut) {
+            if (r.getShiftEndAt() != null && now.isBefore(r.getShiftEndAt())) {
+                return false;
+            }
+            return true;
+        }
+        return Boolean.TRUE.equals(r.getIsMissingPunch());
+    }
+
+    private String resolveMissingType(AttendanceRecord r) {
+        if (r.getCheckInTime() == null && r.getCheckOutTime() != null) return "MISSING_IN";
+        if (r.getCheckInTime() != null && r.getCheckOutTime() == null) return "MISSING_OUT";
+        return "MISSING_PUNCH";
     }
 
     private record ComputedComponent(UUID componentId, String code, String name, SalaryComponentType type, BigDecimal amount) {}

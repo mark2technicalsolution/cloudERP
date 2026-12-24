@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
-import { Wallet, Send, BookOpen, RotateCcw, Lock, Calculator, CheckCircle2, Download, Eye, Mail, Plus } from 'lucide-react';
+import { Wallet, Send, BookOpen, RotateCcw, Lock, Calculator, CheckCircle2, Download, Eye, Mail, Plus, AlertTriangle } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
@@ -12,7 +12,7 @@ import { extractHrApiError } from '../components/HrCrudModal';
 import useHrPermissions from '../hooks/useHrPermissions';
 import useHrTabWorkflows from '../hooks/useHrTabWorkflows';
 import {
-  useGetPayrollRunsQuery, useCreatePayrollRunMutation, useUpdatePayrollRunMutation, useDeletePayrollRunMutation, useSubmitPayrollRunMutation, useCalculatePayrollRunMutation, useFinalizePayrollRunMutation,
+  useGetPayrollRunsQuery, useLazyPreviewPayrollRunQuery, useCreatePayrollRunMutation, useUpdatePayrollRunMutation, useDeletePayrollRunMutation, useSubmitPayrollRunMutation, useCalculatePayrollRunMutation, useFinalizePayrollRunMutation,
   useGetPayrollItemsQuery, useCreatePayrollItemMutation, useUpdatePayrollItemMutation, useDeletePayrollItemMutation,
   useGetPayrollItemComponentsQuery, useCreatePayrollItemComponentMutation, useUpdatePayrollItemComponentMutation, useDeletePayrollItemComponentMutation,
   useGetPayrollAccountingPostingsQuery, useCreatePayrollAccountingPostingMutation, useUpdatePayrollAccountingPostingMutation, useDeletePayrollAccountingPostingMutation,
@@ -94,20 +94,72 @@ export default function PayrollPage() {
   }, [employeeLookup]);
 
   const [submitRun] = useSubmitPayrollRunMutation();
+  const [triggerPreviewRun] = useLazyPreviewPayrollRunQuery();
   const [calculateRun] = useCalculatePayrollRunMutation();
   const [finalizeRun] = useFinalizePayrollRunMutation();
+  const [unresolvedPreview, setUnresolvedPreview] = useState(null);
   const [postRunAccounting] = usePostPayrollRunAccountingMutation();
   const [reversePosting] = useReversePayrollAccountingPostingMutation();
   const [sendPayslipEmail] = useSendPayslipEmailMutation();
+
+  const formatMissingTypeLabel = (missingType) => {
+    if (missingType === 'MISSING_IN') return 'Missing IN';
+    if (missingType === 'MISSING_OUT') return 'Missing OUT';
+    return 'Missing Punch';
+  };
+
+  const handlePreviewRun = async (row) => {
+    try {
+      const res = await triggerPreviewRun({ id: row.id, companyId }, false).unwrap();
+      const preview = res?.data || res;
+      const issues = preview?.unresolvedAttendance || [];
+      setUnresolvedPreview({
+        runId: row.id,
+        periodLabel: `${row.payrollMonth}/${row.payrollYear}`,
+        provisional: Boolean(preview?.provisional || issues.length > 0),
+        issues,
+        blockedMessage: null,
+      });
+      if (issues.length > 0) {
+        dispatch(addAlert({
+          type: 'warning',
+          message: `Provisional preview (${row.payrollMonth}/${row.payrollYear}): ${issues.length} unresolved attendance record(s) require regularization before finalization.`,
+        }));
+      } else {
+        dispatch(addAlert({
+          type: 'success',
+          message: `Payroll preview (${row.payrollMonth}/${row.payrollYear}): all attendance punches resolved and ready for finalization.`,
+        }));
+      }
+    } catch (err) {
+      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to preview payroll run.') }));
+    }
+  };
 
   const handleCalculateRun = async (row, refetch) => {
     try {
       const res = await calculateRun({ id: row.id, companyId }).unwrap();
       const updated = res?.data || res;
-      dispatch(addAlert({
-        type: 'success',
-        message: `Payroll run calculated (v${updated?.calculationVersion ?? 1}, Net: ${updated?.totalNet ?? '-'}).`,
-      }));
+      const issues = updated?.unresolvedAttendance || [];
+      if (updated?.provisional || issues.length > 0) {
+        setUnresolvedPreview({
+          runId: row.id,
+          periodLabel: `${row.payrollMonth}/${row.payrollYear}`,
+          provisional: true,
+          issues,
+          blockedMessage: null,
+        });
+        dispatch(addAlert({
+          type: 'warning',
+          message: `Provisional payroll calculated (v${updated?.calculationVersion ?? 1}, Net: ${updated?.totalNet ?? '-'}). ${issues.length} unresolved missing-punch record(s) were not counted as paid days and require regularization.`,
+        }));
+      } else {
+        setUnresolvedPreview(null);
+        dispatch(addAlert({
+          type: 'success',
+          message: `Payroll run calculated (v${updated?.calculationVersion ?? 1}, Net: ${updated?.totalNet ?? '-'}).`,
+        }));
+      }
       refetch?.();
     } catch (err) {
       dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to calculate payroll run.') }));
@@ -117,10 +169,22 @@ export default function PayrollPage() {
   const handleFinalizeRun = async (row, refetch) => {
     try {
       await finalizeRun({ id: row.id, companyId }).unwrap();
+      setUnresolvedPreview(null);
       dispatch(addAlert({ type: 'success', message: 'Payroll run finalized with SHA-256 snapshot hashes.' }));
       refetch?.();
     } catch (err) {
-      dispatch(addAlert({ type: 'error', message: extractHrApiError(err, 'Failed to finalize payroll run.') }));
+      const errData = err?.data?.data || err?.response?.data?.data;
+      const errMsg = extractHrApiError(err, 'Failed to finalize payroll run.');
+      if (errData?.code === 'UNRESOLVED_ATTENDANCE_PUNCHES' || Array.isArray(errData?.affectedRecords)) {
+        setUnresolvedPreview({
+          runId: row.id,
+          periodLabel: `${row.payrollMonth}/${row.payrollYear}`,
+          provisional: true,
+          issues: errData?.affectedRecords || [],
+          blockedMessage: errMsg,
+        });
+      }
+      dispatch(addAlert({ type: 'error', message: errMsg }));
     }
   };
 
@@ -208,6 +272,62 @@ export default function PayrollPage() {
       />
 
  <div className="flex-1 overflow-hidden flex flex-col min-h-0">
+        {activeTab === 'runs' && unresolvedPreview && unresolvedPreview.issues?.length > 0 && (
+          <div className="mx-4 mt-3 p-3 rounded border border-amber-300 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/30 text-xs space-y-2 shrink-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2 text-amber-900 dark:text-amber-200">
+                <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <div>
+                  <p className="font-semibold">
+                    {unresolvedPreview.blockedMessage
+                      ? unresolvedPreview.blockedMessage
+                      : `Provisional Payroll Preview (${unresolvedPreview.periodLabel}) — Unresolved Attendance Punches (${unresolvedPreview.issues.length})`}
+                  </p>
+                  <p className="text-[11px] opacity-90">
+                    Affected calculations are provisional. Regularize missing IN/OUT punches in Attendance before finalizing payroll.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUnresolvedPreview(null)}
+                className="text-[11px] font-medium px-2 py-0.5 rounded border border-amber-300 dark:border-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+              >
+                Dismiss
+              </button>
+            </div>
+            <div className="overflow-x-auto max-h-40 border border-amber-200 dark:border-amber-800/50 rounded bg-[var(--color-surface)]">
+              <table className="w-full text-left border-collapse text-[11px]">
+                <thead className="bg-amber-100/60 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200">
+                  <tr>
+                    <th className="px-2.5 py-1.5 font-semibold">Employee ID</th>
+                    <th className="px-2.5 py-1.5 font-semibold">Employee Name</th>
+                    <th className="px-2.5 py-1.5 font-semibold">Date</th>
+                    <th className="px-2.5 py-1.5 font-semibold">Missing Punch</th>
+                    <th className="px-2.5 py-1.5 font-semibold">Current Status</th>
+                    <th className="px-2.5 py-1.5 font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border)]">
+                  {unresolvedPreview.issues.map((issue, idx) => (
+                    <tr key={`${issue.employeeId}-${issue.attendanceDate}-${idx}`}>
+                      <td className="px-2.5 py-1.5 font-mono">{issue.employeeCode || String(issue.employeeId || '').slice(0, 8)}</td>
+                      <td className="px-2.5 py-1.5 font-medium">{issue.employeeName || '-'}</td>
+                      <td className="px-2.5 py-1.5 font-mono">{issue.attendanceDate}</td>
+                      <td className="px-2.5 py-1.5 font-semibold text-amber-700 dark:text-amber-300">
+                        {formatMissingTypeLabel(issue.missingType)}
+                      </td>
+                      <td className="px-2.5 py-1.5">{issue.currentStatus || '-'}</td>
+                      <td className="px-2.5 py-1.5 text-rose-600 dark:text-rose-400 font-medium">
+                        {issue.resolutionRequired ? 'Resolution required' : 'Resolved'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
         {activeTab === 'runs' && (
           <HrResourceTab
             title="Payroll Runs (Approved/Paid runs are read-only)"
@@ -223,6 +343,15 @@ export default function PayrollPage() {
             canDelete={perms.canDelete}
             isRowLocked={(r) => r?.status === 'APPROVED' || r?.status === 'PAID'}
             extraRowActions={[
+              {
+                key: 'preview',
+                label: 'Preview Attendance',
+                icon: Eye,
+                when: (r) => r?.status !== 'PAID' && r?.status !== 'CANCELLED',
+                onClick: handlePreviewRun,
+                tooltip: 'Preview Provisional Payroll & Unresolved Attendance',
+                className: 'hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40',
+              },
               {
                 key: 'calculate',
                 label: 'Calculate Payroll',

@@ -8,6 +8,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
@@ -37,6 +38,9 @@ public class PayrollRunResponse {
     private UUID approvedBy;
     private OffsetDateTime approvedAt;
     private String notes;
+    private Boolean provisional;
+    private Integer unresolvedAttendanceCount;
+    private List<UnresolvedAttendanceIssue> unresolvedAttendance;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 }

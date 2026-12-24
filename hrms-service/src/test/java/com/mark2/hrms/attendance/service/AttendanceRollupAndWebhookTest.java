@@ -421,4 +421,130 @@ class AttendanceRollupAndWebhookTest {
             CompanyContextHolder.clear();
         }
     }
+
+    @Test
+    void rollup_ongoingShift_doesNotFlagMissingPunchBeforeShiftEnd() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+        OffsetDateTime nowIst = OffsetDateTime.now(ist);
+        LocalDate workDate = nowIst.toLocalDate();
+
+        Shift shift = Shift.builder()
+                .code("LONG").name("Ongoing Shift")
+                .startTime(nowIst.minusHours(1).toLocalTime())
+                .endTime(nowIst.plusHours(4).toLocalTime())
+                .isNightShift(nowIst.plusHours(4).toLocalDate().isAfter(workDate))
+                .graceMinutes(15)
+                .fullDayHours(new BigDecimal("8.00"))
+                .halfDayHours(new BigDecimal("4.00"))
+                .build();
+        shift.setId(shiftId);
+
+        Employee emp = Employee.builder().employeeCode("E1").firstName("Ravi").defaultShiftId(shiftId).build();
+        emp.setId(empId);
+
+        AttendancePunch inPunch = punch(companyId, empId, workDate, nowIst.minusMinutes(30).toLocalTime(), ist, PunchType.IN, "ongoing-in");
+        when(punchRepository.findAllByCompanyIdAndEmployeeIdAndPunchTimeBetweenOrderByPunchTimeAsc(
+                eq(companyId), eq(empId), any(), any())).thenReturn(List.of(inPunch));
+        when(employeeRepository.findByIdAndCompanyIdAndIsDeletedFalse(empId, companyId)).thenReturn(Optional.of(emp));
+        when(shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(shiftId, companyId)).thenReturn(Optional.of(shift));
+        when(recordRepository.findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, empId, workDate))
+                .thenReturn(Optional.empty());
+        when(recordRepository.save(any(AttendanceRecord.class))).thenAnswer(inv -> {
+            AttendanceRecord r = inv.getArgument(0);
+            if (r.getId() == null) r.setId(UUID.randomUUID());
+            return r;
+        });
+
+        AttendanceRecord result = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(result.getIsMissingPunch()).isFalse();
+        assertThat(result.getCheckInTime()).isEqualTo(inPunch.getPunchTime());
+        assertThat(result.getCheckOutTime()).isNull();
+    }
+
+    @Test
+    void rollup_overnightShift_pairsNextDayOutPunchWithShiftWorkDate() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+
+        Shift nightShift = Shift.builder()
+                .code("NIGHT").name("Night Shift")
+                .startTime(LocalTime.of(22, 0))
+                .endTime(LocalTime.of(6, 0))
+                .isNightShift(true)
+                .graceMinutes(15)
+                .fullDayHours(new BigDecimal("8.00"))
+                .halfDayHours(new BigDecimal("4.00"))
+                .build();
+        nightShift.setId(shiftId);
+
+        Employee emp = Employee.builder().employeeCode("E1").firstName("Ravi").defaultShiftId(shiftId).build();
+        emp.setId(empId);
+
+        AttendancePunch inPunch = punch(companyId, empId, workDate, LocalTime.of(22, 0), ist, PunchType.IN, "night-in");
+        AttendancePunch outPunch = punch(companyId, empId, workDate.plusDays(1), LocalTime.of(6, 0), ist, PunchType.OUT, "night-out");
+
+        when(punchRepository.findAllByCompanyIdAndEmployeeIdAndPunchTimeBetweenOrderByPunchTimeAsc(
+                eq(companyId), eq(empId), any(), any())).thenReturn(List.of(inPunch, outPunch));
+        when(employeeRepository.findByIdAndCompanyIdAndIsDeletedFalse(empId, companyId)).thenReturn(Optional.of(emp));
+        when(shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(shiftId, companyId)).thenReturn(Optional.of(nightShift));
+        when(recordRepository.findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, empId, workDate))
+                .thenReturn(Optional.empty());
+        when(recordRepository.save(any(AttendanceRecord.class))).thenAnswer(inv -> {
+            AttendanceRecord r = inv.getArgument(0);
+            if (r.getId() == null) r.setId(UUID.randomUUID());
+            return r;
+        });
+
+        AttendanceRecord result = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(result.getIsMissingPunch()).isFalse();
+        assertThat(result.getCheckInTime()).isEqualTo(inPunch.getPunchTime());
+        assertThat(result.getCheckOutTime()).isEqualTo(outPunch.getPunchTime());
+        assertThat(result.getWorkingHours()).isEqualByComparingTo("8.00");
+        assertThat(result.getStatus()).isEqualTo(AttendanceStatus.PRESENT);
+    }
+
+    @Test
+    void manualPunchRegularization_addingMissingOutPunchClearsMissingFlag() {
+        UUID companyId = UUID.randomUUID();
+        UUID empId = UUID.randomUUID();
+        UUID shiftId = UUID.randomUUID();
+        LocalDate workDate = LocalDate.of(2026, 12, 10);
+        ZoneOffset ist = ZoneOffset.ofHoursMinutes(5, 30);
+
+        AttendancePunch inPunch = punch(companyId, empId, workDate, LocalTime.of(9, 0), ist, PunchType.IN, "reg-in");
+        AttendancePunch outPunch = punch(companyId, empId, workDate, LocalTime.of(17, 30), ist, PunchType.OUT, "reg-out");
+        AttendanceRecord existingUnresolved = AttendanceRecord.builder()
+                .employeeId(empId).attendanceDate(workDate)
+                .checkInTime(inPunch.getPunchTime()).checkOutTime(null).isMissingPunch(true)
+                .status(AttendanceStatus.PRESENT).build();
+        existingUnresolved.setId(UUID.randomUUID());
+        existingUnresolved.setCompanyId(companyId);
+
+        Shift shift = buildDayShift(shiftId);
+        Employee emp = Employee.builder().employeeCode("E1").firstName("Ravi").defaultShiftId(shiftId).build();
+        emp.setId(empId);
+
+        when(punchRepository.findAllByCompanyIdAndEmployeeIdAndPunchTimeBetweenOrderByPunchTimeAsc(
+                eq(companyId), eq(empId), any(), any())).thenReturn(List.of(inPunch, outPunch));
+        when(employeeRepository.findByIdAndCompanyIdAndIsDeletedFalse(empId, companyId)).thenReturn(Optional.of(emp));
+        when(shiftRepository.findByIdAndCompanyIdAndIsDeletedFalse(shiftId, companyId)).thenReturn(Optional.of(shift));
+        when(recordRepository.findByCompanyIdAndEmployeeIdAndAttendanceDateAndIsDeletedFalse(companyId, empId, workDate))
+                .thenReturn(Optional.of(existingUnresolved));
+        when(recordRepository.save(any(AttendanceRecord.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AttendanceRecord regularized = rollupService.rollupAttendanceForDate(companyId, empId, workDate);
+
+        assertThat(regularized.getIsMissingPunch()).isFalse();
+        assertThat(regularized.getCheckOutTime()).isEqualTo(outPunch.getPunchTime());
+        assertThat(regularized.getWorkingHours()).isEqualByComparingTo("8.50");
+        assertThat(regularized.getStatus()).isEqualTo(AttendanceStatus.PRESENT);
+    }
 }

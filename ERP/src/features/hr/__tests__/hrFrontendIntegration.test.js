@@ -409,4 +409,13 @@ describe('HR & Payroll Frontend Architecture & Integration Suite', () => {
     assert.ok(calSrc.includes('getMissingPunchInfo'), 'AttendanceCalendarView should use getMissingPunchInfo');
     assert.ok(calSrc.includes('detailMissing.warningLabel'), 'AttendanceCalendarView should render Missing Punch In/Out warning');
   });
+
+  it('18. PayrollPage wires provisional preview and UNRESOLVED_ATTENDANCE_PUNCHES finalization error banner', () => {
+    const apiSrc = fs.readFileSync(resolveErp('ERP/src/api/hr/hr.api.js'), 'utf8');
+    const payrollSrc = fs.readFileSync(resolveErp('ERP/src/features/hr/pages/PayrollPage.jsx'), 'utf8');
+    assert.ok(apiSrc.includes('/api/hr/payroll-runs/${id}/preview'), 'hr.api.js should expose payroll preview endpoint');
+    assert.ok(apiSrc.includes('useLazyPreviewPayrollRunQuery'), 'hr.api.js should export useLazyPreviewPayrollRunQuery');
+    assert.ok(payrollSrc.includes('UNRESOLVED_ATTENDANCE_PUNCHES'), 'PayrollPage should handle unresolved attendance finalization errors');
+    assert.ok(payrollSrc.includes('Provisional Payroll Preview'), 'PayrollPage should display provisional preview table');
+  });
 });

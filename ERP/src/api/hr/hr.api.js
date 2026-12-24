@@ -246,6 +246,13 @@ export const hrApiSlice = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['HR_PAYROLL', 'HR'],
     }),
+    previewPayrollRun: builder.query({
+      query: ({ id, companyId }) => ({
+        url: `/api/hr/payroll-runs/${id}/preview`,
+        headers: companyHeader(companyId),
+      }),
+      providesTags: ['HR_PAYROLL', 'HR_ATTENDANCE', 'HR'],
+    }),
     calculatePayrollRun: builder.mutation({
       query: ({ id, companyId }) => ({
         url: `/api/hr/payroll-runs/${id}/calculate`,
@@ -479,7 +486,7 @@ export const {
   useGetLoanRepaymentsQuery, useGetLoanRepaymentByIdQuery, useCreateLoanRepaymentMutation, useUpdateLoanRepaymentMutation, useDeleteLoanRepaymentMutation,
   useGetPayrollArrearsQuery, useGetPayrollArrearByIdQuery, useCreatePayrollArrearMutation, useUpdatePayrollArrearMutation, useDeletePayrollArrearMutation,
   useGetFnfSettlementsQuery, useGetFnfSettlementByIdQuery, useCreateFnfSettlementMutation, useUpdateFnfSettlementMutation, useDeleteFnfSettlementMutation,
-  useGetPayrollRunsQuery, useGetPayrollRunByIdQuery, useCreatePayrollRunMutation, useUpdatePayrollRunMutation, useDeletePayrollRunMutation, useSubmitPayrollRunMutation, useCalculatePayrollRunMutation, useFinalizePayrollRunMutation,
+  useGetPayrollRunsQuery, useGetPayrollRunByIdQuery, usePreviewPayrollRunQuery, useLazyPreviewPayrollRunQuery, useCreatePayrollRunMutation, useUpdatePayrollRunMutation, useDeletePayrollRunMutation, useSubmitPayrollRunMutation, useCalculatePayrollRunMutation, useFinalizePayrollRunMutation,
   useRollupAttendanceMutation,
   useGetPayrollItemsQuery, useGetPayrollItemByIdQuery, useCreatePayrollItemMutation, useUpdatePayrollItemMutation, useDeletePayrollItemMutation,
   useGetPayrollItemComponentsQuery, useGetPayrollItemComponentByIdQuery, useCreatePayrollItemComponentMutation, useUpdatePayrollItemComponentMutation, useDeletePayrollItemComponentMutation,
