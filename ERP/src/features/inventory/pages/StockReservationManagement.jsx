@@ -218,8 +218,8 @@ export default function StockReservationManagement() {
       align: 'right',
       render: (val, row) => (
         <div className="flex flex-col items-end">
-          <span className="font-bold text-zinc-900 font-mono text-sm">{row.reservedQuantity || 0}</span>
-          <span className="text-[10px] text-zinc-400 font-mono">
+          <span className="font-bold text-zinc-900 font-mono text-xs">{row.reservedQuantity || 0}</span>
+          <span className="text-[10px] text-zinc-500 font-mono">
             Rel: {row.releasedQuantity ?? 0}
           </span>
         </div>

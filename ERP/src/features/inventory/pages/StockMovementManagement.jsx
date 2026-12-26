@@ -15,6 +15,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
+import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useRoutePath } from '../../../hooks/useRoutePath';
@@ -207,48 +208,7 @@ export default function StockMovementManagement() {
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (mov) => (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Movement No</span>
-        <p className="text-sm font-semibold text-zinc-900">{mov.movementNo || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Movement Type</span>
-        <p className="text-sm font-semibold text-zinc-900">{mov.movementType || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Date</span>
-        <p className="text-sm font-medium text-zinc-700">{mov.movementDate ? new Date(mov.movementDate).toLocaleDateString() : '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
-        <div>
-          <DataTableStatusBadge status={mov.status} />
-        </div>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Reference</span>
-        <p className="text-sm font-medium text-zinc-700 font-mono">{mov.referenceType ? `${mov.referenceType}: ` : ''}{mov.referenceNumber || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Total Quantity</span>
-        <p className="text-sm font-medium text-zinc-900 font-mono">{mov.totalQuantity ?? 0}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Total Value</span>
-        <p className="text-sm font-medium text-zinc-900 font-mono">
-          {typeof mov.totalValue === 'number' 
-            ? mov.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-            : (mov.totalValue ? Number(mov.totalValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0.00')}
-        </p>
-      </div>
-      {mov.remarks && (
-        <div className="space-y-1 col-span-2">
-          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Remarks</span>
-          <p className="text-sm font-medium text-zinc-700">{mov.remarks}</p>
-        </div>
-      )}
-    </div>
+    <ExpandedRowDetails data={mov} bare />
   );
 
   return (
@@ -292,7 +252,7 @@ export default function StockMovementManagement() {
 
           // Reset & Refresh & Export
           onReset={handleReset}
-          onRefresh={refetch}
+          onRefresh={() => refetch().catch(() => {})}
           onExport={() => setIsExportModalOpen(true)}
 
           // Column Visibility

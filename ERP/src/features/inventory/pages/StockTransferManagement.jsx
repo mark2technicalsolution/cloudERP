@@ -220,7 +220,7 @@ export default function StockTransferManagement() {
         icon={ArrowLeftRight}
       >
         <RequirePermission module="STOCK_TRANSFERS" action="CREATE">
-          <button onClick={() => navigate('new')} className="btn-primary flex items-center gap-2">
+          <button onClick={() => navigate(buildPath('/inventory/stock-transfers/new'))} className="btn-primary flex items-center gap-2">
             <Plus size={16} />
             <span>New Transfer</span>
           </button>
@@ -256,7 +256,7 @@ export default function StockTransferManagement() {
           advancedFilters={advancedFilters}
 
           onReset={handleReset}
-          onRefresh={refetch}
+          onRefresh={() => refetch().catch(() => {})}
           onExport={() => setIsExportModalOpen(true)}
 
           visibleColumns={visibleColumns}

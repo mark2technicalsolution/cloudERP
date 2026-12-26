@@ -13,6 +13,7 @@ import RequirePermission from '../../../components/common/RequirePermission';
 import StockAdjustmentFormModal from '../components/StockAdjustmentFormModal';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
 import { 
@@ -326,6 +327,8 @@ export default function StockTracking() {
           </button>
         </RequirePermission>
       </PageHeader>
+
+      <ModuleTabs tabs={inventoryTabs} />
 
       {/* Main Content Area */}
  <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">

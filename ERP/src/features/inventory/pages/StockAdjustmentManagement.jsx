@@ -15,6 +15,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
+import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import StockAdjustmentFormModal from '../components/StockAdjustmentFormModal';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { useRoutePath } from '../../../hooks/useRoutePath';
@@ -169,36 +170,7 @@ export default function StockAdjustmentManagement() {
   ], [navigate, buildPath]);
 
   const renderExpandedRow = (adj) => (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Adjustment No</span>
-        <p className="text-sm font-semibold text-zinc-900">{adj.adjustmentNo || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Date</span>
-        <p className="text-sm font-medium text-zinc-700">{adj.adjustmentDate ? new Date(adj.adjustmentDate).toLocaleDateString() : '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Warehouse</span>
-        <p className="text-sm font-medium text-zinc-700 font-mono">{adj.warehouseName || adj.warehouseId || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Reason</span>
-        <p className="text-sm font-medium text-zinc-700">{adj.reason || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Status</span>
-        <div>
-          <DataTableStatusBadge status={adj.status} />
-        </div>
-      </div>
-      {adj.remarks && (
-        <div className="space-y-1 col-span-2">
-          <span className="text-[8px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5]">Remarks</span>
-          <p className="text-sm font-medium text-zinc-700">{adj.remarks}</p>
-        </div>
-      )}
-    </div>
+    <ExpandedRowDetails data={adj} bare />
   );
 
   return (
@@ -250,7 +222,7 @@ export default function StockAdjustmentManagement() {
 
           // Reset & Refresh & Export
           onReset={handleReset}
-          onRefresh={refetch}
+          onRefresh={() => refetch().catch(() => {})}
           onExport={() => setIsExportModalOpen(true)}
 
           // Column Visibility
