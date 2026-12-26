@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { ArrowLeft, Save, Plus, Trash2, PackageOpen, AlertCircle, Sparkles, Pencil } from 'lucide-react';
 import { openingStocksApi } from '../../../api/inventory/openingStocks';
 import SerialPicker from '../components/SerialPicker';
@@ -37,6 +37,7 @@ export default function OpeningStockDetails() {
   );
   const { id, companyId: routeCompanyId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const { buildPath } = useRoutePath();
 
@@ -122,6 +123,31 @@ export default function OpeningStockDetails() {
       setFormData((prev) => ({ ...prev, warehouseId: warehouses[0].id }));
     }
   }, [warehouses, isNew, formData.warehouseId]);
+
+  useEffect(() => {
+    const prefillId = location.state?.prefillProductId;
+    if (!isNew || !prefillId || formData.lines.length > 0 || !products?.length) return;
+    const prod = products.find((p) => String(p.id) === String(prefillId));
+    if (!prod) return;
+    const unitCost = Number(prod.standardCost || 0);
+    const defaultLocId = validLocations?.length > 0 ? validLocations[0].id : '';
+    setFormData((prev) => ({
+      ...prev,
+      lines: [
+        {
+          id: Date.now().toString(),
+          productId: prod.id,
+          warehouseLocationId: defaultLocId,
+          batchId: null,
+          serialId: null,
+          quantity: 1,
+          unitCost,
+          totalValue: unitCost,
+          uomId: prod.baseUomId || '',
+        },
+      ],
+    }));
+  }, [isNew, location.state?.prefillProductId, products, validLocations, formData.lines.length]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -274,10 +300,16 @@ export default function OpeningStockDetails() {
         const created = await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Opening Stock created successfully' }));
         const resolvedCompanyId = routeCompanyId || created?.companyId || created?.data?.companyId || activeCompanyId;
-        const targetPath = resolvedCompanyId
-          ? `/company/${resolvedCompanyId}/inventory/opening-stocks`
-          : buildPath('/inventory/opening-stocks');
-        navigate(targetPath || '/inventory/opening-stocks', { replace: true });
+        const returnTo = location.state?.returnTo;
+        const targetPath = returnTo
+          ? returnTo
+          : resolvedCompanyId
+            ? `/company/${resolvedCompanyId}/inventory/opening-stocks`
+            : buildPath('/inventory/opening-stocks');
+        navigate(targetPath || '/inventory/opening-stocks', {
+          replace: true,
+          state: returnTo ? { refreshStock: true } : undefined,
+        });
       }
     } catch (error) {
       const backendData = error?.response?.data?.data;

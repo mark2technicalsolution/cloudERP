@@ -11,16 +11,12 @@ import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import StockAdjustmentFormModal from '../components/StockAdjustmentFormModal';
-import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
-import Modal from '../../../components/common/Modal';
-import InventoryStockForm from '../components/InventoryStockForm';
 import { 
-  useInventoryStockList, 
-  useOpeningStockCreate
+  useInventoryStockList
 } from '../../../api/inventory';
 
 const DEFAULT_COLUMNS = [
@@ -37,11 +33,8 @@ const DEFAULT_COLUMNS = [
 
 export default function StockTracking() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const zone = useAppSelector(selectBusinessZone);
   const { buildPath } = useRoutePath();
   const [adjustment, setAdjustment] = useState(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [selectedStock, setSelectedStock] = useState(null);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -89,54 +82,30 @@ export default function StockTracking() {
   );
   const exportRows = loadedSelection(stocks || [], selectedRows);
 
-  const createMutation = useOpeningStockCreate();
-
   const handleReset = () => {
     resetFilters();
     setPage(0);
     setSelectedRows([]);
   };
 
-  const handleFormSubmit = async (payload) => {
-    try {
-      const openingStockPayload = {
-        openingStockNo: `OS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
-        openingDate: businessDate(zone),
-        warehouseId: payload.warehouseId,
-        lines: [
-          {
-            warehouseLocationId: payload.locationId,
-            productId: payload.productId,
-            batchId: payload.batchId || null,
-            serialId: payload.serialId,
-            quantity: payload.quantity,
-            unitCost: payload.averageCost,
-            totalValue: payload.stockValue,
-            uomId: payload.uomId
-          }
-        ],
-        remarks: 'Initial stock entry via manual addition',
-      };
-      await createMutation.mutateAsync(openingStockPayload);
-      dispatch(addAlert({ type: 'success', message: 'Stock initialized successfully' }));
-      setIsFormOpen(false);
-      refetch();
-    } catch (error) {
-      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to save stock record' }));
-    }
-  };
-
   const handleCreate = (prefillData = null) => {
     if (prefillData && prefillData.nativeEvent) {
       prefillData = null;
     }
-    setSelectedStock(prefillData);
-    setIsFormOpen(true);
+    const targetPath = buildPath('/inventory/opening-stocks/new');
+    navigate(targetPath, {
+      state: {
+        returnTo: buildPath('/inventory/stock'),
+        prefillProductId: prefillData?.productId || null,
+      },
+    });
   };
 
   React.useEffect(() => {
     if (location.state?.openAddStock) {
       handleCreate({ productId: location.state.prefillProductId });
+    } else if (location.state?.refreshStock) {
+      refetch();
       navigate('.', { replace: true, state: {} });
     }
   }, [location.state]);
@@ -436,20 +405,6 @@ export default function StockTracking() {
           }}
         />
       )}
-
-      <Modal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        title="Add Stock"
-        maxWidth="max-w-2xl"
-      >
-        <InventoryStockForm
-          initialData={selectedStock}
-          onSubmit={handleFormSubmit}
-          onCancel={() => setIsFormOpen(false)}
-          isLoading={createMutation.isLoading}
-        />
-      </Modal>
 
       <ExportModal
         isOpen={isExportModalOpen}
