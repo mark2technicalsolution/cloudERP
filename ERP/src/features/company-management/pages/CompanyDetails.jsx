@@ -125,12 +125,15 @@ export default function CompanyDetails() {
     if (isDeletingCompany) return;
     setIsDeletingCompany(true);
     try {
-      await deleteCompany(tenant.id).unwrap();
+      const res = await deleteCompany(tenant.id).unwrap();
+      if (res?.success === false || res?.data?.deleted === false) {
+        throw new Error(res?.message || "Company deletion was not confirmed by server");
+      }
       dispatch(addAlert({ type: "success", message: `Company deleted permanently.` }));
       setDeleteConfirmOpen(false);
       navigate(isOwnerPortal ? '/owner/companies' : buildPath("/super-admin/companies"));
     } catch (error) {
-      dispatch(addAlert({ type: "error", message: error?.data?.message || "Failed to delete company" }));
+      dispatch(addAlert({ type: "error", message: error?.data?.message || error?.message || "Failed to delete company" }));
       setIsDeletingCompany(false);
     }
   };

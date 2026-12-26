@@ -1,6 +1,7 @@
 package com.erp.auth_service.service.platform;
 
 import com.erp.auth_service.dto.platform.*;
+import com.erp.auth_service.exception.BadRequestException;
 import com.erp.auth_service.exception.ResourceNotFoundException;
 import com.erp.auth_service.model.*;
 import com.erp.auth_service.repository.*;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -98,6 +100,23 @@ public class PlatformOrganizationService {
                 .createdAt(org.getCreatedAt())
                 .updatedAt(org.getUpdatedAt())
                 .build();
+    }
+
+    @Transactional
+    public PlatformOrganizationSummaryResponse updateOrganizationStatus(UUID organizationId, OrganizationStatus status) {
+        if (status == null) {
+            throw new BadRequestException("Organization status is required");
+        }
+        Organization org = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Organization not found: " + organizationId));
+        org.setStatus(status);
+        if (status == OrganizationStatus.DELETED) {
+            org.setDeletedAt(LocalDateTime.now());
+        } else if (status == OrganizationStatus.ACTIVE) {
+            org.setDeletedAt(null);
+        }
+        Organization saved = organizationRepository.save(org);
+        return toSummaryResponse(saved);
     }
 
     @Transactional(readOnly = true)

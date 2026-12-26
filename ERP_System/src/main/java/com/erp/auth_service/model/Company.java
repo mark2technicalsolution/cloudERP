@@ -79,7 +79,15 @@ public class Company {
     private String logoUrl;
 
     @Column(name = "active", nullable = false)
+    @Builder.Default
     private Boolean active = true;
+
+    @Column(name = "deleted", nullable = false)
+    @Builder.Default
+    private Boolean deleted = false;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
