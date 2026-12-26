@@ -303,21 +303,17 @@ jobs:
 
             EXPECTED_REPO="${{ github.repository }}"
             CURRENT_ORIGIN="$(git remote get-url origin 2>/dev/null || true)"
-            case "$CURRENT_ORIGIN" in
-              *"${EXPECTED_REPO}"*)
-                echo "VPS git remote origin verified: $CURRENT_ORIGIN"
-                ;;
-              git@*|ssh://*)
-                TARGET_ORIGIN="git@github.com:${EXPECTED_REPO}.git"
-                echo "Updating stale VPS git remote origin from '$CURRENT_ORIGIN' to '$TARGET_ORIGIN'..."
-                git remote set-url origin "$TARGET_ORIGIN"
-                ;;
-              *)
-                TARGET_ORIGIN="https://github.com/${EXPECTED_REPO}.git"
-                echo "Updating stale VPS git remote origin from '$CURRENT_ORIGIN' to '$TARGET_ORIGIN'..."
-                git remote set-url origin "$TARGET_ORIGIN"
-                ;;
-            esac
+            if printf '%s' "$CURRENT_ORIGIN" | grep -qF "${EXPECTED_REPO}"; then
+              echo "VPS git remote origin verified: $CURRENT_ORIGIN"
+            elif printf '%s' "$CURRENT_ORIGIN" | grep -qE '^(git@|ssh://)'; then
+              TARGET_ORIGIN="git@github.com:${EXPECTED_REPO}.git"
+              echo "Updating stale VPS git remote origin from '$CURRENT_ORIGIN' to '$TARGET_ORIGIN'..."
+              git remote set-url origin "$TARGET_ORIGIN"
+            else
+              TARGET_ORIGIN="https://github.com/${EXPECTED_REPO}.git"
+              echo "Updating stale VPS git remote origin from '$CURRENT_ORIGIN' to '$TARGET_ORIGIN'..."
+              git remote set-url origin "$TARGET_ORIGIN"
+            fi
 
             echo "Fetching exact commit ${{ github.sha }} from origin..."
             if ! git fetch origin "${{ github.sha }}"; then
