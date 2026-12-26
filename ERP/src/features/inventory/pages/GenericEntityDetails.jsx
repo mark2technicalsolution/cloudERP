@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { 
   ArrowLeft, FileText, LayoutDashboard, AlertCircle, Loader2, Package, Tag, 
   Warehouse, MapPin, IndianRupee, BookOpen, Hash, Copy, Check, Shield, 
@@ -131,6 +131,8 @@ function FieldRow({ label, value, mono = false, highlight = false, isBadge = fal
 export default function GenericEntityDetails({ endpoint, entityName }) {
   const { id, companyId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const prefetchedEntity = location.state?.prefetchedEntity;
   
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -168,6 +170,35 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
           }
         }
       } catch (err) {
+        if (err?.response?.status === 404 && endpoint === '/api/inventory/products') {
+          if (prefetchedEntity && String(prefetchedEntity.id) === String(id)) {
+            if (isMounted) {
+              setData(prefetchedEntity);
+              setError(null);
+              setLoading(false);
+            }
+            return;
+          }
+          try {
+            const listRes = await apiClient.get('/api/inventory/products', {
+              params: {
+                page: 0,
+                size: 1000,
+                ...(companyId ? { companyId } : {}),
+              },
+            });
+            const list = listRes.data?.data || listRes.data?.content || (Array.isArray(listRes.data) ? listRes.data : []);
+            const found = Array.isArray(list) ? list.find((item) => String(item?.id) === String(id)) : null;
+            if (found && isMounted) {
+              setData(found);
+              setError(null);
+              setLoading(false);
+              return;
+            }
+          } catch (_) {
+            // Fall through to report original error
+          }
+        }
         if (isMounted) {
           setError(err.response?.data?.message || err.message || 'Failed to load details');
           setLoading(false);
@@ -176,7 +207,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
     };
     if (id && endpoint) fetchDetails();
     return () => { isMounted = false; };
-  }, [id, companyId, endpoint, retryCount]);
+  }, [id, companyId, endpoint, retryCount, prefetchedEntity]);
 
   const handleBack = () => {
     navigate('..', { relative: 'path' });

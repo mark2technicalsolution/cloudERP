@@ -304,7 +304,7 @@ export default function ProductManagement() {
       key: 'view',
       label: 'View Details',
       icon: Eye,
-      onClick: (row) => navigate(buildPath(`/inventory/products/${row.id}`)),
+      onClick: (row) => navigate(buildPath(`/inventory/products/${row.id}`), { state: { prefetchedEntity: row } }),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
     },
@@ -367,7 +367,7 @@ export default function ProductManagement() {
           rowKey="id"
           loading={isLoading && !products.length && !offline}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/products/${row.id}`))}
+          onRowClick={(row) => navigate(buildPath(`/inventory/products/${row.id}`), { state: { prefetchedEntity: row } })}
           
           searchable
           searchValue={filters.searchKey || ''}
