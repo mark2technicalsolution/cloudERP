@@ -242,11 +242,10 @@ export default function StockTransferManagement() {
           onRowClick={(row) => navigate(buildPath(`/inventory/stock-transfers/${row.id}`))}
 
           searchable
-          searchValue={filters.searchKey || filters.transferNo || ''}
+          searchValue={filters.searchKey || ''}
           searchPlaceholder="Search transfer number..."
           onSearchChange={(val) => {
             setFilter('searchKey', val);
-            setFilter('transferNo', val);
           }}
 
           filters={basicFilters}

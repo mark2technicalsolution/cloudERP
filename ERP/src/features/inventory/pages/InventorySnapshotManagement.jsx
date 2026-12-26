@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import { 
   Plus, Edit2, Trash2, Camera, MapPin, Package,
   Calendar, Eye
@@ -82,6 +83,7 @@ const DEFAULT_COLUMNS = [
 export default function InventorySnapshotManagement() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { buildPath } = useRoutePath();
 
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -508,7 +510,7 @@ export default function InventorySnapshotManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(`/inventory/snapshots/${row.id}`)}
+          onRowClick={(row) => navigate(buildPath(`/inventory/snapshots/${row.id}`))}
 
           // Search
           searchable

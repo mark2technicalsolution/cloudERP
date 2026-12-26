@@ -21,7 +21,6 @@ public class ProductBatchRequest {
     private String batchName;
     private LocalDate manufacturingDate;
     private LocalDate expiryDate;
-    @NotNull(message = "supplierId is required")
     private UUID supplierId;
     private String status;
 }

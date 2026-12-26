@@ -9,13 +9,17 @@ import {
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
+import { useRoutePath } from '../../../hooks/useRoutePath';
+import PageHeader from '../../../components/common/PageHeader';
 import RequirePermission from '../../../components/common/RequirePermission';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
 import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function StockTransferDetails() {
   const { id } = useParams();
-  const navigate = useNavigate();  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { buildPath } = useRoutePath();
   const isNew = id === 'new';
 
   const { stockTransfer, isLoading: isFetching, refetch } = useStockTransferDetail(isNew ? null : id);
@@ -139,7 +143,7 @@ export default function StockTransferDetails() {
       if (isNew) {
         const res = await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Stock Transfer created successfully' }));
-        navigate(`/inventory/stock-transfers/${res.id || res.data?.id}`, { replace: true });
+        navigate(buildPath(`/inventory/stock-transfers/${res.id || res.data?.id}`), { replace: true });
       }
     } catch (error) {
       dispatch(addAlert({ type: 'error', message: error.response?.data?.message || 'Failed to save transfer' }));
@@ -168,38 +172,21 @@ export default function StockTransferDetails() {
   }
 
   return (
-    <div className="animate-fade-in pb-0 w-full">
-      {/* Header Actions */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => navigate('/inventory/stock-transfers')}
-            className="p-2 -ml-2 text-zinc-400 hover:text-zinc-900 rounded-full hover:bg-zinc-100 transition-colors"
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <div className="w-10 h-10 rounded-none bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] flex items-center justify-center">
-            <ArrowLeftRight size={20} className="text-zinc-600" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-zinc-900 tracking-tight flex items-center gap-3">
-              {isNew ? 'New Stock Transfer' : header.transferNo}
-              {!isNew && (
-                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold ${
-                  header.status === 'RECEIVED' ? 'bg-emerald-100 text-emerald-800' :
-                  header.status === 'REVERSED' ? 'bg-rose-100 text-rose-800' :
-                  header.status === 'DISPATCHED' ? 'bg-blue-100 text-blue-800' :
-                  'bg-zinc-100 text-zinc-600'
-                }`}>
-                  {header.status}
-                </span>
-              )}
-            </h1>
-            <p className="text-sm text-zinc-500 mt-0.5">Transfer inventory across warehouses and locations.</p>
-          </div>
-        </div>
-        
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
+      <PageHeader
+        title={isNew ? 'New Stock Transfer' : (header.transferNo || 'Stock Transfer')}
+        description="Transfer inventory across warehouses and locations."
+        icon={ArrowLeftRight}
+      >
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate(buildPath('/inventory/stock-transfers'))}
+            className="btn-secondary flex items-center gap-1.5"
+          >
+            <ArrowLeft size={15} />
+            <span>Back</span>
+          </button>
           {!isNew && id && (
             <WorkflowActionButtons
               module="INVENTORY"
@@ -241,9 +228,10 @@ export default function StockTransferDetails() {
             </RequirePermission>
           )}
         </div>
-      </div>
+      </PageHeader>
 
-      <div className="space-y-0">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <div className="space-y-0">
         
         {/* Header Form */}
         <div className="card p-3 bg-white dark:bg-card-dark shadow-sm border border-zinc-200/80 dark:border-border-dark">
@@ -481,6 +469,7 @@ export default function StockTransferDetails() {
           </div>
         </div>
 
+      </div>
       </div>
     </div>
   );

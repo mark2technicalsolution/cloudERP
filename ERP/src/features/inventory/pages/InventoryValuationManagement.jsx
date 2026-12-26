@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import {
   Package, 
   MapPin, 
@@ -42,6 +43,7 @@ const DEFAULT_COLUMNS = [
 export default function InventoryValuationManagement() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { buildPath } = useRoutePath();
 
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -455,7 +457,7 @@ export default function InventoryValuationManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(`/inventory/valuations/${row.id}`)}
+          onRowClick={(row) => navigate(buildPath(`/inventory/valuations/${row.id}`))}
 
           // Search
           searchable

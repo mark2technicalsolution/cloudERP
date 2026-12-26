@@ -204,8 +204,8 @@ export default function StockReservationManagement() {
       render: (val, row) => (
         <div className="flex flex-col text-xs">
           <span className="font-semibold text-zinc-800">{row.referenceType || '-'}</span>
-          {row.referenceId && (
-            <span className="text-zinc-500 font-mono text-[11px]">{String(row.referenceId).substring(0, 8)}...</span>
+          {(row.referenceNo || row.referenceNumber) && (
+            <span className="text-zinc-500 font-mono text-[11px]">{row.referenceNo || row.referenceNumber}</span>
           )}
         </div>
       )

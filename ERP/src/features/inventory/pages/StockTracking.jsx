@@ -16,6 +16,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
+import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import { 
   useInventoryStockList
 } from '../../../api/inventory';
@@ -267,50 +268,7 @@ export default function StockTracking() {
   ], [expandedRowId]);
 
   const renderExpandedRow = (stock) => (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Product Name</span>
-        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{stock.productName || stock.productId || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Warehouse</span>
-        <p className="text-sm font-semibold text-[var(--color-text-primary)]">{stock.warehouseName || stock.warehouseId || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Location</span>
-        <p className="text-sm font-medium text-[var(--color-text-primary)]">{stock.locationName || stock.locationId || '-'}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Available Qty</span>
-        <p className="text-sm font-bold transaction-amount">{formatAmount(stock.availableQuantity, 0, 3)}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Reserved Qty</span>
-        <p className="text-sm font-medium transaction-amount">{formatAmount(stock.reservedQuantity, 0, 3)}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Total Qty</span>
-        <p className="text-sm font-medium transaction-amount">{formatAmount(stock.quantity, 0, 3)}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Avg Cost</span>
-        <p className="text-sm font-medium transaction-amount">{formatCurrency(stock.averageCost)}</p>
-      </div>
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Stock Value</span>
-        <p className="text-sm font-bold transaction-amount">{formatCurrency(stock.stockValue)}</p>
-      </div>
-      {stock.batchNo && (
-        <div className="space-y-1">
-          <span className="transaction-label font-bold uppercase tracking-wide">Batch No</span>
-          <p className="text-sm font-medium transaction-amount">{stock.batchNo}</p>
-        </div>
-      )}
-      <div className="space-y-1">
-        <span className="transaction-label font-bold uppercase tracking-wide">Last Movement</span>
-        <p className="text-sm font-medium text-[var(--color-text-primary)]">{stock.lastMovementAt ? new Date(stock.lastMovementAt).toLocaleString() : '-'}</p>
-      </div>
-    </div>
+    <ExpandedRowDetails data={stock} bare />
   );
 
   return (
