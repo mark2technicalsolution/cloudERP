@@ -144,11 +144,16 @@ log_success "Docker Compose configuration validated."
 
 # 3. Docker Hub authentication (required before manifest inspection & pulling private images)
 log_info "Step 3/7: Authenticating with Docker Hub..."
+DOCKERHUB_REPO="mark2technicalsolution/clouderp"
 DOCKER_USER="${DOCKERHUB_USERNAME:-}"
 DOCKER_TOKEN="${DOCKERHUB_TOKEN:-}"
 
+if [ -n "$DOCKER_USER" ] && [ "$DOCKER_USER" != "mark2technicalsolution" ]; then
+    log_warn "DOCKERHUB_USERNAME is '$DOCKER_USER', while target image repository is '${DOCKERHUB_REPO}'."
+fi
+
 if [ -n "$DOCKER_USER" ] && [ -n "$DOCKER_TOKEN" ]; then
-    log_info "Logging in to Docker Hub as ${DOCKER_USER}..."
+    log_info "Logging in to Docker Hub as ${DOCKER_USER} for ${DOCKERHUB_REPO}..."
     if printf '%s' "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin &> /dev/null; then
         log_success "Docker Hub authenticated successfully."
     else
@@ -156,7 +161,7 @@ if [ -n "$DOCKER_USER" ] && [ -n "$DOCKER_TOKEN" ]; then
         exit 1
     fi
 else
-    log_warn "No Docker Hub credentials provided in environment; verifying existing Docker CLI session..."
+    log_warn "DOCKERHUB_USERNAME or DOCKERHUB_TOKEN is not set in environment; relying on existing Docker CLI session for ${DOCKERHUB_REPO}."
 fi
 
 # 4. Save state for rollback
@@ -193,23 +198,25 @@ RELEASE_TIMESTAMP=${TIMESTAMP}
 EOF
 
 # 5. Verify all required image tags exist on Docker Hub before pulling
-log_info "Step 5/7: Verifying required image tags on Docker Hub (mark2technicalsolution/clouderp, tag: ${TAG})..."
+log_info "Step 5/7: Verifying required image tags on Docker Hub (${DOCKERHUB_REPO}, tag: ${TAG})..."
 MISSING_SERVICES=()
 for svc in frontend gateway auth account inventory workflow communication manufacturing sales-crm hrms; do
-    if ! docker manifest inspect "mark2technicalsolution/clouderp:${svc}-${TAG}" &> /dev/null; then
-        MISSING_SERVICES+=("${svc} (mark2technicalsolution/clouderp:${svc}-${TAG})")
+    IMAGE_REF="${DOCKERHUB_REPO}:${svc}-${TAG}"
+    if ! INSPECT_ERR=$(docker manifest inspect "$IMAGE_REF" 2>&1 >/dev/null); then
+        ERR_SUMMARY=$(printf '%s' "$INSPECT_ERR" | tr '\n' ' ' | sed 's/[[:space:]]\+/ /g')
+        MISSING_SERVICES+=("${svc} (${IMAGE_REF}) -> ${ERR_SUMMARY:-manifest inspect failed}")
     fi
 done
 if [ ${#MISSING_SERVICES[@]} -gt 0 ]; then
-    log_error "The following required image tag(s) are missing or inaccessible on Docker Hub:"
+    log_error "Failed to verify ${#MISSING_SERVICES[@]} image tag(s) in '${DOCKERHUB_REPO}' (tag: '${TAG}'):"
     for ms in "${MISSING_SERVICES[@]}"; do
         echo -e "  - ${RED}${ms}${NC}"
     done
-    log_error "Ensure Docker Hub login has access to private repo 'mark2technicalsolution/clouderp' and run GitHub Actions 'workflow_dispatch' with service='all' (or the missing service) before deploying."
+    log_error "Verify DOCKERHUB_USERNAME/DOCKERHUB_TOKEN have access to '${DOCKERHUB_REPO}' and run 'workflow_dispatch' with service='all' (or the missing service) if any tag is missing."
     exit 1
 fi
 
-log_info "All 10 service image tags verified. Pulling prebuilt images from Docker Hub (mark2technicalsolution/clouderp)..."
+log_info "All 10 service image tags verified in ${DOCKERHUB_REPO}. Pulling prebuilt images..."
 if ! $DOCKER_COMPOSE -f "$COMPOSE_FILE" --env-file "$ENV_FILE" pull; then
     log_error "Failed to pull Docker images for tag: ${TAG}. Verify 'docker login' credentials on this server."
     exit 1

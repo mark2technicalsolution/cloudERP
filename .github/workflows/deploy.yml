@@ -335,15 +335,23 @@ jobs:
             fi
 
             git checkout -f -B main "${{ github.sha }}"
+            git reset --hard "${{ github.sha }}"
 
             chmod +x *.sh
 
             # Authenticate to private Docker Hub repository before pulling images
             if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
-              echo "Authenticating Docker CLI to private Docker Hub repository..."
-              printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin >/dev/null
+              echo "Authenticating Docker CLI as '$DOCKERHUB_USERNAME' for mark2technicalsolution/clouderp..."
+              if [ "$DOCKERHUB_USERNAME" != "mark2technicalsolution" ]; then
+                echo "WARNING: DOCKERHUB_USERNAME ('$DOCKERHUB_USERNAME') differs from target repository namespace 'mark2technicalsolution'."
+              fi
+              if ! printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin; then
+                echo "ERROR: Docker Hub login failed for '$DOCKERHUB_USERNAME'."
+                exit 1
+              fi
             else
-              echo "WARNING: DOCKERHUB_USERNAME or DOCKERHUB_TOKEN secret is not set; relying on cached server Docker credentials."
+              echo "ERROR: DOCKERHUB_USERNAME or DOCKERHUB_TOKEN secret is not set in GitHub Actions."
+              exit 1
             fi
 
             # Trigger deployment pulling prebuilt Docker Hub images
