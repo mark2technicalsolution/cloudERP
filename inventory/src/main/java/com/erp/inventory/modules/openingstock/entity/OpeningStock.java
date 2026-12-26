@@ -13,7 +13,9 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(name = "opening_stock")
+@Table(name = "opening_stock", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "company_id", "opening_stock_no" })
+})
 public class OpeningStock extends BaseEntity {
 
     @Id

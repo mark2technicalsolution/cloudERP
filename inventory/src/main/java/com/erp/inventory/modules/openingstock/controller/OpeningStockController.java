@@ -11,17 +11,30 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import com.erp.inventory.common.dto.request.ApiRequest;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/inventory/opening-stocks")
+@RequestMapping({"/api/inventory/opening-stocks", "/api/inventory/opening-stock"})
 @RequiredArgsConstructor
 public class OpeningStockController {
 
     private final OpeningStockService service;
+
+    @GetMapping("/next-number")
+    public ResponseEntity<ApiResponse<Map<String, String>>> getNextNumber(
+            @RequestParam(required = false) UUID warehouseId,
+            @RequestParam(required = false) LocalDate openingDate,
+            @RequestParam(required = false) UUID companyId) {
+        String nextNo = service.getNextDocumentNumber(warehouseId, openingDate, companyId);
+        return ResponseEntity.ok(ApiResponse.success(Map.of(
+                "openingStockNo", nextNo,
+                "documentNumber", nextNo)));
+    }
 
     @PostMapping
     public ResponseEntity<ApiResponse<OpeningStockResponse>> create(

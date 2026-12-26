@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Save, Plus, Trash2, PackageOpen, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Save, Plus, Trash2, PackageOpen, AlertCircle, Sparkles, Pencil } from 'lucide-react';
+import { openingStocksApi } from '../../../api/inventory/openingStocks';
 import SerialPicker from '../components/SerialPicker';
 import BatchPicker from '../components/BatchPicker';
 import { requiresBatch, requiresSerial } from '../stockEntry.js';
@@ -59,6 +60,46 @@ export default function OpeningStockDetails() {
   );
 
   const [errors, setErrors] = useState({});
+  const [isAutoNumber, setIsAutoNumber] = useState(true);
+  const [isFetchingNextNo, setIsFetchingNextNo] = useState(false);
+
+  const openingYear = useMemo(() => {
+    if (formData.openingDate && /^\d{4}/.test(formData.openingDate)) {
+      return formData.openingDate.slice(0, 4);
+    }
+    return String(new Date().getFullYear());
+  }, [formData.openingDate]);
+
+  useEffect(() => {
+    if (!isNew || !isAutoNumber) return;
+    let active = true;
+    setIsFetchingNextNo(true);
+    openingStocksApi
+      .getNextNumber({
+        warehouseId: formData.warehouseId || undefined,
+        openingDate: formData.openingDate || undefined,
+      })
+      .then((res) => {
+        if (!active) return;
+        const nextNo = res?.openingStockNo || res?.documentNumber;
+        if (nextNo) {
+          setFormData((prev) => ({ ...prev, openingStockNo: nextNo }));
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setFormData((prev) => ({
+          ...prev,
+          openingStockNo: prev.openingStockNo || `OS-${openingYear}-001`,
+        }));
+      })
+      .finally(() => {
+        if (active) setIsFetchingNextNo(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isNew, isAutoNumber, openingYear, formData.warehouseId]);
 
   useEffect(() => {
     if (openingStock && !isNew) {
@@ -164,7 +205,9 @@ export default function OpeningStockDetails() {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.openingStockNo?.trim()) newErrors.openingStockNo = 'Document No is required';
+    if (!(isNew && isAutoNumber) && !formData.openingStockNo?.trim()) {
+      newErrors.openingStockNo = 'Document No is required';
+    }
     if (!formData.warehouseId?.trim()) newErrors.warehouseId = 'Warehouse is required';
     if (!formData.openingDate) newErrors.openingDate = 'Date is required';
 
@@ -206,7 +249,8 @@ export default function OpeningStockDetails() {
 
     try {
       const payload = {
-        openingStockNo: formData.openingStockNo,
+        openingStockNo: formData.openingStockNo?.trim() || undefined,
+        autoGenerateNo: Boolean(isNew && isAutoNumber),
         openingDate: formData.openingDate,
         warehouseId: formData.warehouseId,
         status: formData.status || 'DRAFT',
@@ -234,6 +278,9 @@ export default function OpeningStockDetails() {
       if (backendData && typeof backendData === 'object') {
         const details = Object.values(backendData).filter(Boolean).join(', ');
         if (details) errMsg = details;
+      }
+      if (error?.response?.status === 409 || String(errMsg).toLowerCase().includes('duplicate')) {
+        setErrors((prev) => ({ ...prev, openingStockNo: errMsg }));
       }
       dispatch(addAlert({ type: 'error', message: errMsg }));
     }
@@ -285,16 +332,49 @@ export default function OpeningStockDetails() {
           <div className="lg:col-span-4 space-y-4">
             <Card title="Document Details" bodyClassName="space-y-4">
               <div>
-                <label className="text-[11px] font-semibold text-[var(--color-text-secondary)] mb-1.5 block">
-                  Document Number <span className="text-rose-500">*</span>
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-[11px] font-semibold text-[var(--color-text-secondary)] flex items-center gap-1.5">
+                    <span>Document Number <span className="text-rose-500">*</span></span>
+                    {isNew && isAutoNumber && (
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                        <Sparkles size={10} />
+                        Auto
+                      </span>
+                    )}
+                  </label>
+                  {isNew && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsAutoNumber((prev) => !prev);
+                        if (errors.openingStockNo) {
+                          setErrors((prev) => ({ ...prev, openingStockNo: null }));
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--color-primary)] hover:underline"
+                    >
+                      {isAutoNumber ? (
+                        <>
+                          <Pencil size={11} />
+                          <span>Edit</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles size={11} />
+                          <span>Auto</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
                 <input
                   type="text"
                   name="openingStockNo"
                   value={formData.openingStockNo}
                   onChange={handleChange}
-                  placeholder="e.g. OS-2026-001"
-                  className={`${inputCls} ${errors.openingStockNo ? 'border-rose-400 focus:border-rose-500' : ''}`}
+                  readOnly={isNew && isAutoNumber}
+                  placeholder={isFetchingNextNo ? 'Generating...' : 'e.g. OS-2026-001'}
+                  className={`${inputCls} ${isNew && isAutoNumber ? 'bg-zinc-50 dark:bg-[#1D212C] text-zinc-700 cursor-default' : ''} ${errors.openingStockNo ? 'border-rose-400 focus:border-rose-500' : ''}`}
                 />
                 {errors.openingStockNo && (
                   <p className="text-[11px] text-rose-500 mt-1 font-medium">{errors.openingStockNo}</p>

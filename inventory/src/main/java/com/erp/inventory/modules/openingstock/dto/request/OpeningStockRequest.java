@@ -1,7 +1,6 @@
 package com.erp.inventory.modules.openingstock.dto.request;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -13,9 +12,9 @@ import java.util.UUID;
 
 @Data
 public class OpeningStockRequest {
-    @NotBlank(message = "openingStockNo is required")
     @Size(max = 255, message = "openingStockNo must not exceed 255 characters")
     private String openingStockNo;
+    private Boolean autoGenerateNo;
     private LocalDate openingDate;
     @NotNull(message = "warehouseId is required")
     private UUID warehouseId;

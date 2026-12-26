@@ -9,6 +9,7 @@ import com.erp.inventory.modules.openingstock.dto.request.OpeningStockFilterRequ
 import com.erp.inventory.modules.openingstock.dto.response.OpeningStockResponse;
 import com.erp.inventory.modules.openingstock.entity.OpeningStock;
 import com.erp.inventory.modules.openingstock.entity.OpeningStockLine;
+import com.erp.inventory.modules.openingstock.service.OpeningStockNumberGeneratorService;
 import com.erp.inventory.modules.openingstock.service.OpeningStockService;
 import com.erp.inventory.modules.openingstock.mapper.OpeningStockMapper;
 import com.erp.inventory.modules.openingstock.repository.OpeningStockRepository;
@@ -66,20 +67,48 @@ public class OpeningStockServiceImpl implements OpeningStockService {
     private final WarehouseLocationRepository warehouseLocationRepository;
     private final com.erp.inventory.modules.period.service.InventoryPeriodService inventoryPeriodService;
 
+    @Autowired(required = false)
+    private OpeningStockNumberGeneratorService numberGeneratorService;
+
+    @Override
+    @Transactional(readOnly = true)
+    public String getNextDocumentNumber(UUID warehouseId, java.time.LocalDate openingDate, UUID companyId) {
+        UUID company = TenantUtils.resolveCompanyIdForQuery(companyId);
+        if (numberGeneratorService == null) {
+            int year = (openingDate != null ? openingDate : java.time.LocalDate.now()).getYear();
+            return String.format("OS-%04d-%03d", year, 1);
+        }
+        return numberGeneratorService.previewNextNumber(company, openingDate);
+    }
+
     @Override
     public OpeningStockResponse create(OpeningStockRequest request, UUID companyId) {
         UUID company = TenantUtils.resolveCompanyId(companyId);
         log.info("Initiating OpeningStock creation for company: {}", company);
 
         validateRequest(request);
-        inventoryPeriodService.validateTransactionDate(request.getOpeningDate() != null ? request.getOpeningDate() : java.time.LocalDate.now(), company);
+        java.time.LocalDate effectiveDate = request.getOpeningDate() != null ? request.getOpeningDate() : java.time.LocalDate.now();
+        inventoryPeriodService.validateTransactionDate(effectiveDate, company);
 
         warehouseRepository.findByIdAndCompanyId(request.getWarehouseId(), company)
                 .orElseThrow(() -> new BusinessValidationException(
                         "Warehouse not found with id: " + request.getWarehouseId()));
 
-        if (repository.existsByOpeningStockNoAndCompanyId(request.getOpeningStockNo(), company)) {
-            throw new ConflictException("Duplicate openingStockNo: " + request.getOpeningStockNo());
+        String resolvedNo;
+        boolean shouldAutoGenerate = Boolean.TRUE.equals(request.getAutoGenerateNo())
+                || request.getOpeningStockNo() == null
+                || request.getOpeningStockNo().isBlank();
+        if (shouldAutoGenerate) {
+            if (numberGeneratorService != null) {
+                resolvedNo = numberGeneratorService.nextNumber(company, effectiveDate);
+            } else {
+                resolvedNo = String.format("OS-%04d-%03d", effectiveDate.getYear(), 1);
+            }
+        } else {
+            resolvedNo = request.getOpeningStockNo().trim();
+            if (repository.existsByOpeningStockNoAndCompanyId(resolvedNo, company)) {
+                throw new ConflictException("Duplicate openingStockNo: " + resolvedNo);
+            }
         }
 
         UUID authenticatedUserId = CurrentUserContext.getUserId();
@@ -98,6 +127,7 @@ public class OpeningStockServiceImpl implements OpeningStockService {
 
         // 1. Save OpeningStock (server-derived approval attribution)
         OpeningStock entity = mapper.toEntity(request);
+        entity.setOpeningStockNo(resolvedNo);
         entity.setCompanyId(company);
         entity.setStatus(requestedStatus);
         if ("APPROVED".equals(requestedStatus)) {
@@ -107,7 +137,11 @@ public class OpeningStockServiceImpl implements OpeningStockService {
             entity.setApprovedBy(null);
             entity.setApprovedAt(null);
         }
-        entity = repository.save(entity);
+        try {
+            entity = repository.saveAndFlush(entity);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new ConflictException("Duplicate openingStockNo: " + resolvedNo);
+        }
 
         // 2. Validate and save OpeningStockLines
         List<OpeningStockLine> savedLines = new ArrayList<>();
