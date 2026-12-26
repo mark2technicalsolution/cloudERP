@@ -1130,52 +1130,60 @@ export default function OrgRolesView({ organization, companies = [] }) {
                       }
                       setSelectedRoleId(role.id);
                     }}
-                    className={`w-full text-left p-3 rounded-lg border transition-colors ${isSelected
-                        ? 'bg-blue-50/50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/40 ring-1 ring-blue-500/10'
-                        : 'bg-white dark:bg-[#161922] border-zinc-100 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50 dark:hover:bg-[#1D212C]'
+                    className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${isSelected
+                        ? 'bg-[var(--color-primary-light)]/50 border-[var(--color-primary)]/40 ring-1 ring-[var(--color-primary)]/15 shadow-2xs'
+                        : 'bg-white dark:bg-[#161922] border-zinc-200/80 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-zinc-600 hover:bg-zinc-50/80 dark:hover:bg-[#1D212C]'
                       }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex gap-3 min-w-0">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
                         <div
-                          className={`mt-0.5 p-1.5 rounded-md shrink-0 ${isSelected
-                              ? 'bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400'
-                              : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 self-start transition-colors ${isSelected
+                              ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border border-[var(--color-primary)]/20'
+                              : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200/60 dark:border-zinc-700/60'
                             }`}
                         >
-                          <Users size={16} />
+                          <Users size={15} />
                         </div>
-                        <div className="min-w-0">
-                          <div className="font-bold text-sm text-zinc-900 dark:text-zinc-100 tracking-tight truncate">
-                            {role.name}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100 tracking-tight truncate">
+                              {role.name}
+                            </span>
+                            {role.status ? (
+                              <span className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-500/30">
+                                <CheckCircle2 size={10} /> Active
+                              </span>
+                            ) : (
+                              <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
+                                Inactive
+                              </span>
+                            )}
                           </div>
                           {role.description && (
                             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">
                               {role.description}
                             </p>
                           )}
-                          <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1 flex flex-wrap items-center gap-1.5">
-                            <span>{role.isSystem ? 'System Role' : 'Custom Role'}</span>
-                            <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600"></span>
-                            <span>{permCount} perms</span>
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            <span className="whitespace-nowrap font-medium text-zinc-600 dark:text-zinc-300">
+                              {role.isSystem ? 'System' : 'Custom'}
+                            </span>
+                            <span className="text-zinc-300 dark:text-zinc-600">·</span>
+                            <span className="whitespace-nowrap tabular-nums">
+                              {permCount} {permCount === 1 ? 'perm' : 'perms'}
+                            </span>
                             {role.appliedCompaniesCount !== undefined && (
                               <>
-                                <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600"></span>
-                                <span>{role.appliedCompaniesCount} comps</span>
+                                <span className="text-zinc-300 dark:text-zinc-600">·</span>
+                                <span className="whitespace-nowrap tabular-nums">
+                                  {role.appliedCompaniesCount} {role.appliedCompaniesCount === 1 ? 'company' : 'companies'}
+                                </span>
                               </>
                             )}
                           </div>
                         </div>
                       </div>
-                      {role.status ? (
-                        <span className="shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-500/30">
-                          <CheckCircle2 size={10} /> Active
-                        </span>
-                      ) : (
-                        <span className="shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
-                          Inactive
-                        </span>
-                      )}
                     </div>
                   </button>
                 );
@@ -1207,24 +1215,30 @@ export default function OrgRolesView({ organization, companies = [] }) {
                         {selectedRoleData.isSystem ? 'System Role' : 'Custom Role'}
                       </span>
                     </div>
-                    <div className="text-sm text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-2">
-                      <span>{selectedRoleData.isSystem ? 'System Template' : 'Organization Role Template'}</span>
-                      <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600"></span>
-                      <span>{selectedPerms.size} configured permissions</span>
-                      <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600"></span>
-                      <span>Deployed to {selectedRoleData.appliedCompaniesCount ?? 0} companies</span>
-                      {Array.isArray(selectedRoleData.appliedCompanies) && selectedRoleData.appliedCompanies.length > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-800/60 font-medium">
-                          ({selectedRoleData.appliedCompanies.map((c) => c.companyName || c.companyCode || 'Company').join(', ')})
-                        </span>
-                      )}
-                      {selectedRoleData.description && (
-                        <>
-                          <span className="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-600"></span>
-                          <span className="text-zinc-600 dark:text-zinc-300">{selectedRoleData.description}</span>
-                        </>
-                      )}
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="whitespace-nowrap">{selectedRoleData.isSystem ? 'System Template' : 'Organization Role Template'}</span>
+                      <span className="text-zinc-300 dark:text-zinc-600">·</span>
+                      <span className="whitespace-nowrap tabular-nums">{selectedPerms.size} configured permissions</span>
+                      <span className="text-zinc-300 dark:text-zinc-600">·</span>
+                      <span className="whitespace-nowrap tabular-nums">Deployed to {selectedRoleData.appliedCompaniesCount ?? 0} {(selectedRoleData.appliedCompaniesCount ?? 0) === 1 ? 'company' : 'companies'}</span>
                     </div>
+                    {Array.isArray(selectedRoleData.appliedCompanies) && selectedRoleData.appliedCompanies.length > 0 && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {selectedRoleData.appliedCompanies.map((c, idx) => (
+                          <span
+                            key={c.companyId || c.id || idx}
+                            className="inline-flex items-center text-[11px] px-2 py-0.5 rounded-md bg-[var(--color-primary-light)]/60 text-[var(--color-primary)] border border-[var(--color-primary)]/20 font-medium"
+                          >
+                            {c.companyName || c.companyCode || 'Company'}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {selectedRoleData.description && (
+                      <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                        {selectedRoleData.description}
+                      </p>
+                    )}
                   </div>
 
                   {/* Actions Toolbar */}
