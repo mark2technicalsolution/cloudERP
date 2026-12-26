@@ -16,7 +16,7 @@ import {
   useProductList,
 } from '../../../api/inventory';
 import { useWarehouseLocationList } from '../../../api/inventory/hooks/useWarehouseLocation';
-import useUrlFilters from '../../../hooks/useUrlFilters';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
 import PageHeader from '../../../components/common/PageHeader';
 import { Card } from '../../../components/common/Card';
@@ -32,10 +32,13 @@ const cellInputCls =
 
 export default function OpeningStockDetails() {
   const zone = useSelector(selectBusinessZone);
-  const { id } = useParams();
+  const activeCompanyId = useSelector(
+    (state) => state.auth?.currentCompany?.id || state.company?.currentCompany?.id || state.company?.activeCompanyId || null
+  );
+  const { id, companyId: routeCompanyId } = useParams();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { prefix } = useUrlFilters();
+  const { buildPath } = useRoutePath();
 
   const isNew = id === 'new';
 
@@ -268,9 +271,13 @@ export default function OpeningStockDetails() {
       };
 
       if (isNew) {
-        await createMutation.mutateAsync(payload);
+        const created = await createMutation.mutateAsync(payload);
         dispatch(addAlert({ type: 'success', message: 'Opening Stock created successfully' }));
-        navigate(`${prefix}inventory/opening-stocks`);
+        const resolvedCompanyId = routeCompanyId || created?.companyId || created?.data?.companyId || activeCompanyId;
+        const targetPath = resolvedCompanyId
+          ? `/company/${resolvedCompanyId}/inventory/opening-stocks`
+          : buildPath('/inventory/opening-stocks');
+        navigate(targetPath || '/inventory/opening-stocks', { replace: true });
       }
     } catch (error) {
       const backendData = error?.response?.data?.data;
