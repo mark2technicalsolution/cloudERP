@@ -94,7 +94,9 @@ public class InventoryCostLayerServiceImpl implements InventoryCostLayerService 
         var product = productRepository.findByIdAndCompanyId(line.getProductId(), company)
                 .orElseThrow(() -> new BusinessValidationException("Product not found"));
 
-        if (com.erp.inventory.modules.product.enums.TrackingType.BATCH.equals(product.getTrackingType()) && line.getBatchId() == null) {
+        if ((com.erp.inventory.modules.product.enums.TrackingType.BATCH.equals(product.getTrackingType())
+                || com.erp.inventory.modules.product.enums.TrackingType.BATCH_AND_SERIAL.equals(product.getTrackingType()))
+                && line.getBatchId() == null) {
             throw new BusinessValidationException("Batch ID is required for BATCH tracked products");
         }
 
@@ -174,7 +176,9 @@ public class InventoryCostLayerServiceImpl implements InventoryCostLayerService 
         var product = productRepository.findByIdAndCompanyId(line.getProductId(), company)
                 .orElseThrow(() -> new BusinessValidationException("Product not found"));
 
-        if (com.erp.inventory.modules.product.enums.TrackingType.BATCH.equals(product.getTrackingType()) && line.getBatchId() == null) {
+        if ((com.erp.inventory.modules.product.enums.TrackingType.BATCH.equals(product.getTrackingType())
+                || com.erp.inventory.modules.product.enums.TrackingType.BATCH_AND_SERIAL.equals(product.getTrackingType()))
+                && line.getBatchId() == null) {
             throw new BusinessValidationException("Batch ID is required for BATCH tracked products");
         }
 

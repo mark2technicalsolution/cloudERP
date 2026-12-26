@@ -133,7 +133,9 @@ public class OpeningStockServiceImpl implements OpeningStockService {
                 throw new BusinessValidationException("Warehouse location does not belong to the selected warehouse");
             }
 
-            if (TrackingType.BATCH.equals(product.getTrackingType()) && lineReq.getBatchId() == null) {
+            if ((TrackingType.BATCH.equals(product.getTrackingType())
+                    || TrackingType.BATCH_AND_SERIAL.equals(product.getTrackingType()))
+                    && lineReq.getBatchId() == null) {
                 throw new BusinessValidationException("Batch is required for product: " + product.getId());
             }
 
@@ -144,7 +146,9 @@ public class OpeningStockServiceImpl implements OpeningStockService {
                     throw new BusinessValidationException("Batch does not belong to product: " + product.getId());
                 }
             }
-            if (TrackingType.SERIAL.equals(product.getTrackingType()) && lineReq.getSerialId() == null) {
+            if ((TrackingType.SERIAL.equals(product.getTrackingType())
+                    || TrackingType.BATCH_AND_SERIAL.equals(product.getTrackingType()))
+                    && lineReq.getSerialId() == null) {
                 throw new BusinessValidationException("Serial is required for product: " + product.getId());
             }
             if (lineReq.getQuantity() == null || lineReq.getQuantity().compareTo(BigDecimal.ZERO) <= 0) {
