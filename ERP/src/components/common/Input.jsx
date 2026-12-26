@@ -1,4 +1,5 @@
 import React from 'react';
+import CustomDatePicker from './CustomDatePicker';
 
 /**
  * Standard Input component.
@@ -46,6 +47,29 @@ const Input = React.forwardRef(function Input(
   const hasLeft = Boolean(LeftIcon);
   const hasRight = Boolean(RightIcon);
 
+  if (type === 'date' && !props.native) {
+    return (
+      <CustomDatePicker
+        name={props.name}
+        value={props.value || ''}
+        disabled={disabled}
+        required={props.required}
+        hasError={Boolean(error)}
+        minDate={props.min}
+        maxDate={props.max}
+        placeholder={props.placeholder || 'Select date...'}
+        size={size}
+        className={className}
+        onChange={(dateStr) => {
+          props.onChange?.({
+            target: { name: props.name, value: dateStr, type: 'date' },
+            currentTarget: { name: props.name, value: dateStr, type: 'date' },
+          });
+        }}
+      />
+    );
+  }
+
   return (
     <div className="relative flex items-center w-full">
       {hasLeft && (
@@ -58,10 +82,10 @@ const Input = React.forwardRef(function Input(
         ref={ref}
         type={type}
         disabled={disabled}
-        className={`w-full bg-white dark:bg-[#1D212C] rounded-lg border text-zinc-900 dark:text-[#E6E8EE] placeholder:text-zinc-400 dark:placeholder:text-[#6B7184] font-medium transition-colors duration-150 outline-none disabled:bg-zinc-50 dark:disabled:bg-[#161922] disabled:text-zinc-400 dark:disabled:text-[#6B7184] disabled:cursor-not-allowed ${
+        className={`w-full bg-[var(--color-surface)] dark:bg-[#1D212C] rounded-lg border text-[var(--color-text-primary)] dark:text-[#E6E8EE] placeholder:text-[var(--color-text-muted)] dark:placeholder:text-[#6B7184] font-medium transition-colors duration-150 outline-none disabled:bg-[var(--color-surface-2)] dark:disabled:bg-[#161922] disabled:text-[var(--color-text-muted)] dark:disabled:text-[#6B7184] disabled:cursor-not-allowed ${
           error
             ? 'border-rose-400 dark:border-[#F0616D] focus:border-rose-500 dark:focus:border-[#F0616D] focus:ring-2 focus:ring-rose-500/10 dark:focus:ring-[#F0616D]/20'
-            : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154] focus:border-zinc-400 dark:focus:border-[#4C8DFF] focus:ring-2 focus:ring-zinc-900/5 dark:focus:ring-[#4C8DFF]/20'
+            : 'border-[var(--color-border)] dark:border-[#2A2F3D] hover:border-[var(--color-border-hover)] dark:hover:border-[#3A4154] focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15'
         } ${sizeClasses[size] || sizeClasses.md} ${
           hasLeft ? 'pl-8' : ''
         } ${hasRight ? 'pr-8' : ''} ${className}`}

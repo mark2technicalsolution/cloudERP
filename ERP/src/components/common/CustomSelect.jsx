@@ -572,9 +572,9 @@ const CustomSelect = React.forwardRef(({
             if (!disabled) setIsOpen(!isOpen);
           }}
           className={`flex items-center justify-between transition-colors duration-150 select-none text-left shadow-2xs ${resolvedButtonClass}
-            ${isOpen ? 'border-zinc-900 dark:border-[#4C8DFF] ring-2 ring-zinc-900/10 dark:ring-[#4C8DFF]/20' : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154]'}
+            ${isOpen ? 'border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/15' : 'border-[var(--color-border)] dark:border-[#2A2F3D] hover:border-[var(--color-border-hover)] dark:hover:border-[#3A4154]'}
             ${error ? '!border-red-400 !ring-red-500/10' : ''}
-            ${disabled ? '!bg-zinc-50 dark:!bg-[#161922] !text-zinc-400 dark:!text-[#6B7184] cursor-not-allowed shadow-none !border-zinc-200 dark:!border-[#2A2F3D]' : 'cursor-pointer'}
+            ${disabled ? '!bg-[var(--color-surface-2)] dark:!bg-[#161922] !text-[var(--color-text-muted)] dark:!text-[#6B7184] cursor-not-allowed shadow-none !border-[var(--color-border)] dark:!border-[#2A2F3D]' : 'cursor-pointer'}
           `}
           {...restProps}
         >
@@ -716,10 +716,10 @@ const CustomSelect = React.forwardRef(({
                       ${isDisabled
                         ? 'opacity-40 cursor-not-allowed text-zinc-400 dark:text-[#6B7184] bg-transparent'
                         : isSelected
-                        ? 'bg-[var(--color-surface-2)] dark:bg-[#4C8DFF]/15 text-[var(--color-text-primary)] dark:text-[#4C8DFF] font-semibold'
+                        ? 'bg-[var(--color-primary-light)]/70 text-[var(--color-primary)] font-semibold'
                         : isFocused
-                        ? 'bg-zinc-100 dark:bg-[#222736] text-zinc-900 dark:text-[#E6E8EE] ring-1 ring-zinc-200 dark:ring-[#2A2F3D]'
-                        : 'text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100/80 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE]'}
+                        ? 'bg-[var(--color-surface-2)] dark:bg-[#222736] text-[var(--color-text-primary)] dark:text-[#E6E8EE]'
+                        : 'text-[var(--color-text-secondary)] dark:text-[#E6E8EE] hover:bg-[var(--color-surface-2)] dark:hover:bg-[#222736] hover:text-[var(--color-text-primary)] dark:hover:text-[#E6E8EE]'}
                     `}
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1 pr-1">
@@ -741,7 +741,7 @@ const CustomSelect = React.forwardRef(({
                         </span>
                       )}
                       {isSelected && (
-                        <Check size={14} className="text-[#2E3D28] dark:text-[#4C8DFF] font-bold shrink-0" strokeWidth={2.5} />
+                        <Check size={14} className="text-[var(--color-primary)] font-bold shrink-0" strokeWidth={2.5} />
                       )}
                     </div>
                   </button>

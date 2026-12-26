@@ -75,9 +75,13 @@ export default function CustomDatePicker({
   placeholder = 'Select date...',
   required = false,
   hasError = false,
+  disabled = false,
   minDate,
+  maxDate,
+  name,
   className = '',
   compact = false,
+  size = 'md',
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef(null);
@@ -170,7 +174,10 @@ export default function CustomDatePicker({
   };
 
   const handleSelectDay = (cell) => {
-    onChange(cell.dateString);
+    if (disabled) return;
+    if (minDate && cell.dateString < minDate) return;
+    if (maxDate && cell.dateString > maxDate) return;
+    onChange?.(cell.dateString);
     setIsOpen(false);
   };
 
@@ -195,15 +202,18 @@ export default function CustomDatePicker({
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full bg-white dark:bg-[#1D212C] border rounded-lg text-left flex items-center justify-between transition-colors cursor-pointer font-mono ${
-          compact ? 'h-8 px-2 text-[11px]' : 'h-8 px-2.5 text-xs'
+        disabled={disabled}
+        onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        className={`w-full bg-[var(--color-surface)] dark:bg-[#1D212C] border rounded-lg text-left flex items-center justify-between transition-colors font-mono disabled:opacity-60 disabled:cursor-not-allowed ${
+          compact || size === 'sm' ? 'h-7 px-2 text-xs' : size === 'lg' ? 'h-9 px-3.5 text-sm' : 'h-8 px-3 text-xs'
+        } ${
+          disabled ? '' : 'cursor-pointer'
         } ${
           hasError
             ? 'border-rose-400 bg-rose-50/20 dark:bg-rose-950/20'
             : isOpen
-            ? 'border-zinc-900 dark:border-[#4C8DFF] ring-2 ring-zinc-900/10 dark:ring-[#4C8DFF]/20'
-            : 'border-zinc-200 dark:border-[#2A2F3D] hover:border-zinc-300 dark:hover:border-[#3A4154]'
+            ? 'border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/15'
+            : 'border-[var(--color-border)] dark:border-[#2A2F3D] hover:border-[var(--color-border-hover)] dark:hover:border-[#3A4154]'
         }`}
       >
         <span className={value ? 'font-medium text-zinc-900 dark:text-[#E6E8EE]' : 'text-zinc-400 dark:text-[#6B7184] font-sans'}>
@@ -222,7 +232,7 @@ export default function CustomDatePicker({
             width: '264px',
             zIndex: 99999,
           }}
-          className="bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-2xl shadow-sm p-3 flex flex-col select-none animate-in fade-in zoom-in-95 duration-100 ring-1 ring-black/5 dark:ring-white/5"
+          className="bg-[var(--color-surface)] dark:bg-[#161922] border border-[var(--color-border)] dark:border-[#2A2F3D] rounded-xl shadow-xl dark:shadow-2xl p-3 flex flex-col select-none animate-in fade-in zoom-in-95 duration-100 ring-1 ring-black/5 dark:ring-white/5"
         >
           {/* Header navigation */}
           <div className="flex items-center justify-between pb-2 mb-1.5 border-b border-zinc-100 dark:border-[#2A2F3D]">
@@ -261,21 +271,34 @@ export default function CustomDatePicker({
             {cells.map((cell) => {
               const isSelected = cell.dateString === value;
               const isToday = cell.dateString === todayStr;
+              const isOutOfRange =
+                (minDate && cell.dateString < minDate) ||
+                (maxDate && cell.dateString > maxDate);
 
               return (
                 <button
                   type="button"
                   key={cell.dateString}
+                  disabled={isOutOfRange}
                   onClick={() => handleSelectDay(cell)}
-                  className={`h-7 w-7 flex items-center justify-center mx-auto text-[11px] rounded-lg transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'bg-zinc-900 dark:bg-[#4C8DFF] text-white dark:text-white font-bold shadow-xs'
+                  className={`h-8 w-8 flex items-center justify-center mx-auto text-xs rounded-lg transition-colors ${
+                    isOutOfRange
+                      ? 'opacity-30 cursor-not-allowed text-[var(--color-text-muted)]'
+                      : isSelected
+                      ? 'text-white font-bold shadow-xs cursor-pointer'
                       : isToday
-                      ? 'border border-zinc-900 dark:border-[#4C8DFF] text-zinc-900 dark:text-[#4C8DFF] font-bold hover:bg-zinc-100 dark:hover:bg-[#222736]'
+                      ? 'font-bold hover:bg-[var(--color-surface-2)] dark:hover:bg-[#222736] cursor-pointer'
                       : cell.isCurrentMonth
-                      ? 'text-zinc-800 dark:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#222736] font-medium'
-                      : 'text-zinc-300 dark:text-[#6B7184] hover:bg-zinc-50 dark:hover:bg-[#1D212C]'
+                      ? 'text-[var(--color-text-primary)] dark:text-[#E6E8EE] hover:bg-[var(--color-surface-2)] dark:hover:bg-[#222736] font-medium cursor-pointer'
+                      : 'text-zinc-300 dark:text-[#6B7184] hover:bg-[var(--color-surface-2)]/60 dark:hover:bg-[#1D212C] cursor-pointer'
                   }`}
+                  style={
+                    isSelected && !isOutOfRange
+                      ? { backgroundColor: 'var(--color-primary)' }
+                      : isToday && !isOutOfRange
+                      ? { border: '1px solid var(--color-primary)', color: 'var(--color-primary)' }
+                      : undefined
+                  }
                 >
                   {cell.day}
                 </button>
