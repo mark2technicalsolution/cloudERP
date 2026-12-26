@@ -16,7 +16,22 @@ export default function ProfilePage() {
   const { data: ssoData, isLoading: ssoLoading } = useSsoGetMeQuery(undefined, { skip: !isSuperAdmin });
   const data = isSuperAdmin ? ssoData : getMeData;
   const loading = accountLoading || ssoLoading;
-  const roles = data?.roles || [];
+  const rawRoles = data?.roles || [];
+  const roles = useMemo(() => {
+    const map = new Map();
+    rawRoles.forEach((role) => {
+      const name = role?.name || role?.roleName || String(role || '');
+      const status = Boolean(role?.status);
+      const key = `${name.toUpperCase()}::${status}`;
+      const existing = map.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(key, { name, status, count: 1 });
+      }
+    });
+    return Array.from(map.values());
+  }, [rawRoles]);
   const portalAccess = data?.portalAccess || [];
   const sessions = data?.sessions || [];
 
@@ -66,12 +81,19 @@ export default function ProfilePage() {
   // Generate avatar initials
   const initials = (user.fullName || user.username || 'U').substring(0, 2).toUpperCase();
 
+  const displayFullName =
+    user.fullName ||
+    user.name ||
+    user.displayName ||
+    (user.firstName || user.lastName ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : null) ||
+    user.username;
+
   return (
-    <div className="bg-[var(--color-bg)] min-h-full">
+    <div className="flex flex-col h-full min-h-full bg-[var(--color-surface)]">
       <SettingsNavbar activeTab="my_account" />
-      <PageContainer maxWidth="w-full" className="gap-0">
+      <PageContainer maxWidth="w-full" className="gap-0 flex-1 flex flex-col min-h-0 p-0">
         {/* Compact Identity Header */}
-        <div className="flex items-center gap-3.5 bg-[var(--color-surface)] px-4 py-3 rounded-none border border-[var(--color-border)]">
+        <div className="flex items-center gap-3.5 bg-[var(--color-surface)] px-5 py-3.5 rounded-none border-b border-[var(--color-border)] shrink-0">
           <div className="h-11 w-11 rounded-full bg-[var(--color-primary)] flex items-center justify-center text-white text-base font-semibold shrink-0">
             {initials}
           </div>
@@ -89,53 +111,85 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 flex-1 min-h-0 items-stretch bg-[var(--color-surface)]">
           {/* Personal Information & Account */}
-          <div className="space-y-3 lg:col-span-1">
-            <DetailsSection title="Personal Information" icon={User}>
-              <KeyValueGrid
-                className="lg:grid-cols-1 xl:grid-cols-1 sm:grid-cols-2"
-                items={[
-                  { label: 'Full Name', value: user.fullName || user.name || user.displayName || (user.firstName || user.lastName ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : null) || user.username },
-                  { label: 'Username', value: user.username, mono: true },
-                  { label: 'Employee ID', value: user.empId, mono: true },
-                  { label: 'Email', value: user.email },
-                ]}
-              />
-            </DetailsSection>
+          <div className="flex flex-col lg:col-span-1 border-b lg:border-b-0 lg:border-r border-[var(--color-border)] min-w-0">
+            <div className="p-4 border-b border-[var(--color-border)]">
+              <div className="flex items-center gap-2 mb-3">
+                <User size={15} className="text-[var(--color-text-muted)]" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">Personal Information</h2>
+              </div>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                <div className="min-w-0">
+                  <dt className="text-[11px] font-medium text-[var(--color-text-muted)] mb-0.5">Full Name</dt>
+                  <dd className="font-semibold text-[var(--color-text-primary)] truncate" title={displayFullName || '-'}>{displayFullName || '-'}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-[11px] font-medium text-[var(--color-text-muted)] mb-0.5">Employee ID</dt>
+                  <dd className="font-mono font-semibold text-[var(--color-text-primary)] truncate" title={user.empId || '-'}>{user.empId || '-'}</dd>
+                </div>
+                <div className="col-span-2 min-w-0">
+                  <dt className="text-[11px] font-medium text-[var(--color-text-muted)] mb-0.5">Username</dt>
+                  <dd className="font-mono font-semibold text-[var(--color-text-primary)] truncate" title={user.username || '-'}>{user.username || '-'}</dd>
+                </div>
+                <div className="col-span-2 min-w-0">
+                  <dt className="text-[11px] font-medium text-[var(--color-text-muted)] mb-0.5">Email</dt>
+                  <dd className="font-semibold text-[var(--color-text-primary)] truncate" title={user.email || '-'}>{user.email || '-'}</dd>
+                </div>
+              </dl>
+            </div>
 
-            <DetailsSection title="Account Status" icon={Shield}>
+            <div className="p-4 border-b border-[var(--color-border)]">
+              <div className="flex items-center gap-2 mb-3">
+                <Shield size={15} className="text-[var(--color-text-muted)]" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">Account Status</h2>
+              </div>
               <div className="space-y-2">
-                <div className="flex justify-between items-center bg-[var(--color-surface-2)]/60 px-3 py-2 rounded-none border border-[var(--color-border)]">
+                <div className="flex justify-between items-center bg-[var(--color-surface-2)]/60 px-3 py-2 rounded-lg border border-[var(--color-border)]">
                   <span className="text-xs font-medium text-[var(--color-text-secondary)]">Email Verification</span>
                   {getStatusBadge(user.emailStatus, 'email')}
                 </div>
-                <div className="flex justify-between items-center bg-[var(--color-surface-2)]/60 px-3 py-2 rounded-none border border-[var(--color-border)]">
+                <div className="flex justify-between items-center bg-[var(--color-surface-2)]/60 px-3 py-2 rounded-lg border border-[var(--color-border)]">
                   <span className="text-xs font-medium text-[var(--color-text-secondary)]">Account Standing</span>
                   {getStatusBadge(user.accountStatus, 'account')}
                 </div>
               </div>
-            </DetailsSection>
+            </div>
 
-            <DetailsSection title="Assigned Roles" icon={Briefcase}>
+            <div className="p-4 flex-1">
+              <div className="flex items-center gap-2 mb-3">
+                <Briefcase size={15} className="text-[var(--color-text-muted)]" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">Assigned Roles</h2>
+              </div>
               <div className="space-y-2">
                 {roles.length === 0 ? (
                   <p className="text-xs text-[var(--color-text-muted)]">No roles assigned.</p>
                 ) : (
                   roles.map((role, idx) => (
-                    <div key={idx} className="flex justify-between items-center bg-[var(--color-surface-2)]/60 px-3 py-2 rounded-none border border-[var(--color-border)]">
-                      <span className="text-sm font-medium text-[var(--color-text-primary)]">{role.name}</span>
+                    <div key={`${role.name}-${idx}`} className="flex justify-between items-center gap-2 bg-[var(--color-surface-2)]/60 px-3 py-2 rounded-lg border border-[var(--color-border)]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-xs font-semibold text-[var(--color-text-primary)] truncate">{role.name}</span>
+                        {role.count > 1 && (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-primary-light)] text-[var(--color-primary)] tabular-nums shrink-0">
+                            &times;{role.count}
+                          </span>
+                        )}
+                      </div>
                       {getStatusBadge(role.status, 'boolean')}
                     </div>
                   ))
                 )}
               </div>
-            </DetailsSection>
+            </div>
           </div>
 
           {/* Portal Access & Sessions */}
-          <div className="space-y-3 lg:col-span-2">
-            <DetailsSection title="Portal Access" icon={Globe}>
+          <div className="flex flex-col lg:col-span-2 min-w-0">
+            <div className="p-4 border-b border-[var(--color-border)]">
+              <div className="flex items-center gap-2 mb-3">
+                <Globe size={15} className="text-[var(--color-text-muted)]" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">Portal Access</h2>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {portalAccess.length === 0 ? (
                   <p className="text-xs text-[var(--color-text-muted)] col-span-2">No portal access granted.</p>
@@ -167,48 +221,52 @@ export default function ProfilePage() {
                   ))
                 )}
               </div>
-            </DetailsSection>
+            </div>
 
-            <DetailsSection title="Active Sessions" icon={Monitor} noPadding>
-              <div className="erp-table-container">
+            <div className="flex-1 flex flex-col">
+              <div className="flex items-center gap-2 px-4 py-3 border-b border-[var(--color-border)]">
+                <Monitor size={15} className="text-[var(--color-text-muted)]" />
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--color-text-primary)]">Active Sessions</h2>
+              </div>
+              <div className="w-full overflow-x-auto flex-1">
                 <table className="min-w-full divide-y divide-[var(--color-border)]">
                   <thead className="bg-[var(--color-surface-2)]/60">
                     <tr>
-                      <th className="px-4 py-2 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Status</th>
-                      <th className="px-4 py-2 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Module / Username</th>
-                      <th className="px-4 py-2 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">IP / Browser</th>
-                      <th className="px-4 py-2 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Login Time</th>
-                      <th className="px-4 py-2 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Expires</th>
+                      <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Status</th>
+                      <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Module / Username</th>
+                      <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">IP / Browser</th>
+                      <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Login Time</th>
+                      <th className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider">Expires</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--color-border)]">
                     {sessions.length === 0 ? (
                       <tr>
-                        <td colSpan="5" className="px-4 py-6 text-center text-xs text-[var(--color-text-muted)]">No active sessions</td>
+                        <td colSpan="5" className="px-4 py-10 text-center text-xs text-[var(--color-text-muted)]">No active sessions</td>
                       </tr>
                     ) : (
                       sessions.map((session, idx) => {
                         const status = getSessionStatusLabel(session.accessTokenValidTill);
                         return (
                           <tr key={idx} className={`${getSessionRowClass(session.accessTokenValidTill)} hover:bg-[var(--color-surface-2)]/40 transition-colors`}>
-                            <td className="px-4 py-2 whitespace-nowrap">
+                            <td className="px-4 py-2.5 whitespace-nowrap">
                               <div className="flex items-center gap-1.5">
                                 {status.icon}
                                 <span className="text-xs font-medium text-[var(--color-text-primary)]">{status.label}</span>
                               </div>
                             </td>
-                            <td className="px-4 py-2 whitespace-nowrap">
+                            <td className="px-4 py-2.5 whitespace-nowrap">
                               <div className="text-sm font-medium text-[var(--color-text-primary)]">{session.moduleName || '-'}</div>
                               <div className="text-[11px] text-[var(--color-text-muted)]">{session.username}</div>
                             </td>
-                            <td className="px-4 py-2 whitespace-nowrap">
+                            <td className="px-4 py-2.5 whitespace-nowrap">
                               <div className="text-sm text-[var(--color-text-primary)]">{session.ipAddress || '-'}</div>
                               <div className="text-[11px] text-[var(--color-text-muted)] truncate max-w-[150px]" title={session.userAgent}>{session.userAgent || '-'}</div>
                             </td>
-                            <td className="px-4 py-2 whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+                            <td className="px-4 py-2.5 whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
                               {session.createdAt ? formatDate(session.createdAt) : '-'}
                             </td>
-                            <td className="px-4 py-2 whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
+                            <td className="px-4 py-2.5 whitespace-nowrap text-xs text-[var(--color-text-secondary)]">
                               {session.accessTokenValidTill ? formatDate(session.accessTokenValidTill) : '-'}
                             </td>
                           </tr>
@@ -218,7 +276,7 @@ export default function ProfilePage() {
                   </tbody>
                 </table>
               </div>
-            </DetailsSection>
+            </div>
           </div>
         </div>
       </PageContainer>
