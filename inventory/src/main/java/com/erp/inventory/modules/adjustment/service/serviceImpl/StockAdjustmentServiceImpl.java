@@ -82,11 +82,13 @@ public class StockAdjustmentServiceImpl implements StockAdjustmentService {
                 request.getAdjustmentDate() != null ? request.getAdjustmentDate().toLocalDate() : java.time.LocalDate.now(),
                 company);
 
-        if (request.getAdjustmentNo() != null && !request.getAdjustmentNo().trim().isEmpty()) {
-            if (repository.existsByCompanyIdAndAdjustmentNo(company, request.getAdjustmentNo())) {
-                throw new BusinessValidationException(
-                        "Duplicate adjustment request: A stock adjustment with this number already exists.");
-            }
+        String resolvedAdjustmentNo = request.getAdjustmentNo() != null ? request.getAdjustmentNo().trim() : "";
+        if (resolvedAdjustmentNo.isEmpty()) {
+            resolvedAdjustmentNo = generateAdjustmentNo(company,
+                    request.getAdjustmentDate() != null ? request.getAdjustmentDate().toLocalDate() : java.time.LocalDate.now());
+        } else if (repository.existsByCompanyIdAndAdjustmentNo(company, resolvedAdjustmentNo)) {
+            throw new BusinessValidationException(
+                    "Duplicate adjustment request: A stock adjustment with this number already exists.");
         }
 
         Warehouse warehouse = warehouseRepository.findByIdAndCompanyId(request.getWarehouseId(), company)
@@ -108,6 +110,7 @@ public class StockAdjustmentServiceImpl implements StockAdjustmentService {
 
         // Create adjustment header
         StockAdjustment adjustment = mapper.toEntity(request);
+        adjustment.setAdjustmentNo(resolvedAdjustmentNo);
         adjustment.setCompanyId(company);
         adjustment.setStatus(isDraft ? request.getStatus().toUpperCase() : "APPROVED");
         adjustment.setApprovedAt(isDraft ? null : movementDate);
@@ -124,9 +127,16 @@ public class StockAdjustmentServiceImpl implements StockAdjustmentService {
                 throw new BusinessValidationException("Adjustment quantity must be greater than zero");
             }
 
-            if (!"INCREASE".equalsIgnoreCase(lineReq.getAdjustmentType()) && !"DECREASE".equalsIgnoreCase(lineReq.getAdjustmentType())) {
+            String rawType = lineReq.getAdjustmentType() != null ? lineReq.getAdjustmentType().trim().toUpperCase() : "";
+            if ("ADJUSTMENT_IN".equals(rawType)) {
+                rawType = "INCREASE";
+            } else if ("ADJUSTMENT_OUT".equals(rawType)) {
+                rawType = "DECREASE";
+            }
+            if (!"INCREASE".equals(rawType) && !"DECREASE".equals(rawType)) {
                 throw new BusinessValidationException("Invalid adjustment type: " + lineReq.getAdjustmentType());
             }
+            lineReq.setAdjustmentType(rawType);
 
             Product product = productRepository.findByIdAndCompanyId(lineReq.getProductId(), company)
                     .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
@@ -525,5 +535,17 @@ public class StockAdjustmentServiceImpl implements StockAdjustmentService {
         UUID company = TenantUtils.resolveCompanyIdForQuery(companyId);
         var spec = com.erp.inventory.modules.adjustment.repository.StockAdjustmentSpecification.getFilterSpecification(filter, company);
         return repository.findAll(spec, pageable).map(mapper::toResponse);
+    }
+
+    private String generateAdjustmentNo(UUID companyId, java.time.LocalDate date) {
+        int year = (date != null ? date : java.time.LocalDate.now()).getYear();
+        String prefix = String.format("ADJ-%04d-", year);
+        int seq = 1;
+        String candidate = prefix + String.format("%03d", seq);
+        while (repository.existsByCompanyIdAndAdjustmentNo(companyId, candidate)) {
+            seq++;
+            candidate = prefix + String.format("%03d", seq);
+        }
+        return candidate;
     }
 }

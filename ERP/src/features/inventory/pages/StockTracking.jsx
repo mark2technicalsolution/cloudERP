@@ -398,6 +398,7 @@ export default function StockTracking() {
           onClose={() => setAdjustment(null)}
           onSuccess={saved => {
             setAdjustment(null);
+            refetch();
             const status = saved?.status || 'Awaiting status';
             dispatch(addAlert({ type: 'success', message: 'Adjustment created · ' + status }));
             const id = saved?.id || saved?.stockAdjustmentId;

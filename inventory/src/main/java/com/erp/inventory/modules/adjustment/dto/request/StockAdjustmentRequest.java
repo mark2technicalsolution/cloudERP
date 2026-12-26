@@ -11,7 +11,6 @@ import jakarta.validation.constraints.Min;
 
 @Data
 public class StockAdjustmentRequest {
-    @NotBlank(message = "adjustmentNo is required")
     @Size(max = 255, message = "adjustmentNo must not exceed 255 characters")
     private String adjustmentNo;
     private LocalDateTime adjustmentDate;
@@ -24,9 +23,7 @@ public class StockAdjustmentRequest {
     private String reason;
     private String remarks;
     private String status;
-    @NotNull(message = "stockMovementId is required")
     private UUID stockMovementId;
-    @NotNull(message = "approvedBy is required")
     private UUID approvedBy;
     private LocalDateTime approvedAt;
     @NotNull(message = "lines are required")
