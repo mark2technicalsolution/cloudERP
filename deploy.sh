@@ -95,6 +95,10 @@ if grep -q "change_this_to_a_strong_database_password" "$ENV_FILE" 2>/dev/null; 
     log_warn "POSTGRES_PASSWORD is still set to placeholder in .env. Please update it!"
 fi
 
+# Preserve CI-injected Docker Hub credentials so .env cannot clobber GitHub Secrets
+CI_DOCKERHUB_USERNAME="${DOCKERHUB_USERNAME:-}"
+CI_DOCKERHUB_TOKEN="${DOCKERHUB_TOKEN:-}"
+
 # Load environment variables safely for script use (without shell evaluation/expansion of '$')
 while IFS= read -r line || [ -n "$line" ]; do
     # Trim leading whitespace
@@ -122,20 +126,29 @@ done < "$ENV_FILE"
 # Re-ensure TAG is preserved even if .env had a different one
 export TAG="${TARGET_TAG}"
 
-# 3. Docker Hub authentication (if credentials provided)
-log_info "Step 3/7: Authenticating with Docker Hub (if configured)..."
+# Restore CI-injected Docker Hub credentials if provided
+if [ -n "$CI_DOCKERHUB_USERNAME" ]; then
+    export DOCKERHUB_USERNAME="$CI_DOCKERHUB_USERNAME"
+fi
+if [ -n "$CI_DOCKERHUB_TOKEN" ]; then
+    export DOCKERHUB_TOKEN="$CI_DOCKERHUB_TOKEN"
+fi
+
+# 3. Docker Hub authentication (required before manifest inspection & pulling private images)
+log_info "Step 3/7: Authenticating with Docker Hub..."
 DOCKER_USER="${DOCKERHUB_USERNAME:-}"
 DOCKER_TOKEN="${DOCKERHUB_TOKEN:-}"
 
 if [ -n "$DOCKER_USER" ] && [ -n "$DOCKER_TOKEN" ]; then
     log_info "Logging in to Docker Hub as ${DOCKER_USER}..."
-    if echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin &> /dev/null; then
+    if printf '%s' "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin &> /dev/null; then
         log_success "Docker Hub authenticated successfully."
     else
-        log_warn "Docker Hub login failed. Proceeding with anonymous pull..."
+        log_error "Docker Hub authentication failed for user '${DOCKER_USER}'. Check DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets."
+        exit 1
     fi
 else
-    log_info "No Docker Hub credentials provided in environment; proceeding with public access / existing session."
+    log_warn "No Docker Hub credentials provided in environment; verifying existing Docker CLI session..."
 fi
 
 # 4. Save state for rollback
