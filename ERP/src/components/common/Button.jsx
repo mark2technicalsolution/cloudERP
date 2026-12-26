@@ -78,7 +78,7 @@ const Button = React.forwardRef(function Button(
       ) : (
         renderIcon(Icon)
       )}
-      {children && <span>{children}</span>}
+      {children && <span className="inline-flex items-center gap-1.5 whitespace-nowrap">{children}</span>}
       {!loading && renderIcon(IconRight)}
     </button>
   );

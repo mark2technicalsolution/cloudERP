@@ -36,7 +36,7 @@ export default function EmployeeProfile() {
   const employee = empRes?.data || empRes;
 
   return (
-    <div className="flex flex-col min-h-full bg-[var(--color-bg)]">
+    <div className="flex flex-col h-full bg-[var(--color-bg)] min-h-0">
       <PageHeader
         title={employee?.fullName ? `Employee: ${employee.fullName}` : 'Employee Profiles & Records'}
         description="View masked statutory details and manage personal profiles, emergency contacts, documents, and employment history."
@@ -50,7 +50,7 @@ export default function EmployeeProfile() {
 
       <ModuleTabs tabs={SUB_TABS} module="HR" activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <PageContainer maxWidth="w-full" className="gap-0">
+      <PageContainer maxWidth="w-full" className="gap-0 flex-1 flex flex-col min-h-0">
         {employee && (
           <DetailsSection title="Employee Summary" icon={UserCheck}>
             <KeyValueGrid

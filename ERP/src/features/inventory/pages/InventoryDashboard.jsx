@@ -212,7 +212,12 @@ export default function InventoryDashboard() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0">
+          <div className={`grid grid-cols-1 sm:grid-cols-2 ${
+            computedMetricCards.length === 1 ? 'lg:grid-cols-1' :
+            computedMetricCards.length === 2 ? 'lg:grid-cols-2' :
+            computedMetricCards.length === 3 ? 'lg:grid-cols-3' :
+            'lg:grid-cols-4'
+          } gap-0`}>
             {computedMetricCards.map((m, i) => (
               <MetricCard key={i} label={m.label} value={m.value} type={m.type} icon={m.icon} />
             ))}
@@ -258,7 +263,7 @@ export default function InventoryDashboard() {
 
         {/* Stock Registry + Barcode / QR Utility Split Layout */}
         {(canViewModule("inv_tracking") || canViewModule("inventory")) && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 flex-1 min-h-0 items-stretch">
             {/* Stock Registry Table Card (2 cols on lg) */}
             <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/80 dark:border-[#2A2F3D] lg:col-span-2 flex flex-col overflow-hidden">
               {/* Toolbar */}
