@@ -130,19 +130,31 @@ export default function ProductBatchManagement() {
   const columns = useMemo(() => [
     {
       id: 'batchNumber',
-      label: 'Batch Number',
+      label: 'Batch',
       sortable: true,
       sortKey: 'batchNumber',
-      render: (val, row) => (
-        <div className="flex flex-col">
-          <span className="font-mono text-xs bg-zinc-100 px-2 py-1 rounded text-zinc-800 font-semibold border border-zinc-200/60 w-max">
-            {row.batchNumber || '-'}
-          </span>
-          {row.supplierId && (
-            <span className="text-zinc-500 text-[10px] mt-0.5">Supplier: {row.supplierId}</span>
-          )}
-        </div>
-      )
+      render: (val, row) => {
+        const displayName = row.batchName && row.batchName.trim() ? row.batchName.trim() : null;
+        return (
+          <div className="flex flex-col">
+            {displayName ? (
+              <>
+                <span className="font-semibold text-zinc-900 text-xs">{displayName}</span>
+                <span className="font-mono text-[11px] bg-zinc-100 px-1.5 py-0.5 rounded text-zinc-600 border border-zinc-200/60 w-max mt-0.5">
+                  {row.batchNumber || '-'}
+                </span>
+              </>
+            ) : (
+              <span className="font-mono text-xs bg-zinc-100 px-2 py-1 rounded text-zinc-800 font-semibold border border-zinc-200/60 w-max">
+                {row.batchNumber || '-'}
+              </span>
+            )}
+            {row.supplierId && (
+              <span className="text-zinc-500 text-[10px] mt-0.5">Supplier: {row.supplierId}</span>
+            )}
+          </div>
+        );
+      }
     },
     {
       id: 'product',
@@ -150,12 +162,19 @@ export default function ProductBatchManagement() {
       sortable: false,
       render: (val, row) => {
         const prod = productMap.get(row.productId);
+        const humanId = prod?.productId || row.productHumanId;
+        const pName = prod?.productName || row.productName || row.productId || '-';
         return (
           <div className="flex items-center gap-1.5 text-zinc-900 font-medium text-sm">
             <Package size={14} className="text-zinc-400 shrink-0" />
-            <span className="truncate max-w-[220px]" title={prod?.productName || row.productId}>
-              {prod?.productName || row.productName || row.productId || '-'}
-            </span>
+            <div className="flex flex-col min-w-0">
+              <span className="truncate max-w-[220px]" title={pName}>
+                {pName}
+              </span>
+              {humanId && (
+                <span className="font-mono text-[10px] text-zinc-500 truncate">{humanId}</span>
+              )}
+            </div>
           </div>
         );
       }
@@ -299,11 +318,10 @@ export default function ProductBatchManagement() {
           onRowClick={(row) => navigate(buildPath(`/inventory/product-batches/${row.id}`))}
 
           searchable
-          searchValue={filters.searchKey || filters.batchNumber || ''}
-          searchPlaceholder="Search batch number..."
+          searchValue={filters.searchKey || ''}
+          searchPlaceholder="Search batch name or number..."
           onSearchChange={(val) => {
             setFilter('searchKey', val);
-            setFilter('batchNumber', val);
           }}
           createOption={{
             enabled: true,

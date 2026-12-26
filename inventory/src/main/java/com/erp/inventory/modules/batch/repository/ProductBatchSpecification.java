@@ -20,8 +20,11 @@ public class ProductBatchSpecification {
             }
 
             if (StringUtils.hasText(filter.getSearchKey())) {
-                String searchPattern = "%" + filter.getSearchKey().toLowerCase() + "%";
-                predicates.add(cb.like(cb.lower(root.get("batchNumber")), searchPattern));
+                String searchPattern = "%" + filter.getSearchKey().trim().toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("batchNumber")), searchPattern),
+                        cb.like(cb.lower(root.get("batchName")), searchPattern)
+                ));
             }
 
             if (filter.getCreatedFrom() != null) {

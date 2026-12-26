@@ -28,6 +28,9 @@ public class ProductBatch extends BaseEntity {
     @Column(name = "batch_number")
     private String batchNumber;
 
+    @Column(name = "batch_name", length = 255)
+    private String batchName;
+
     @Column(name = "manufacturing_date")
     private LocalDate manufacturingDate;
 

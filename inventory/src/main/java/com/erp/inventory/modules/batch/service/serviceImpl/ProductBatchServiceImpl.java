@@ -71,6 +71,11 @@ public class ProductBatchServiceImpl implements ProductBatchService {
 
         ProductBatch entity = mapper.toEntity(request);
         entity.setCompanyId(company);
+        if (request.getBatchName() != null && !request.getBatchName().trim().isEmpty()) {
+            entity.setBatchName(request.getBatchName().trim());
+        } else {
+            entity.setBatchName(null);
+        }
         if (entity.getStatus() == null || entity.getStatus().isBlank()) {
             entity.setStatus("ACTIVE");
         }
@@ -83,7 +88,7 @@ public class ProductBatchServiceImpl implements ProductBatchService {
             try {
                 entity = repository.saveAndFlush(entity);
                 log.info("Successfully created ProductBatch with id: {}, batchNumber: {}", entity.getId(), batchNumber);
-                return mapper.toResponse(entity);
+                return enrichResponse(mapper.toResponse(entity), product);
             } catch (DataIntegrityViolationException e) {
                 log.warn("Batch number collision for {}. Retrying... ({}/{})", batchNumber, i + 1, maxRetries);
                 if (i == maxRetries - 1) {
@@ -104,7 +109,7 @@ public class ProductBatchServiceImpl implements ProductBatchService {
                     log.warn("ProductBatch not found with id: {} and company: {}", id, company);
                     return new ResourceNotFoundException("ProductBatch not found with id: " + id);
                 });
-        return mapper.toResponse(entity);
+        return enrichResponse(mapper.toResponse(entity), company);
     }
 
     @Override
@@ -114,7 +119,9 @@ public class ProductBatchServiceImpl implements ProductBatchService {
         if (filter.getCompanyId() == null) {
             filter.setCompanyId(company);
         }
-        return repository.findAll(ProductBatchSpecification.withFilter(filter), pageable).map(mapper::toResponse);
+        return repository.findAll(ProductBatchSpecification.withFilter(filter), pageable)
+                .map(mapper::toResponse)
+                .map(resp -> enrichResponse(resp, company));
     }
 
     @Override
@@ -157,10 +164,34 @@ public class ProductBatchServiceImpl implements ProductBatchService {
         String existingBatchNumber = entity.getBatchNumber();
         mapper.updateEntityFromRequest(request, entity);
         entity.setBatchNumber(existingBatchNumber);
+        if (request.getBatchName() != null && !request.getBatchName().trim().isEmpty()) {
+            entity.setBatchName(request.getBatchName().trim());
+        } else {
+            entity.setBatchName(null);
+        }
 
         entity = repository.save(entity);
         log.info("Successfully updated ProductBatch with id: {}", id);
-        return mapper.toResponse(entity);
+        return enrichResponse(mapper.toResponse(entity), company);
+    }
+
+    private ProductBatchResponse enrichResponse(ProductBatchResponse response, UUID companyId) {
+        if (response != null && response.getProductId() != null) {
+            productRepository.findByIdAndCompanyId(response.getProductId(), companyId)
+                    .ifPresent(p -> {
+                        response.setProductHumanId(p.getProductId());
+                        response.setProductName(p.getProductName());
+                    });
+        }
+        return response;
+    }
+
+    private ProductBatchResponse enrichResponse(ProductBatchResponse response, Product product) {
+        if (response != null && product != null) {
+            response.setProductHumanId(product.getProductId());
+            response.setProductName(product.getProductName());
+        }
+        return response;
     }
 
     @Override

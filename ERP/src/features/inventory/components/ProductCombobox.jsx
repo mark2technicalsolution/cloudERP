@@ -7,11 +7,12 @@ import { useProductList, useProductDetail } from '../../../api/inventory/hooks/u
 export default function ProductCombobox({
   value,
   onChange,
-  placeholder = 'Search product by name or SKU...',
+  placeholder = 'Search product by name, SKU, or Product ID...',
   disabled = false,
   error = false,
   required = false,
   autoFocus = false,
+  batches = [],
   className = '',
   inputClassName = '',
 }) {
@@ -58,6 +59,19 @@ export default function ProductCombobox({
 
   const selectedProduct = foundInLists || (detailProduct && String(detailProduct.id) === String(value) ? detailProduct : null);
 
+  const batchesByProductId = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(batches)) {
+      batches.forEach((b) => {
+        if (!b?.productId) return;
+        const key = String(b.productId);
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(b);
+      });
+    }
+    return map;
+  }, [batches]);
+
   const displayProducts = useMemo(() => {
     const term = debouncedSearch.trim().toLowerCase();
     if (!term) return allProducts;
@@ -65,8 +79,15 @@ export default function ProductCombobox({
     const localFiltered = allProducts.filter((p) => {
       const name = String(p.productName || p.name || '').toLowerCase();
       const sku = String(p.sku || p.productCode || '').toLowerCase();
+      const humanId = String(p.productId || '').toLowerCase();
       const barcode = String(p.barcode || '').toLowerCase();
-      return name.includes(term) || sku.includes(term) || barcode.includes(term);
+      const productBatches = batchesByProductId.get(String(p.id)) || [];
+      const batchMatch = productBatches.some((b) => {
+        const bName = String(b.batchName || '').toLowerCase();
+        const bNum = String(b.batchNumber || '').toLowerCase();
+        return bName.includes(term) || bNum.includes(term);
+      });
+      return name.includes(term) || sku.includes(term) || humanId.includes(term) || barcode.includes(term) || batchMatch;
     });
 
     const map = new Map();
@@ -74,7 +95,7 @@ export default function ProductCombobox({
       if (p && p.id) map.set(p.id, p);
     });
     return Array.from(map.values());
-  }, [allProducts, searchResults, debouncedSearch]);
+  }, [allProducts, searchResults, debouncedSearch, batchesByProductId]);
 
   const isFetching = isSearching || (debouncedSearch.trim() === '' && isAllFetching);
 
@@ -289,6 +310,16 @@ export default function ProductCombobox({
               const isHighlighted = activeIndex === index;
               const pName = product.productName || product.name || 'Unnamed Product';
               const pSku = product.sku || product.productCode || '';
+              const pHumanId = product.productId || '';
+              const pBatches = batchesByProductId.get(String(product.id)) || [];
+              const term = debouncedSearch.trim().toLowerCase();
+              const matchedBatch = term
+                ? pBatches.find((b) =>
+                    String(b.batchName || '').toLowerCase().includes(term) ||
+                    String(b.batchNumber || '').toLowerCase().includes(term)
+                  )
+                : pBatches[0];
+              const batchLabel = matchedBatch ? (matchedBatch.batchName || matchedBatch.batchNumber) : '';
 
               return (
                 <button
@@ -312,8 +343,20 @@ export default function ProductCombobox({
                       {pName}
                     </span>
                     <span className="flex items-center gap-1 text-[10px] text-zinc-500 dark:text-[#6B7184] truncate font-mono mt-0.5">
-                      <Tag size={10} />
+                      <Tag size={10} className="shrink-0" />
+                      {pHumanId && (
+                        <>
+                          <span className="text-zinc-700 dark:text-[#A0A6B5] font-semibold">{pHumanId}</span>
+                          <span>•</span>
+                        </>
+                      )}
                       <span>{pSku || 'No SKU'}</span>
+                      {batchLabel && (
+                        <>
+                          <span>•</span>
+                          <span className="text-emerald-700 dark:text-emerald-400">Batch: {batchLabel}</span>
+                        </>
+                      )}
                       {product.productType && (
                         <>
                           <span>•</span>
