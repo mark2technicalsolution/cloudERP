@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { 
-  ArrowLeft, Building2, Edit, Trash2, ShieldAlert, CheckCircle, XCircle, 
+import {
+  ArrowLeft, Building2, Edit, Trash2, ShieldAlert, CheckCircle, XCircle,
   Users, Info, Mail, Phone, MapPin, Shield, Calendar, Loader2, Plus, Layers,
   CheckCircle2, AlertCircle, X, ExternalLink, Globe
 } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { setSelectedCompany } from '../companySlice';
-import { 
+import {
   useGetCompanyByIdQuery,
   useUpdateCompanyMutation,
   useDeleteCompanyMutation,
@@ -35,9 +35,9 @@ export default function CompanyDetails() {
   const isOwnerPortal = location.pathname.startsWith('/owner');
   const { buildPath } = useRoutePath();
   const dispatch = useAppDispatch();
-  
+
   const { data: tenant, isLoading, isError, refetch } = useGetCompanyByIdQuery(id);
-  
+
   const [updateCompanyStatus] = useUpdateCompanyStatusMutation();
   const [deleteCompany] = useDeleteCompanyMutation();
   const [updateCompany] = useUpdateCompanyMutation();
@@ -83,7 +83,7 @@ export default function CompanyDetails() {
     { page: 0, pageSize: 1000 },
     { skip: !tenant?.id }
   );
-  
+
   const { data: companyModulesData, isLoading: companyModulesLoading } = useGetCompanyModulesByCompanyIdQuery(
     { companyId: tenant?.id },
     { skip: !tenant?.id }
@@ -285,13 +285,13 @@ export default function CompanyDetails() {
   const handleToggleModuleStatus = async (cm) => {
     try {
       const newStatus = !cm.status;
-      
-      await updateCompanyModuleStatus({ id: cm.id, active: newStatus }).unwrap();
-      
 
-      dispatch(addAlert({ 
-        type: "success", 
-        message: `Module status updated to ${newStatus ? 'Active' : 'Inactive'}` 
+      await updateCompanyModuleStatus({ id: cm.id, active: newStatus }).unwrap();
+
+
+      dispatch(addAlert({
+        type: "success",
+        message: `Module status updated to ${newStatus ? 'Active' : 'Inactive'}`
       }));
     } catch (error) {
       console.error("Status update error details:", {
@@ -301,9 +301,9 @@ export default function CompanyDetails() {
         message: error?.message,
         fullError: error
       });
-      
+
       let errorMessage = "Failed to update module status";
-      
+
       if (error?.status === 403) {
         errorMessage = "You don't have permission to update this module status. Please contact your administrator.";
       } else if (error?.data?.message) {
@@ -311,10 +311,10 @@ export default function CompanyDetails() {
       } else if (error?.message) {
         errorMessage = error.message;
       }
-      
-      dispatch(addAlert({ 
-        type: "error", 
-        message: errorMessage 
+
+      dispatch(addAlert({
+        type: "error",
+        message: errorMessage
       }));
     }
   };
@@ -326,10 +326,10 @@ export default function CompanyDetails() {
 
     try {
       await deleteCompanyModule(cm.id).unwrap();
-      
-      dispatch(addAlert({ 
-        type: "success", 
-        message: `Module unassigned successfully` 
+
+      dispatch(addAlert({
+        type: "success",
+        message: `Module unassigned successfully`
       }));
     } catch (error) {
       console.error("Unassign error details:", {
@@ -338,9 +338,9 @@ export default function CompanyDetails() {
         message: error?.message,
         fullError: error
       });
-      
+
       let errorMessage = "Failed to unassign module";
-      
+
       if (error?.status === 403) {
         errorMessage = "You don't have permission to unassign this module.";
       } else if (error?.data?.message) {
@@ -348,10 +348,10 @@ export default function CompanyDetails() {
       } else if (error?.message) {
         errorMessage = error.message;
       }
-      
-      dispatch(addAlert({ 
-        type: "error", 
-        message: errorMessage 
+
+      dispatch(addAlert({
+        type: "error",
+        message: errorMessage
       }));
     }
   };
@@ -363,7 +363,7 @@ export default function CompanyDetails() {
 
   // Calculate assigned modules
   const companyModules = Array.isArray(companyModulesData) ? companyModulesData : (companyModulesData?.data || []);
-  
+
   // The API returns the assigned modules directly with all module details
   const assignedModulesList = companyModules.map(m => ({
     id: m.id,
@@ -378,13 +378,13 @@ export default function CompanyDetails() {
   }));
 
   return (
-    <div className="w-full max-w-none p-0 space-y-0 animate-fade-in pb-0">
+    <div className="w-full h-full min-h-full flex flex-col bg-[var(--color-surface)] max-w-none p-0 space-y-0 animate-fade-in">
       {/* Header Area */}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 px-4 pt-3 pb-3 bg-[var(--color-surface)] border-b border-[var(--color-border)] dark:border-[#2A2F3D] shrink-0">
         {/* Back Link */}
         <div>
-          <button 
-            onClick={() => navigate(isOwnerPortal ? '/owner/companies' : buildPath("/super-admin/companies"))} 
+          <button
+            onClick={() => navigate(isOwnerPortal ? '/owner/companies' : buildPath("/super-admin/companies"))}
             className="inline-flex items-center gap-2 text-xs font-medium text-zinc-500 hover:text-zinc-900 transition-colors py-1 px-2 -ml-2 rounded-md hover:bg-zinc-100 cursor-pointer"
           >
             <ArrowLeft size={15} /> Back to Companies
@@ -396,9 +396,9 @@ export default function CompanyDetails() {
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-12 h-12 rounded-xl bg-zinc-100 text-zinc-600 flex items-center justify-center border border-zinc-200 shrink-0 overflow-hidden shadow-2xs">
               {tenant.logoUrl || tenant.logo ? (
-                <img 
-                  src={tenant.logoUrl || tenant.logo} 
-                  alt={tenant.name} 
+                <img
+                  src={tenant.logoUrl || tenant.logo}
+                  alt={tenant.name}
                   className="w-full h-full object-cover"
                   onError={(e) => { e.target.style.display = 'none'; if (e.target.nextSibling) e.target.nextSibling.style.display = 'block'; }}
                 />
@@ -414,9 +414,8 @@ export default function CompanyDetails() {
                   {tenant.code}
                 </span>
                 <span className="text-zinc-300">•</span>
-                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase ${
-                  tenant.active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
-                }`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase ${tenant.active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                  }`}>
                   {tenant.active ? 'ACTIVE' : 'SUSPENDED'}
                 </span>
                 {tenant.domain && (
@@ -431,40 +430,40 @@ export default function CompanyDetails() {
               </div>
             </div>
           </div>
-          
+
           {/* Actions Menu */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button 
-              onClick={handleOpenDelete} 
+            <button
+              onClick={handleOpenDelete}
               className="h-[38px] px-3.5 text-xs font-semibold text-rose-600 bg-white dark:bg-card-dark border border-rose-200 dark:border-rose-900/40 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-300 transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
               title="Decommission Tenant"
             >
               <Trash2 size={15} /> <span>Delete</span>
             </button>
-            <button 
-              onClick={handleToggleStatus} 
+            <button
+              onClick={handleToggleStatus}
               className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 bg-white dark:bg-card-dark border border-zinc-300 dark:border-border-dark text-zinc-700 dark:text-zinc-300 rounded-lg hover:bg-zinc-50 dark:hover:bg-hover-dark/40 hover:text-zinc-900 transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             >
               {tenant.active ? <XCircle size={15} className="text-amber-500" /> : <CheckCircle size={15} className="text-emerald-600" />}
               <span>{tenant.active ? "Suspend" : "Activate"}</span>
             </button>
-            <button 
+            <button
               onClick={() => {
                 dispatch(setSelectedCompany(tenant));
                 navigate(`/company/${tenant.id}/users`);
-              }} 
+              }}
               className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             >
               <Users size={15} className="text-zinc-500 dark:text-[#A0A6B5]" /> <span>Users</span>
             </button>
-            <button 
-              onClick={handleOpenAssignModules} 
+            <button
+              onClick={handleOpenAssignModules}
               className="h-[38px] px-3.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] rounded-lg hover:bg-zinc-50 dark:hover:bg-[#222736] hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             >
               <ShieldAlert size={15} className="text-zinc-500 dark:text-[#A0A6B5]" /> <span>Modules</span>
             </button>
-            <button 
-              onClick={handleOpenEdit} 
+            <button
+              onClick={handleOpenEdit}
               className="h-[38px] px-4 text-xs font-semibold text-white bg-zinc-900 dark:bg-primary rounded-lg hover:bg-zinc-800 dark:hover:bg-primary-600 transition-colors flex items-center gap-1.5 active:scale-95 shadow-2xs cursor-pointer"
             >
               <Edit size={15} /> <span>Edit Company</span>
@@ -474,13 +473,13 @@ export default function CompanyDetails() {
       </div>
 
       {/* Main Content Grid: Left 30-35%, Right 65-70% */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.75fr)] gap-0 items-start">
-        
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(320px,0.85fr)_minmax(0,1.75fr)] gap-0 flex-1 min-h-0 items-stretch bg-[var(--color-surface)]">
+
         {/* Left Column - Core Info Cards */}
-        <div className="space-y-0 min-w-0">
-          
+        <div className="flex flex-col space-y-0 min-w-0 border-b xl:border-b-0 xl:border-r border-[var(--color-border)] dark:border-[#2A2F3D]">
+
           {/* Company Info */}
-          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
+          <div className="bg-[var(--color-surface)] border-b border-[var(--color-border)] dark:border-[#2A2F3D] rounded-none p-4">
             <div className="flex items-center gap-2 mb-3.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <Info size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Company Information</h2>
@@ -504,32 +503,32 @@ export default function CompanyDetails() {
           </div>
 
           {/* Contact Details */}
-          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
+          <div className="bg-[var(--color-surface)] border-b border-[var(--color-border)] dark:border-[#2A2F3D] rounded-none p-4">
             <div className="flex items-center gap-2 mb-3.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <Phone size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Contact Details</h2>
             </div>
             <div className="space-y-3.5 text-xs">
               <div>
-                <div className="text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5 mb-1 font-medium"><Mail size={13} className="text-zinc-400 dark:text-[#6B7184]"/> Email Address</div>
+                <div className="text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5 mb-1 font-medium"><Mail size={13} className="text-zinc-400 dark:text-[#6B7184]" /> Email Address</div>
                 <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={tenant.email || "-"}>
                   {tenant.email ? <a href={`mailto:${tenant.email}`} className="hover:underline hover:text-[var(--color-primary)] dark:hover:text-primary">{tenant.email}</a> : "-"}
                 </div>
               </div>
               <div>
-                <div className="text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5 mb-1 font-medium"><Phone size={13} className="text-zinc-400 dark:text-[#6B7184]"/> Phone Number</div>
+                <div className="text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5 mb-1 font-medium"><Phone size={13} className="text-zinc-400 dark:text-[#6B7184]" /> Phone Number</div>
                 <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={tenant.phone || "-"}>
                   {tenant.phone ? <a href={`tel:${tenant.phone}`} className="hover:underline hover:text-[var(--color-primary)] dark:hover:text-primary">{tenant.phone}</a> : "-"}
                 </div>
               </div>
               <div>
-                <div className="text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5 mb-1 font-medium"><Globe size={13} className="text-zinc-400 dark:text-[#6B7184]"/> Website</div>
+                <div className="text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5 mb-1 font-medium"><Globe size={13} className="text-zinc-400 dark:text-[#6B7184]" /> Website</div>
                 <div className="font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={tenant.website || "-"}>
                   {tenant.website ? (
-                    <a 
-                      href={tenant.website.startsWith('http') ? tenant.website : `https://${tenant.website}`} 
-                      target="_blank" 
-                      rel="noreferrer" 
+                    <a
+                      href={tenant.website.startsWith('http') ? tenant.website : `https://${tenant.website}`}
+                      target="_blank"
+                      rel="noreferrer"
                       className="text-[var(--color-primary)] dark:text-primary hover:text-[var(--color-primary)] dark:hover:text-primary-600 hover:underline flex items-center gap-1 truncate"
                     >
                       <span className="truncate">{tenant.website}</span>
@@ -542,7 +541,7 @@ export default function CompanyDetails() {
           </div>
 
           {/* Address Details */}
-          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
+          <div className="bg-[var(--color-surface)] flex-1 rounded-none p-4">
             <div className="flex items-center gap-2 mb-3.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <MapPin size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Location Details</h2>
@@ -575,10 +574,10 @@ export default function CompanyDetails() {
         </div>
 
         {/* Right Column - Legal Records & Assigned Modules */}
-        <div className="space-y-0 min-w-0">
-          
+        <div className="flex flex-col space-y-0 min-w-0">
+
           {/* Legal & Tax Records */}
-          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
+          <div className="bg-[var(--color-surface)] border-b border-[var(--color-border)] dark:border-[#2A2F3D] rounded-none p-4">
             <div className="flex items-center gap-2 mb-3.5 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <Shield size={15} className="text-zinc-500 dark:text-[#A0A6B5]" />
               <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Legal & Tax Records</h2>
@@ -593,13 +592,13 @@ export default function CompanyDetails() {
                 <div className="font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] truncate" title={tenant.pan || "-"}>{tenant.pan || "-"}</div>
               </div>
               <div className="pt-2 sm:pt-1 border-t border-zinc-100 dark:border-[#2A2F3D] sm:border-t-0">
-                <div className="text-zinc-500 dark:text-[#A0A6B5] mb-1 font-medium flex items-center gap-1.5"><Calendar size={13} className="text-zinc-400 dark:text-[#6B7184]"/> Provision Date</div>
+                <div className="text-zinc-500 dark:text-[#A0A6B5] mb-1 font-medium flex items-center gap-1.5"><Calendar size={13} className="text-zinc-400 dark:text-[#6B7184]" /> Provision Date</div>
                 <div className="font-medium text-zinc-900 dark:text-[#E6E8EE]">
                   {tenant.created ? new Date(tenant.created).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : "-"}
                 </div>
               </div>
               <div className="pt-2 sm:pt-1 border-t border-zinc-100 dark:border-[#2A2F3D] sm:border-t-0">
-                <div className="text-zinc-500 dark:text-[#A0A6B5] mb-1 font-medium flex items-center gap-1.5"><Calendar size={13} className="text-zinc-400 dark:text-[#6B7184]"/> Last Updated</div>
+                <div className="text-zinc-500 dark:text-[#A0A6B5] mb-1 font-medium flex items-center gap-1.5"><Calendar size={13} className="text-zinc-400 dark:text-[#6B7184]" /> Last Updated</div>
                 <div className="font-medium text-zinc-900 dark:text-[#E6E8EE]">
                   {tenant.updated ? new Date(tenant.updated).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : "-"}
                 </div>
@@ -608,14 +607,14 @@ export default function CompanyDetails() {
           </div>
 
           {/* Assigned Modules Table */}
-          <div className="bg-[var(--color-surface)] border border-zinc-200 dark:border-[#2A2F3D] rounded-none p-3">
+          <div className="bg-[var(--color-surface)] flex-1 flex flex-col rounded-none p-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">
               <div className="flex items-center gap-2">
                 <Layers size={16} className="text-zinc-600 dark:text-[#A0A6B5]" />
                 <h2 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider">Assigned Application Modules</h2>
               </div>
-              <button 
-                onClick={handleOpenAssignModules} 
+              <button
+                onClick={handleOpenAssignModules}
                 className="h-8 px-3 bg-zinc-900 dark:bg-primary hover:bg-zinc-800 dark:hover:bg-primary-600 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors active:scale-95 cursor-pointer shrink-0"
               >
                 <Plus size={14} strokeWidth={2.5} /> <span>Assign New Module</span>
@@ -623,101 +622,100 @@ export default function CompanyDetails() {
             </div>
 
             <div className="w-full overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-none bg-[var(--color-surface)]">
-              <div className="erp-table-container">
-              <table className="w-full table-fixed text-left text-xs divide-y divide-zinc-200 dark:divide-[#2A2F3D]">
-                <colgroup>
-                  <col style={{ width: '7%' }} />
-                  <col style={{ width: '23%' }} />
-                  <col style={{ width: '32%' }} />
-                  <col style={{ width: '15%' }} />
-                  <col style={{ width: '16%' }} />
-                  <col style={{ width: '7%' }} />
-                </colgroup>
-                <thead>
-                  <tr className="bg-zinc-50/80 dark:bg-[#1D212C] text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
-                    <th className="py-3 px-3 text-center">S.No.</th>
-                    <th className="py-3 px-3 text-left">Module Name</th>
-                    <th className="py-3 px-3 text-left">Host API Pattern</th>
-                    <th className="py-3 px-3 text-center">Status</th>
-                    <th className="py-3 px-3 text-center">Assigned Date</th>
-                    <th className="py-3 px-2 text-center"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
-                  {companyModulesLoading ? (
-                    <tr>
-                      <td colSpan={6} className="text-center py-10">
-                        <Loader2 className="mx-auto animate-spin text-zinc-400" size={24} />
-                      </td>
+              <div className="w-full overflow-x-auto">
+                <table className="w-full table-fixed text-left text-xs divide-y divide-zinc-200 dark:divide-[#2A2F3D]">
+                  <colgroup>
+                    <col style={{ width: '7%' }} />
+                    <col style={{ width: '23%' }} />
+                    <col style={{ width: '32%' }} />
+                    <col style={{ width: '15%' }} />
+                    <col style={{ width: '16%' }} />
+                    <col style={{ width: '7%' }} />
+                  </colgroup>
+                  <thead>
+                    <tr className="bg-zinc-50/80 dark:bg-[#1D212C] text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+                      <th className="py-3 px-3 text-center">S.No.</th>
+                      <th className="py-3 px-3 text-left">Module Name</th>
+                      <th className="py-3 px-3 text-left">Host API Pattern</th>
+                      <th className="py-3 px-3 text-center">Status</th>
+                      <th className="py-3 px-3 text-center">Assigned Date</th>
+                      <th className="py-3 px-2 text-center"></th>
                     </tr>
-                  ) : assignedModulesList.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="text-center py-10">
-                        <AlertCircle className="mx-auto text-zinc-300 mb-2.5" size={28} strokeWidth={1.5} />
-                        <p className="text-zinc-600 font-medium text-xs">No modules assigned to this company.</p>
-                        <button 
-                          onClick={handleOpenAssignModules} 
-                          className="mt-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary)] hover:underline cursor-pointer"
-                        >
-                          Assign a module now
-                        </button>
-                      </td>
-                    </tr>
-                  ) : (
-                    assignedModulesList.map((m, idx) => (
-                      <tr key={idx} className="h-12 hover:bg-zinc-50/70 transition-colors group">
-                        <td className="py-2.5 px-3 text-center text-zinc-500 font-mono text-xs">{idx + 1}</td>
-                        <td className="py-2.5 px-3 font-semibold text-zinc-900 truncate" title={m.name}>
-                          {m.name}
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+                    {companyModulesLoading ? (
+                      <tr>
+                        <td colSpan={6} className="text-center py-10">
+                          <Loader2 className="mx-auto animate-spin text-zinc-400" size={24} />
                         </td>
-                        <td className="py-2.5 px-3 truncate">
-                          {m.host || m.apiPattern ? (
-                            <a 
-                              href={m.host || m.apiPattern} 
-                              target="_blank" 
-                              rel="noreferrer" 
-                              className="font-mono text-xs text-[var(--color-primary)] hover:text-[var(--color-primary)] hover:underline inline-flex items-center gap-1 max-w-full truncate"
-                              title={m.host || m.apiPattern}
-                            >
-                              <span className="truncate">{m.host || m.apiPattern}</span>
-                              <ExternalLink size={12} className="shrink-0 text-zinc-400" />
-                            </a>
-                          ) : (
-                            <span className="text-xs text-zinc-400 italic">Not Configured</span>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-3 text-center">
+                      </tr>
+                    ) : assignedModulesList.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="text-center py-10">
+                          <AlertCircle className="mx-auto text-zinc-300 mb-2.5" size={28} strokeWidth={1.5} />
+                          <p className="text-zinc-600 font-medium text-xs">No modules assigned to this company.</p>
                           <button
-                            onClick={() => handleToggleModuleStatus(m.companyModule)}
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase cursor-pointer hover:opacity-85 transition-opacity ${
-                              m.companyModule?.status !== false 
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                                : 'bg-rose-50 text-rose-700 border border-rose-200'
-                            }`}
-                            title={`Click to ${m.companyModule?.status !== false ? 'disable' : 'enable'} module`}
+                            onClick={handleOpenAssignModules}
+                            className="mt-1.5 text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary)] hover:underline cursor-pointer"
                           >
-                            {m.companyModule?.status !== false ? 'Active' : 'Inactive'}
-                          </button>
-                        </td>
-                        <td className="py-2.5 px-3 text-center text-zinc-500 font-mono text-[11px]">
-                          {m.companyModule?.createdAt 
-                            ? new Date(m.companyModule.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) 
-                            : "-"}
-                        </td>
-                        <td className="py-2.5 px-2 text-center">
-                          <button
-                            onClick={() => handleUnassignModule(m.companyModule)}
-                            className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
-                            title="Unassign this module"
-                          >
-                            <X size={14} />
+                            Assign a module now
                           </button>
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : (
+                      assignedModulesList.map((m, idx) => (
+                        <tr key={idx} className="h-12 hover:bg-zinc-50/70 transition-colors group">
+                          <td className="py-2.5 px-3 text-center text-zinc-500 font-mono text-xs">{idx + 1}</td>
+                          <td className="py-2.5 px-3 font-semibold text-zinc-900 truncate" title={m.name}>
+                            {m.name}
+                          </td>
+                          <td className="py-2.5 px-3 truncate">
+                            {m.host || m.apiPattern ? (
+                              <a
+                                href={m.host || m.apiPattern}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="font-mono text-xs text-[var(--color-primary)] hover:text-[var(--color-primary)] hover:underline inline-flex items-center gap-1 max-w-full truncate"
+                                title={m.host || m.apiPattern}
+                              >
+                                <span className="truncate">{m.host || m.apiPattern}</span>
+                                <ExternalLink size={12} className="shrink-0 text-zinc-400" />
+                              </a>
+                            ) : (
+                              <span className="text-xs text-zinc-400 italic">Not Configured</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-center">
+                            <button
+                              onClick={() => handleToggleModuleStatus(m.companyModule)}
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold tracking-wide uppercase cursor-pointer hover:opacity-85 transition-opacity ${m.companyModule?.status !== false
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                }`}
+                              title={`Click to ${m.companyModule?.status !== false ? 'disable' : 'enable'} module`}
+                            >
+                              {m.companyModule?.status !== false ? 'Active' : 'Inactive'}
+                            </button>
+                          </td>
+                          <td className="py-2.5 px-3 text-center text-zinc-500 font-mono text-[11px]">
+                            {m.companyModule?.createdAt
+                              ? new Date(m.companyModule.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+                              : "-"}
+                          </td>
+                          <td className="py-2.5 px-2 text-center">
+                            <button
+                              onClick={() => handleUnassignModule(m.companyModule)}
+                              className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                              title="Unassign this module"
+                            >
+                              <X size={14} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
