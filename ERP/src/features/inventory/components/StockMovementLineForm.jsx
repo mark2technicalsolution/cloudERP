@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Save, AlertCircle, ArrowRightLeft } from 'lucide-react';
+import ProductCombobox from './ProductCombobox';
 
 export default function StockMovementLineForm({ 
   initialData, 
@@ -99,16 +100,16 @@ export default function StockMovementLineForm({
 
             <div>
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
-                Product ID <span className="text-rose-500">*</span>
+                Product <span className="text-rose-500">*</span>
               </label>
-              <input
-                type="text"
-                name="productId"
+              <ProductCombobox
                 value={formData.productId}
-                onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
-                  errors.productId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
-                }`}
+                onChange={(val) => {
+                  setFormData((prev) => ({ ...prev, productId: val || '' }));
+                  if (errors.productId) setErrors((prev) => ({ ...prev, productId: null }));
+                }}
+                error={Boolean(errors.productId)}
+                required
               />
               {errors.productId && (
                 <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">

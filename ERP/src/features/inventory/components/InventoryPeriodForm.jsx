@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function InventoryPeriodForm({ 
   initialData, 
@@ -119,15 +120,17 @@ export default function InventoryPeriodForm({
         {/* Status */}
         <div>
           <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
-          <select
+          <CustomSelect
             name="status"
             value={formData.status}
             onChange={handleChange}
-            className="w-full h-9 px-3 rounded-md border border-zinc-200 text-xs bg-white transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-          >
-            <option value="Open">Open</option>
-            <option value="Closed">Closed</option>
-          </select>
+            options={[
+              { value: 'Open', label: 'Open' },
+              { value: 'Closed', label: 'Closed' },
+            ]}
+            size="md"
+            className="w-full"
+          />
           <p className="text-[10px] text-zinc-500 mt-1">
             Closing a period prevents any new inventory transactions for those dates.
           </p>

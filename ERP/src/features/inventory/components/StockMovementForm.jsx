@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function StockMovementForm({ 
   initialData, 
@@ -111,33 +112,36 @@ export default function StockMovementForm({
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
                 Movement Type <span className="text-rose-500">*</span>
               </label>
-              <select
+              <CustomSelect
                 name="movementType"
                 value={formData.movementType}
                 onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
-                  errors.movementType ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
-                }`}
-              >
-                <option value="TRANSFER">Transfer</option>
-                <option value="ADJUSTMENT">Adjustment</option>
-                <option value="RECEIPT">Receipt</option>
-                <option value="ISSUE">Issue</option>
-              </select>
+                error={errors.movementType}
+                options={[
+                  { value: 'TRANSFER', label: 'Transfer' },
+                  { value: 'ADJUSTMENT', label: 'Adjustment' },
+                  { value: 'RECEIPT', label: 'Receipt' },
+                  { value: 'ISSUE', label: 'Issue' },
+                ]}
+                size="md"
+                className="w-full"
+              />
             </div>
             
             <div>
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
-              <select
+              <CustomSelect
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="DRAFT">Draft</option>
-                <option value="POSTED">Posted</option>
-                <option value="REVERSED">Reversed</option>
-              </select>
+                options={[
+                  { value: 'DRAFT', label: 'Draft' },
+                  { value: 'POSTED', label: 'Posted' },
+                  { value: 'REVERSED', label: 'Reversed' },
+                ]}
+                size="md"
+                className="w-full"
+              />
             </div>
           </div>
         </div>
@@ -148,17 +152,19 @@ export default function StockMovementForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-zinc-50/50 p-4 rounded-lg border border-zinc-100">
             <div>
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Reference Type</label>
-              <select
+              <CustomSelect
                 name="referenceType"
                 value={formData.referenceType}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="MANUAL">Manual</option>
-                <option value="PURCHASE_ORDER">Purchase Order</option>
-                <option value="SALES_ORDER">Sales Order</option>
-                <option value="STOCK_ADJUSTMENT">Stock Adjustment</option>
-              </select>
+                options={[
+                  { value: 'MANUAL', label: 'Manual' },
+                  { value: 'PURCHASE_ORDER', label: 'Purchase Order' },
+                  { value: 'SALES_ORDER', label: 'Sales Order' },
+                  { value: 'STOCK_ADJUSTMENT', label: 'Stock Adjustment' },
+                ]}
+                size="md"
+                className="w-full"
+              />
             </div>
 
             <div>

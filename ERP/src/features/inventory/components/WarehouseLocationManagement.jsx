@@ -12,6 +12,7 @@ import Pagination from '../../../components/common/Pagination';
 import WarehouseLocationForm from './WarehouseLocationForm';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { TableSkeleton } from '../../../components/common/SkeletonLoader';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function WarehouseLocationManagement({ warehouseId }) {
   const dispatch = useAppDispatch();
@@ -376,15 +377,17 @@ export default function WarehouseLocationManagement({ warehouseId }) {
                   </div>
                   <div>
                     <label className="text-[10px] font-semibold text-zinc-600 mb-1 block">Status</label>
-                    <select
+                    <CustomSelect
                       value={filters.isActive !== undefined ? String(filters.isActive) : ''}
-                      onChange={(e) => setFilter('isActive', e.target.value)}
-                      className="w-full h-8 px-2.5 bg-white dark:bg-[#161922] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs outline-none focus:border-zinc-400"
-                    >
-                      <option value="">All Statuses</option>
-                      <option value="true">Active</option>
-                      <option value="false">Inactive</option>
-                    </select>
+                      onChange={(e) => setFilter('isActive', e?.target?.value ?? e)}
+                      options={[
+                        { value: '', label: 'All Statuses' },
+                        { value: 'true', label: 'Active' },
+                        { value: 'false', label: 'Inactive' },
+                      ]}
+                      size="sm"
+                      className="w-full"
+                    />
                   </div>
                 </div>
               </div>

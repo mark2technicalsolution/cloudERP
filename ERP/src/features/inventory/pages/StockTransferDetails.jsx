@@ -11,6 +11,7 @@ import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import RequirePermission from '../../../components/common/RequirePermission';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function StockTransferDetails() {
   const { id } = useParams();
@@ -281,19 +282,21 @@ export default function StockTransferDetails() {
 
             <div>
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
-              <select
+              <CustomSelect
                 name="status"
                 value={header.status}
                 onChange={handleHeaderChange}
-                disabled={isReadOnly} // Allowed to change status to trigger workflows if needed, depending on biz logic. Locking for now if not DRAFT.
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-zinc-50 disabled:opacity-70"
-              >
-                <option value="DRAFT">Draft</option>
-                <option value="APPROVED">Approved</option>
-                <option value="DISPATCHED">Dispatched</option>
-                <option value="RECEIVED">Received</option>
-                <option value="REVERSED">Reversed</option>
-              </select>
+                disabled={isReadOnly}
+                options={[
+                  { value: 'DRAFT', label: 'Draft' },
+                  { value: 'APPROVED', label: 'Approved' },
+                  { value: 'DISPATCHED', label: 'Dispatched' },
+                  { value: 'RECEIVED', label: 'Received' },
+                  { value: 'REVERSED', label: 'Reversed' },
+                ]}
+                size="md"
+                className="w-full"
+              />
             </div>
 
             <div>

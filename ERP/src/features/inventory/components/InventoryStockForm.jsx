@@ -65,7 +65,7 @@ export default function InventoryStockForm({
   // API Queries
   const { products } = useProductList(
     { searchKey: debouncedProductSearch }, 
-    { size: 20 }
+    { size: 500 }
   );
 
   const { warehouses } = useWarehouseList(

@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { Save, AlertCircle, Info, Tag } from 'lucide-react';
 import { useProductList } from '../../../api/inventory/hooks/useProduct';
+import ProductCombobox from './ProductCombobox';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 const PRICE_TYPES = [
   { value: 'PURCHASE', label: 'Purchase' },
@@ -53,6 +55,7 @@ export default function ProductPriceForm({
   });
 
   const [errors, setErrors] = useState({});
+  const [pickedProduct, setPickedProduct] = useState(null);
 
   const handleChange = (e) => {
     const { name, value, type } = e.target;
@@ -120,9 +123,10 @@ export default function ProductPriceForm({
 
   // Find selected product info for display
   const selectedProduct = useMemo(() => {
-    if (!formData.productId || !products) return null;
-    return products.find(p => p.id === formData.productId) || null;
-  }, [formData.productId, products]);
+    if (!formData.productId) return null;
+    if (pickedProduct && String(pickedProduct.id) === String(formData.productId)) return pickedProduct;
+    return products?.find(p => p.id === formData.productId) || null;
+  }, [formData.productId, products, pickedProduct]);
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col h-full bg-white dark:bg-card-dark">
@@ -146,28 +150,18 @@ export default function ProductPriceForm({
             <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Product <span className="text-rose-500">*</span>
             </label>
-            <select
-              name="productId"
+            <ProductCombobox
               value={formData.productId}
-              onChange={handleChange}
+              onChange={(val, prod) => {
+                setPickedProduct(prod || null);
+                setFormData((prev) => ({ ...prev, productId: val || '' }));
+                if (errors.productId) setErrors((prev) => ({ ...prev, productId: null }));
+              }}
               disabled={isHistorical}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
-                errors.productId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
-              } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'}`}
+              error={Boolean(errors.productId)}
+              required
               autoFocus={!initialData}
-            >
-              <option value="">{isLoadingProducts ? 'Loading products...' : '-- Select a Product --'}</option>
-              {products?.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.productName} {p.sku ? `(${p.sku})` : p.productCode ? `(${p.productCode})` : ''}
-                </option>
-              ))}
-              {formData.productId && !products?.some(p => p.id === formData.productId) && (
-                <option value={formData.productId}>
-                  {formData.productId} (Current Product ID)
-                </option>
-              )}
-            </select>
+            />
             {selectedProduct && (
               <p className="text-[10px] text-zinc-500 mt-1 flex items-center gap-1 font-mono">
                 <Tag size={11} className="text-zinc-400" />
@@ -184,53 +178,44 @@ export default function ProductPriceForm({
           </div>
 
           {/* Price Type */}
-          <div>
+          <div className="min-w-0">
             <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Price Type <span className="text-rose-500">*</span>
             </label>
-            <select
+            <CustomSelect
               name="priceType"
               value={formData.priceType}
               onChange={handleChange}
               disabled={isHistorical}
-              className={`w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10 ${
-                isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'
-              }`}
-            >
-              {PRICE_TYPES.map((pt) => (
-                <option key={pt.value} value={pt.value}>
-                  {pt.label}
-                </option>
-              ))}
-            </select>
+              options={PRICE_TYPES}
+              size="md"
+              className="w-full"
+            />
           </div>
 
           {/* Currency Code */}
-          <div>
+          <div className="min-w-0">
             <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Currency <span className="text-rose-500">*</span>
             </label>
-            <div className="flex gap-2">
-              <select
+            <div className="flex gap-2 min-w-0">
+              <CustomSelect
                 value={COMMON_CURRENCIES.includes(formData.currencyCode) ? formData.currencyCode : 'OTHER'}
                 onChange={(e) => {
-                  if (e.target.value !== 'OTHER') {
-                    setFormData(prev => ({ ...prev, currencyCode: e.target.value }));
+                  const val = e?.target?.value ?? e;
+                  if (val !== 'OTHER') {
+                    setFormData(prev => ({ ...prev, currencyCode: val }));
                     if (errors.currencyCode) setErrors(prev => ({ ...prev, currencyCode: null }));
                   }
                 }}
                 disabled={isHistorical}
-                className={`w-28 h-9 px-2.5 rounded-md border border-zinc-200 dark:border-border-dark text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-zinc-400 ${
-                  isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : 'cursor-pointer'
-                }`}
-              >
-                {COMMON_CURRENCIES.map((curr) => (
-                  <option key={curr} value={curr}>{curr}</option>
-                ))}
-                {!COMMON_CURRENCIES.includes(formData.currencyCode) && (
-                  <option value="OTHER">Other</option>
-                )}
-              </select>
+                options={[
+                  ...COMMON_CURRENCIES.map((curr) => ({ value: curr, label: curr })),
+                  ...(!COMMON_CURRENCIES.includes(formData.currencyCode) ? [{ value: 'OTHER', label: 'Other' }] : []),
+                ]}
+                size="md"
+                className="w-24 shrink-0"
+              />
               <input
                 type="text"
                 name="currencyCode"
@@ -239,7 +224,7 @@ export default function ProductPriceForm({
                 maxLength={10}
                 disabled={isHistorical}
                 placeholder="e.g. INR"
-                className={`flex-1 h-9 px-3 rounded-md border uppercase text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
+                className={`flex-1 min-w-0 h-9 px-3 rounded-md border uppercase text-[11px] bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 dark:border-border-dark transition-colors outline-none focus:ring-2 focus:ring-zinc-900/10 ${
                   errors.currencyCode ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-zinc-400'
                 } ${isHistorical ? 'bg-zinc-100 text-zinc-500 cursor-not-allowed' : ''}`}
               />

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
+import ProductCombobox from './ProductCombobox';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function StockReservationForm({ 
   initialData, 
@@ -89,17 +91,19 @@ export default function StockReservationForm({
 
             <div>
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Status</label>
-              <select
+              <CustomSelect
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="ACTIVE">Active</option>
-                <option value="CONSUMED">Consumed</option>
-                <option value="RELEASED">Released</option>
-                <option value="EXPIRED">Expired</option>
-              </select>
+                options={[
+                  { value: 'ACTIVE', label: 'Active' },
+                  { value: 'CONSUMED', label: 'Consumed' },
+                  { value: 'RELEASED', label: 'Released' },
+                  { value: 'EXPIRED', label: 'Expired' },
+                ]}
+                size="md"
+                className="w-full"
+              />
             </div>
             
             <div>
@@ -121,16 +125,16 @@ export default function StockReservationForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-zinc-50/50 p-4 rounded-lg border border-zinc-100">
             <div>
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
-                Product ID <span className="text-rose-500">*</span>
+                Product <span className="text-rose-500">*</span>
               </label>
-              <input
-                type="text"
-                name="productId"
+              <ProductCombobox
                 value={formData.productId}
-                onChange={handleChange}
-                className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
-                  errors.productId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
-                }`}
+                onChange={(val) => {
+                  setFormData((prev) => ({ ...prev, productId: val || '' }));
+                  if (errors.productId) setErrors((prev) => ({ ...prev, productId: null }));
+                }}
+                error={Boolean(errors.productId)}
+                required
               />
               {errors.productId && (
                 <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
@@ -221,16 +225,18 @@ export default function StockReservationForm({
 
             <div>
               <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Reference Type</label>
-              <select
+              <CustomSelect
                 name="referenceType"
                 value={formData.referenceType}
                 onChange={handleChange}
-                className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="MANUAL">Manual</option>
-                <option value="SALES_ORDER">Sales Order</option>
-                <option value="PRODUCTION_ORDER">Production Order</option>
-              </select>
+                options={[
+                  { value: 'MANUAL', label: 'Manual' },
+                  { value: 'SALES_ORDER', label: 'Sales Order' },
+                  { value: 'PRODUCTION_ORDER', label: 'Production Order' },
+                ]}
+                size="md"
+                className="w-full"
+              />
             </div>
 
             <div>

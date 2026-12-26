@@ -20,6 +20,9 @@ import WorkflowActionButtons from '../../workflows/components/WorkflowActionButt
 import PageHeader from '../../../components/common/PageHeader';
 import { Card } from '../../../components/common/Card';
 import Button from '../../../components/common/Button';
+import ComboBox from '../../../components/common/ComboBox';
+import CustomSelect from '../../../components/common/CustomSelect';
+import ProductCombobox from '../components/ProductCombobox';
 
 const inputCls =
   'w-full h-9 px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] text-xs outline-none transition-colors focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/15';
@@ -302,19 +305,21 @@ export default function OpeningStockDetails() {
                 <label className="text-[11px] font-semibold text-[var(--color-text-secondary)] mb-1.5 block">
                   Warehouse <span className="text-rose-500">*</span>
                 </label>
-                <select
-                  name="warehouseId"
+                <ComboBox
                   value={formData.warehouseId}
-                  onChange={handleChange}
-                  className={`${inputCls} ${errors.warehouseId ? 'border-rose-400 focus:border-rose-500' : ''}`}
-                >
-                  <option value="">Select Warehouse</option>
-                  {warehouses?.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.warehouseName || w.name} ({w.warehouseCode || w.code || 'WH'})
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => {
+                    handleChange({ target: { name: 'warehouseId', value: val || '' } });
+                  }}
+                  options={(warehouses || []).map((w) => ({
+                    value: w.id,
+                    label: w.warehouseName || w.name || String(w.id),
+                    subLabel: w.warehouseCode || w.code || 'WH',
+                  }))}
+                  placeholder="Select Warehouse..."
+                  error={Boolean(errors.warehouseId)}
+                  required
+                  inputClassName={`${inputCls} pl-8 pr-8 ${errors.warehouseId ? 'border-rose-400 focus:border-rose-500' : ''}`}
+                />
                 {errors.warehouseId && (
                   <p className="text-[11px] text-rose-500 mt-1 font-medium">{errors.warehouseId}</p>
                 )}
@@ -337,11 +342,18 @@ export default function OpeningStockDetails() {
                 <label className="text-[11px] font-semibold text-[var(--color-text-secondary)] mb-1.5 block">
                   Status
                 </label>
-                <select name="status" value={formData.status} onChange={handleChange} className={inputCls}>
-                  <option value="DRAFT">Draft</option>
-                  <option value="PENDING_APPROVAL">Pending Approval</option>
-                  <option value="APPROVED">Approved</option>
-                </select>
+                <CustomSelect
+                  name="status"
+                  value={formData.status}
+                  onChange={handleChange}
+                  options={[
+                    { value: 'DRAFT', label: 'Draft' },
+                    { value: 'PENDING_APPROVAL', label: 'Pending Approval' },
+                    { value: 'APPROVED', label: 'Approved' },
+                  ]}
+                  size="md"
+                  className="w-full"
+                />
               </div>
 
               <div>
@@ -433,36 +445,26 @@ export default function OpeningStockDetails() {
                                 {index + 1}
                               </td>
                               <td className="px-3 py-2.5">
-                                <select
+                                <ProductCombobox
                                   value={line.productId}
-                                  onChange={(e) => handleLineChange(index, 'productId', e.target.value)}
-                                  className={`${cellInputCls} ${
-                                    errors[`line_${index}_productId`] ? 'border-rose-400 bg-rose-50/40' : ''
-                                  }`}
-                                >
-                                  <option value="">Select Product</option>
-                                  {products?.map((p) => (
-                                    <option key={p.id} value={p.id}>
-                                      {p.productName} ({p.sku || 'No SKU'})
-                                    </option>
-                                  ))}
-                                </select>
+                                  onChange={(val) => handleLineChange(index, 'productId', val || '')}
+                                  error={Boolean(errors[`line_${index}_productId`])}
+                                  placeholder="Search product..."
+                                />
                               </td>
                               <td className="px-3 py-2.5">
-                                <select
+                                <ComboBox
                                   value={line.warehouseLocationId}
-                                  onChange={(e) => handleLineChange(index, 'warehouseLocationId', e.target.value)}
-                                  className={`${cellInputCls} ${
-                                    errors[`line_${index}_locationId`] ? 'border-rose-400 bg-rose-50/40' : ''
-                                  }`}
-                                >
-                                  <option value="">Select Location</option>
-                                  {validLocations?.map((l) => (
-                                    <option key={l.id} value={l.id}>
-                                      {l.locationName || l.locationCode} ({l.locationType || 'ZONE'})
-                                    </option>
-                                  ))}
-                                </select>
+                                  onChange={(val) => handleLineChange(index, 'warehouseLocationId', val || '')}
+                                  options={(validLocations || []).map((l) => ({
+                                    value: l.id,
+                                    label: l.locationName || l.locationCode || String(l.id),
+                                    subLabel: l.locationType || 'ZONE',
+                                  }))}
+                                  placeholder="Select location..."
+                                  error={Boolean(errors[`line_${index}_locationId`])}
+                                  inputClassName={`${cellInputCls} pl-8 pr-8 ${errors[`line_${index}_locationId`] ? 'border-rose-400 bg-rose-50/40' : ''}`}
+                                />
                               </td>
                               <td className="px-3 py-2.5">
                                 <input

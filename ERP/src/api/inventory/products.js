@@ -21,21 +21,21 @@ export const productsApi = {
   getList: async (filter = {}, pageable = {}, config = {}) => {
     const params = new URLSearchParams();
 
-    // Filter fields
-    if (filter?.companyId) params.append('filter.companyId', filter.companyId);
-    if (filter?.searchKey) params.append('filter.searchKey', filter.searchKey.trim());
-    if (filter?.sku) params.append('filter.sku', filter.sku.trim());
-    if (filter?.productName) params.append('filter.productName', filter.productName.trim());
-    if (filter?.productType) params.append('filter.productType', filter.productType);
-    if (filter?.categoryId) params.append('filter.categoryId', filter.categoryId);
-    if (filter?.status) params.append('filter.status', filter.status);
+    // Filter fields (flat Spring MVC params)
+    if (filter?.companyId) params.append('companyId', filter.companyId);
+    if (filter?.searchKey) params.append('searchKey', filter.searchKey.trim());
+    if (filter?.sku) params.append('sku', filter.sku.trim());
+    if (filter?.productName) params.append('productName', filter.productName.trim());
+    if (filter?.productType) params.append('productType', filter.productType);
+    if (filter?.categoryId) params.append('categoryId', filter.categoryId);
+    if (filter?.status) params.append('status', filter.status);
 
-    // Pageable fields
-    if (pageable?.page !== undefined) params.append('pageable.page', pageable.page);
-    if (pageable?.size !== undefined) params.append('pageable.size', pageable.size);
+    // Pageable fields (flat Spring MVC params)
+    if (pageable?.page !== undefined) params.append('page', pageable.page);
+    if (pageable?.size !== undefined) params.append('size', pageable.size);
     if (pageable?.sort) {
       const sorts = Array.isArray(pageable.sort) ? pageable.sort : [pageable.sort];
-      sorts.forEach(s => params.append('pageable.sort', s));
+      sorts.forEach(s => params.append('sort', s));
     }
 
     const response = await apiClient.get(`/api/inventory/products?${params.toString()}`, config);
@@ -62,8 +62,18 @@ export const productsApi = {
    * GET /api/inventory/products/{id}
    */
   getById: async (id) => {
-    const response = await apiClient.get(`/api/inventory/products/${id}`);
-    return response.data?.data || response.data;
+    try {
+      const response = await apiClient.get(`/api/inventory/products/${id}`);
+      return response.data?.data || response.data;
+    } catch (err) {
+      if (err?.response?.status === 404) {
+        const listRes = await apiClient.get('/api/inventory/products?page=0&size=1000');
+        const list = listRes.data?.data || listRes.data?.content || (Array.isArray(listRes.data) ? listRes.data : []);
+        const match = Array.isArray(list) ? list.find((item) => String(item?.id) === String(id)) : null;
+        if (match) return match;
+      }
+      throw err;
+    }
   },
 
   /**

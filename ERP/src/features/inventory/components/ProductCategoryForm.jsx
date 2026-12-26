@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
 import { useProductCategoryList } from '../../../api/inventory';
+import CustomSelect from '../../../components/common/CustomSelect';
 
 export default function ProductCategoryForm({ 
   initialData, 
@@ -53,20 +54,22 @@ export default function ProductCategoryForm({
           {/* Parent Category */}
           <div>
             <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Parent Category</label>
-            <select
+            <CustomSelect
               name="parentCategoryId"
               value={formData.parentCategoryId}
               onChange={handleChange}
-              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              autoFocus
-            >
-              <option value="">-- Top Level Category --</option>
-              {productCategories?.filter(c => c.id !== initialData?.id).map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+              placeholder="-- Top Level Category --"
+              searchable
+              isClearable
+              options={[
+                { value: '', label: '-- Top Level Category --' },
+                ...(productCategories || [])
+                  .filter((c) => c.id !== initialData?.id)
+                  .map((cat) => ({ value: cat.id, label: cat.name })),
+              ]}
+              size="md"
+              className="w-full"
+            />
           </div>
 
           {/* Name */}

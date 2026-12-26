@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
+import ProductCombobox from './ProductCombobox';
+import ComboBox from '../../../components/common/ComboBox';
+import { useProductBatchList } from '../../../api/inventory/hooks/useProductBatch';
 
 export default function ProductSerialForm({ 
   initialData, 
@@ -18,6 +21,25 @@ export default function ProductSerialForm({
   });
 
   const [errors, setErrors] = useState({});
+  const [batchSearch, setBatchSearch] = useState('');
+
+  const { batches = [], isFetching: isBatchesLoading } = useProductBatchList(
+    {
+      searchKey: batchSearch.trim() || undefined,
+      productId: formData.productId || undefined,
+    },
+    { page: 0, size: 100 }
+  );
+
+  const batchOptions = useMemo(
+    () =>
+      (batches || []).map((b) => ({
+        value: b.id,
+        label: b.batchNumber || String(b.id),
+        subLabel: b.expiryDate ? `Exp: ${new Date(b.expiryDate).toLocaleDateString()}` : undefined,
+      })),
+    [batches]
+  );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -58,17 +80,17 @@ export default function ProductSerialForm({
           {/* Product ID */}
           <div>
             <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
-              Product ID <span className="text-rose-500">*</span>
+              Product <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
-              name="productId"
+            <ProductCombobox
               value={formData.productId}
-              onChange={handleChange}
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
-                errors.productId ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
-              }`}
-              autoFocus
+              onChange={(val) => {
+                setFormData((prev) => ({ ...prev, productId: val || '', batchId: '' }));
+                if (errors.productId) setErrors((prev) => ({ ...prev, productId: null }));
+              }}
+              error={Boolean(errors.productId)}
+              required
+              autoFocus={!initialData}
             />
             {errors.productId && (
               <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">
@@ -79,14 +101,19 @@ export default function ProductSerialForm({
 
           {/* Batch ID */}
           <div>
-            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Batch ID</label>
-            <input
-              type="text"
-              name="batchId"
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Batch</label>
+            <ComboBox
               value={formData.batchId}
-              onChange={handleChange}
-              placeholder="Optional"
-              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              onChange={(val) => {
+                setFormData((prev) => ({ ...prev, batchId: val || '' }));
+                if (errors.batchId) setErrors((prev) => ({ ...prev, batchId: null }));
+              }}
+              onSearchChange={setBatchSearch}
+              options={batchOptions}
+              isLoading={isBatchesLoading}
+              serverSideSearch={true}
+              placeholder="Search batch (optional)..."
+              inputClassName="w-full h-9 pl-8 pr-8 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
