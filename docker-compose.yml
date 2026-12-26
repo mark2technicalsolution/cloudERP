@@ -31,7 +31,7 @@ services:
     mem_limit: 512m
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
     volumes:
       - db-data:/var/lib/postgresql/data
@@ -60,7 +60,7 @@ services:
     mem_limit: 384m
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-mark2}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-mark2secret}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS must be set in .env}
       RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: ${RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS:--rabbit vm_memory_high_watermark 0.5}
     ports:
       - "127.0.0.1:5672:5672"
@@ -100,19 +100,19 @@ services:
       # --- Database ---
       DB_URL: jdbc:postgresql://db:5432/sso
       DB_USERNAME: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       # --- Auth / SSO ---
       STRAPI_SERVER: http://auth-service:8090
       STRAPI_TOKEN: ${STRAPI_TOKEN:-}
       SSO_BASE_URL: ${AUTH_SERVICE_EXTERNAL_URL:-${PUBLIC_BASE_URL:-https://www.mark2.in}/api/sso}
       SSO_INTERNAL_URL: ${SSO_INTERNAL_URL:-http://auth-service:8090}
       APP_FRONTEND_URL: ${FRONTEND_EXTERNAL_URL:-${PUBLIC_BASE_URL:-https://www.mark2.in}/erp/}
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-3600000}
       JWT_ACCESS_TOKEN_EXPIRATION_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRATION_MINUTES:-30}
       CREATE_ADMIN_COMPANY: ${CREATE_ADMIN_COMPANY:-true}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin@mark2.in}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD must be set in .env}
       # --- Mail ---
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-587}
@@ -168,7 +168,7 @@ services:
       JAVA_TOOL_OPTIONS: ${ACCOUNT_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx256m -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/account
       DB_USERNAME: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       SSO_BACKEND: http://auth-service:8090
       COOKIE_PATH: ${COOKIE_PATH:-/}
       SSO_CLIENT_ID: ${ACCOUNT_SSO_CLIENT_ID:-}
@@ -191,7 +191,7 @@ services:
       COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
       WORKFLOW_SERVICE_BASE_URL: http://workflow-service:8083
       INVENTORY_API_URL: http://inventory-service:8082
-      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
+      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET:?WORKFLOW_CALLBACK_SECRET must be set in .env}
     depends_on:
       db:
         condition: service_healthy
@@ -265,13 +265,13 @@ services:
       JAVA_TOOL_OPTIONS: ${WORKFLOW_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/workflow_db
       DB_USERNAME: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       AUTH_SERVICE_BASE_URL: http://auth-service:8090
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
       ACCOUNT_SERVICE_URL: http://account-service:8081
       COMMUNICATION_SERVICE_URL: http://communication-service:8084
-      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
+      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET:?WORKFLOW_CALLBACK_SECRET must be set in .env}
       WORKFLOW_CALLBACK_TIMEOUT_MS: ${WORKFLOW_CALLBACK_TIMEOUT_MS:-5000}
       WORKFLOW_CALLBACK_RETRY_ENABLED: ${WORKFLOW_CALLBACK_RETRY_ENABLED:-true}
       WORKFLOW_ATTACHMENT_STORAGE_PATH: ${WORKFLOW_ATTACHMENT_STORAGE_PATH:-uploads/workflow}
@@ -313,7 +313,7 @@ services:
       JAVA_TOOL_OPTIONS: ${INVENTORY_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/inventory
       DB_USERNAME: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       SSO_BACKEND: http://auth-service:8090
       COOKIE_PATH: ${COOKIE_PATH:-/}
       SSO_CLIENT_ID: ${INVENTORY_SSO_CLIENT_ID:-}
@@ -332,7 +332,7 @@ services:
       SSO_MODULE_NAME: ${INVENTORY_SSO_MODULE_NAME:-INVENTORY}
       CORE_SERVICE_URL: http://account-service:8081
       WORKFLOW_SERVICE_URL: http://workflow-service:8083
-      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
+      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET:?WORKFLOW_CALLBACK_SECRET must be set in .env}
     depends_on:
       db:
         condition: service_healthy
@@ -370,8 +370,8 @@ services:
       JAVA_TOOL_OPTIONS: ${COMM_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/communication_db
       DB_USERNAME: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
       COMM_SMTP_HOST: ${COMM_SMTP_HOST:-${MAIL_HOST:-smtp.gmail.com}}
       COMM_SMTP_PORT: ${COMM_SMTP_PORT:-${MAIL_PORT:-587}}
@@ -387,7 +387,7 @@ services:
       SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       SPRING_RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-mark2}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:-mark2secret}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS must be set in .env}
     depends_on:
       db:
         condition: service_healthy
@@ -427,14 +427,14 @@ services:
       JAVA_TOOL_OPTIONS: ${MFG_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/manufacturing
       DB_USERNAME: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       SSO_BACKEND: http://auth-service:8090
       SSO_COOKIE_NAME: ${SSO_COOKIE_NAME:-access_token}
-      JWT_SECRET: ${JWT_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
       SERVICE_API_INVENTORY: http://inventory-service:8082
       SERVICE_API_ACCOUNT: http://account-service:8081
       WORKFLOW_SERVICE_URL: http://workflow-service:8083
-      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
+      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET:?WORKFLOW_CALLBACK_SECRET must be set in .env}
       MANUFACTURING_SERVICE_CALLBACK_BASE_URL: ${MANUFACTURING_SERVICE_CALLBACK_BASE_URL:-http://manufacturing-service:8085}
       MANUFACTURING_OUTBOX_POLL_INTERVAL_MS: ${MANUFACTURING_OUTBOX_POLL_INTERVAL_MS:-5000}
     depends_on:
@@ -476,7 +476,7 @@ services:
       JAVA_TOOL_OPTIONS: ${CRM_JAVA_TOOL_OPTIONS:--XX:+UseSerialGC -Xms96m -Xmx224m -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+ExitOnOutOfMemoryError}
       DB_URL: jdbc:postgresql://db:5432/crm_db?stringtype=unspecified
       DB_USERNAME: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       SSO_BACKEND: http://auth-service:8090
       COOKIE_PATH: ${COOKIE_PATH:-/}
       SSO_CLIENT_ID: ${CRM_SSO_CLIENT_ID:-}
@@ -498,11 +498,11 @@ services:
       INVENTORY_SERVICE_URL: http://inventory-service:8082
       COMMUNICATION_SERVICE_URL: http://communication-service:8084
       COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
-      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
+      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET:?WORKFLOW_CALLBACK_SECRET must be set in .env}
       SPRING_RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
       SPRING_RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-mark2}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:-mark2secret}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS must be set in .env}
     depends_on:
       db:
         condition: service_healthy
@@ -546,7 +546,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/hrms_db
       DB_URL: jdbc:postgresql://db:5432/hrms_db
       DB_USERNAME: ${POSTGRES_USER:-postgres}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8090}
       SSO_BACKEND: ${SSO_BACKEND:-http://auth-service:8090}
       SSO_MODULE_NAME: ${HRMS_SSO_MODULE_NAME:-HR}
@@ -562,9 +562,9 @@ services:
       COMMUNICATION_SERVICE_URL: ${COMMUNICATION_SERVICE_URL:-http://communication-service:8084}
       COMMUNICATION_SERVICE_BASE_URL: ${COMMUNICATION_SERVICE_BASE_URL:-http://communication-service:8084}
       HRMS_SERVICE_CALLBACK_BASE_URL: ${HRMS_SERVICE_CALLBACK_BASE_URL:-http://hrms-service:8087}
-      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET}
+      WORKFLOW_CALLBACK_SECRET: ${WORKFLOW_CALLBACK_SECRET:?WORKFLOW_CALLBACK_SECRET must be set in .env}
       COMM_SERVICE_TOKEN: ${COMM_SERVICE_TOKEN:-mark2-internal-comm-secret-token}
-      ERP_HR_SECURITY_MASTER_KEY: ${ERP_HR_SECURITY_MASTER_KEY:-change-me-in-prod}
+      ERP_HR_SECURITY_MASTER_KEY: ${ERP_HR_SECURITY_MASTER_KEY:?ERP_HR_SECURITY_MASTER_KEY must be set in .env}
     depends_on:
       db:
         condition: service_healthy

@@ -134,6 +134,14 @@ if [ -n "$CI_DOCKERHUB_TOKEN" ]; then
     export DOCKERHUB_TOKEN="$CI_DOCKERHUB_TOKEN"
 fi
 
+# Validate Docker Compose configuration & required secrets before touching containers
+log_info "Validating Docker Compose configuration..."
+if ! $DOCKER_COMPOSE -f "$COMPOSE_FILE" --env-file "$ENV_FILE" config --quiet; then
+    log_error "Docker Compose configuration validation failed. Ensure all required secrets are set in ${ENV_FILE}."
+    exit 1
+fi
+log_success "Docker Compose configuration validated."
+
 # 3. Docker Hub authentication (required before manifest inspection & pulling private images)
 log_info "Step 3/7: Authenticating with Docker Hub..."
 DOCKER_USER="${DOCKERHUB_USERNAME:-}"

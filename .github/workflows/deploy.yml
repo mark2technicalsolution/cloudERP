@@ -295,11 +295,11 @@ jobs:
 
             cd "$DEPLOY_DIR"
 
-            # Sync repository definitions (docker-compose, scripts, nginx configs)
+            # Sync exact triggering commit (docker-compose, scripts, nginx configs)
             if [ -d .git ]; then
-              echo "Fetching latest deployment configuration from GitHub..."
-              git fetch origin main
-              git reset --hard origin/main
+              echo "Fetching exact commit ${{ github.sha }} from GitHub..."
+              git fetch origin "${{ github.sha }}" || git fetch origin main
+              git checkout -B main "${{ github.sha }}"
             fi
 
             chmod +x *.sh
