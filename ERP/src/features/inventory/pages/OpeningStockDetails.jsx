@@ -124,6 +124,10 @@ export default function OpeningStockDetails() {
     }
   }, [warehouses, isNew, formData.warehouseId]);
 
+  const validLocations = useMemo(() => {
+    return (locations || []).filter((l) => !formData.warehouseId || l.warehouseId === formData.warehouseId);
+  }, [locations, formData.warehouseId]);
+
   useEffect(() => {
     const prefillId = location.state?.prefillProductId;
     if (!isNew || !prefillId || formData.lines.length > 0 || !products?.length) return;
@@ -160,10 +164,6 @@ export default function OpeningStockDetails() {
     });
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: null }));
   };
-
-  const validLocations = useMemo(() => {
-    return (locations || []).filter((l) => !formData.warehouseId || l.warehouseId === formData.warehouseId);
-  }, [locations, formData.warehouseId]);
 
   const handleAddLine = () => {
     const defaultLocId = validLocations?.length > 0 ? validLocations[0].id : '';

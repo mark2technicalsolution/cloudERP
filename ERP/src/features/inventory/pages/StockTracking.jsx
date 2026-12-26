@@ -144,7 +144,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium transaction-amount">
+        <span className="font-mono text-xs font-medium text-zinc-900">
           {formatAmount(row.quantity, 0, 3)}
         </span>
       )
@@ -155,7 +155,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium transaction-amount">
+        <span className="font-mono text-xs font-medium text-zinc-600">
           {formatAmount(row.reservedQuantity, 0, 3)}
         </span>
       )
@@ -166,7 +166,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-bold transaction-amount">
+        <span className="font-mono text-xs font-bold text-zinc-900">
           {formatAmount(row.availableQuantity, 0, 3)}
         </span>
       )
@@ -177,7 +177,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium transaction-amount">
+        <span className="font-mono text-xs font-medium text-zinc-800">
           {formatCurrency(row.averageCost)}
         </span>
       )
@@ -188,7 +188,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium transaction-amount">
+        <span className="font-mono text-xs font-semibold text-zinc-900">
           {formatCurrency(row.stockValue)}
         </span>
       )
@@ -313,7 +313,7 @@ export default function StockTracking() {
   );
 
   return (
-    <div className="transaction-view flex flex-col h-full bg-[var(--color-bg-base)] min-w-0 min-h-0">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Current Stock"
         description="Manage products, warehouse locations, quantities, costs, and stock values"
@@ -355,7 +355,7 @@ export default function StockTracking() {
 
           // Reset & Refresh & Export
           onReset={handleReset}
-          onRefresh={refetch}
+          onRefresh={() => refetch().catch(() => {})}
           onExport={() => setIsExportModalOpen(true)}
 
           // Column Visibility
