@@ -93,9 +93,6 @@ public class ProductServiceImpl implements ProductService {
         Product product = repository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
 
-        InventoryStock inventoryStock = inventoryStockRepository.findByProductIdAndCompanyId(id, companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("Inventory stock not found with id: " + id));
-
         var productInfo = ProductInfo.builder()
                 .productCode(product.getProductCode())
                 .sku(product.getSku())
@@ -147,14 +144,6 @@ public class ProductServiceImpl implements ProductService {
                         product.getValuationMethod() != null
                                 ? product.getValuationMethod().name()
                                 : null)
-                .build();
-
-        var currentStock = CurrentStock.builder()
-                .quantity(inventoryStock.getQuantity())
-                .reservedQuantity(inventoryStock.getReservedQuantity())
-                .availableQuantity(inventoryStock.getAvailableQuantity())
-                .averageCost(inventoryStock.getAverageCost())
-                .stockValue(inventoryStock.getStockValue())
                 .build();
 
         java.util.List<com.erp.inventory.modules.stock.entity.InventoryStock> stocks = inventoryStockRepository
@@ -223,6 +212,18 @@ public class ProductServiceImpl implements ProductService {
                 });
             }
         }
+
+        java.math.BigDecimal avgCost = totalQty.compareTo(java.math.BigDecimal.ZERO) > 0
+                ? stockValue.divide(totalQty, 6, java.math.RoundingMode.HALF_UP)
+                : java.math.BigDecimal.ZERO;
+
+        var currentStock = CurrentStock.builder()
+                .quantity(totalQty)
+                .reservedQuantity(reservedQty)
+                .availableQuantity(availableQty)
+                .averageCost(avgCost)
+                .stockValue(stockValue)
+                .build();
 
         java.util.List<com.erp.inventory.modules.product.dto.response.ProductDetailResponse.WarehouseInventory> warehouses = new java.util.ArrayList<>(
                 warehouseMap.values());

@@ -32,6 +32,7 @@ import static org.mockito.Mockito.*;
 class InventoryStockServiceImplTest {
 
     @Mock private InventoryStockRepository repository;
+    @Mock private com.erp.inventory.modules.stock.mapper.InventoryStockMapper mapper;
     @Mock private ProductRepository productRepository;
     @Mock private WarehouseRepository warehouseRepository;
     @Mock private WarehouseLocationRepository warehouseLocationRepository;
@@ -311,5 +312,37 @@ class InventoryStockServiceImplTest {
         assertThrows(BusinessValidationException.class, () -> {
             service.addStock(productId, warehouseId, locationId, batchId, null, new BigDecimal("10"), companyId);
         });
+    }
+
+    @Test
+    void getById_ReturnsStockForStockId_AndRejectsProductIdOrDeletedStock() {
+        UUID stockId = UUID.randomUUID();
+        InventoryStock stock = new InventoryStock();
+        stock.setId(stockId);
+        stock.setProductId(productId);
+        stock.setCompanyId(companyId);
+        stock.setIsDeleted(false);
+
+        com.erp.inventory.modules.stock.dto.response.InventoryStockResponse dto =
+                new com.erp.inventory.modules.stock.dto.response.InventoryStockResponse();
+        dto.setId(stockId);
+        dto.setProductId(productId);
+
+        when(repository.findByIdAndCompanyId(stockId, companyId)).thenReturn(Optional.of(stock));
+        when(mapper.toResponse(stock)).thenReturn(dto);
+
+        var result = service.getById(stockId, companyId);
+        assertEquals(stockId, result.getId());
+        assertEquals(productId, result.getProductId());
+
+        // Passing Product ID instead of InventoryStock ID must still return ResourceNotFoundException
+        when(repository.findByIdAndCompanyId(productId, companyId)).thenReturn(Optional.empty());
+        assertThrows(com.erp.inventory.common.exception.ResourceNotFoundException.class,
+                () -> service.getById(productId, companyId));
+
+        // Soft-deleted InventoryStock must also be rejected
+        stock.setIsDeleted(true);
+        assertThrows(com.erp.inventory.common.exception.ResourceNotFoundException.class,
+                () -> service.getById(stockId, companyId));
     }
 }

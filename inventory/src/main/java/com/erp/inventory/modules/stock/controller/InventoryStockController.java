@@ -23,7 +23,9 @@ public class InventoryStockController {
     private final InventoryStockService service;
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<InventoryStockResponse>> getById(@PathVariable UUID id, @RequestParam UUID companyId) {
+    public ResponseEntity<ApiResponse<InventoryStockResponse>> getById(
+            @PathVariable UUID id,
+            @RequestParam(required = false) UUID companyId) {
         InventoryStockResponse response = service.getById(id, companyId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }

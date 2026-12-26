@@ -46,6 +46,7 @@ public class InventoryStockServiceImpl implements InventoryStockService {
         UUID company = TenantUtils.resolveCompanyId(companyId);
         log.debug("Fetching InventoryStock with id: {} and company: {}", id, company);
         var entity = repository.findByIdAndCompanyId(id, company)
+                .filter(s -> !Boolean.TRUE.equals(s.getIsDeleted()))
                 .orElseThrow(() -> {
                     log.warn("InventoryStock not found with id: {} for company: {}", id, company);
                     return new ResourceNotFoundException("InventoryStock not found with id: " + id);

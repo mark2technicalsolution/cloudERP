@@ -94,8 +94,6 @@ class ProductServiceImplTest {
         stock1_location2.setWarehouse(w1);
         stock1_location2.setQuantity(new BigDecimal("4"));
 
-        when(inventoryStockRepository.findByProductIdAndCompanyId(productId, companyId))
-                .thenReturn(Optional.of(stock1));
         when(inventoryStockRepository.findAllByProductIdAndCompanyId(productId, companyId))
                 .thenReturn(List.of(stock1, stock2, stock3, stock1_location2));
 
@@ -111,5 +109,25 @@ class ProductServiceImplTest {
         
         var w2Response = response.getWarehouses().stream().filter(w -> w.getWarehouseId().equals(warehouse2)).findFirst().get();
         assertEquals(new BigDecimal("40"), w2Response.getInventory().getQuantity());
+    }
+
+    @Test
+    void getProductDetailById_shouldReturnZeroStockWhenNoInventoryStockExists() {
+        Product product = new Product();
+        product.setId(productId);
+        product.setCompanyId(companyId);
+        product.setProductCode("E-R1226001");
+        product.setProductName("E-Rickshaw Ice Cream Cart");
+
+        when(productRepository.findByIdAndCompanyId(productId, companyId)).thenReturn(Optional.of(product));
+        when(inventoryStockRepository.findAllByProductIdAndCompanyId(productId, companyId)).thenReturn(List.of());
+
+        ProductDetailResponse response = productService.getProductDetailById(productId, companyId);
+
+        assertEquals(0, response.getStockSummary().getWarehouseCount());
+        assertEquals(BigDecimal.ZERO, response.getStockSummary().getTotalQuantity());
+        assertEquals(BigDecimal.ZERO, response.getStockSummary().getAvailableQuantity());
+        assertEquals(BigDecimal.ZERO, response.getStockSummary().getReservedQuantity());
+        assertEquals(0, response.getWarehouses().size());
     }
 }
