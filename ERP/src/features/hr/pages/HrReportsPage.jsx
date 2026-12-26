@@ -5,6 +5,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import { FormField, Input, Select, EntitySearchSelect } from '../../../components/common';
+import CustomDatePicker from '../../../components/common/CustomDatePicker';
 import HrStatusBadge from '../components/HrStatusBadge';
 import { useKeyboardShortcuts } from '../../../context/ShortcutContext';
 import {
@@ -96,8 +97,8 @@ export default function HrReportsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 px-4 py-3 border-b border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] shrink-0">
           {activeTab === 'attendance' && (
             <>
-              <FormField label="From Date"><Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} /></FormField>
-              <FormField label="To Date"><Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} /></FormField>
+              <FormField label="From Date"><CustomDatePicker value={fromDate} onChange={(val) => setFromDate(val || '')} /></FormField>
+              <FormField label="To Date"><CustomDatePicker value={toDate} onChange={(val) => setToDate(val || '')} /></FormField>
               <EntitySearchSelect label="Department" optionalLabel="Optional" value={departmentId || null} onChange={(val) => setDepartmentId(val || '')} endpoint="/api/hr/departments" companyId={companyId} placeholder="All departments" />
             </>
           )}

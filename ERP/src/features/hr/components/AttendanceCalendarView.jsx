@@ -264,9 +264,9 @@ export default function AttendanceCalendarView({ companyId }) {
   const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
 
   return (
-    <div className="flex flex-col gap-4 overflow-auto min-h-0">
+    <div className="flex flex-col flex-1 gap-0 overflow-auto min-h-0 bg-[var(--color-surface)]">
       {/* Controls & Summary Bar */}
-      <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-none p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-[var(--color-surface)] border-b border-[var(--color-border)] rounded-none px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <User size={15} className="text-[var(--color-primary)] shrink-0" />
@@ -344,8 +344,8 @@ export default function AttendanceCalendarView({ companyId }) {
       </div>
 
       {/* Main Calendar + Day Details Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 items-start">
-        <div className="xl:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-none overflow-hidden">
+      <div className="grid grid-cols-1 xl:grid-cols-4 gap-0 flex-1 min-h-0 items-stretch bg-[var(--color-surface)]">
+        <div className="xl:col-span-3 flex flex-col bg-[var(--color-surface)] border-b xl:border-b-0 xl:border-r border-[var(--color-border)] rounded-none overflow-hidden min-w-0">
           <div className="grid grid-cols-7 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/60">
             {WEEKDAYS.map((day) => (
               <div
@@ -357,7 +357,7 @@ export default function AttendanceCalendarView({ companyId }) {
             ))}
           </div>
 
-          <div className="grid grid-cols-7">
+          <div className="grid grid-cols-7 flex-1">
             {calendarDays.map((cell) => {
               if (cell.empty) {
                 return (
@@ -458,7 +458,7 @@ export default function AttendanceCalendarView({ companyId }) {
         </div>
 
         {/* Selected Day Detail Panel */}
-        <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-none p-4 space-y-3">
+        <div className="bg-[var(--color-surface)] rounded-none p-4 space-y-3 min-w-0">
           <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-2.5">
             <div className="flex items-center gap-2">
               <CalendarIcon size={15} className="text-[var(--color-primary)]" />

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ShieldCheck, Eye } from 'lucide-react';
+import { ShieldCheck, Eye, Copy, Check } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable from '../../../components/data-table';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
@@ -34,6 +34,9 @@ export default function HrAuditLogsPage() {
   const [actionType, setActionType] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [expandedRowId, setExpandedRowId] = useState(null);
+  const [viewMode, setViewMode] = useState('formatted'); // 'formatted' | 'raw'
+  const [hideEmpty, setHideEmpty] = useState(true);
+  const [copied, setCopied] = useState(false);
 
   const { data: logsRes, isLoading, isFetching, refetch } = useGetHrmsAuditLogsQuery({
     companyId,
@@ -186,32 +189,202 @@ export default function HrAuditLogsPage() {
 
       <Modal
         isOpen={Boolean(selectedId)}
-        onClose={() => setSelectedId(null)}
+        onClose={() => { setSelectedId(null); setViewMode('formatted'); setCopied(false); }}
         title="Audit Log Details"
-        maxWidth="max-w-2xl"
+        maxWidth="max-w-3xl"
       >
-        {detail && (
-          <div className="space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-2">
-              <div><span className="text-zinc-500 block">Module / Entity</span><span className="font-semibold">{detail.moduleName} / {detail.entityName}</span></div>
-              <div><span className="text-zinc-500 block">Action</span><HrStatusBadge status={detail.actionType} /></div>
-              <div><span className="text-zinc-500 block">Entity ID</span><span className="font-mono">{detail.entityId}</span></div>
-              <div><span className="text-zinc-500 block">IP Address</span><span className="font-mono">{detail.ipAddress || '-'}</span></div>
+        {detail && (() => {
+          const oldObj = detail.oldValue && typeof detail.oldValue === 'object' ? detail.oldValue : null;
+          const newObj = detail.newValue && typeof detail.newValue === 'object' ? detail.newValue : null;
+          const formatLabel = (k) =>
+            k
+              .replace(/([A-Z])/g, ' $1')
+              .replace(/_/g, ' ')
+              .replace(/^./, (s) => s.toUpperCase())
+              .replace(/\b(Id|Pan|Uan|Ifsc|Esic|Ip|Ot|Pf|Esi|Pt|Tds|Lwf)\b/gi, (m) => m.toUpperCase())
+              .trim();
+          const formatVal = (v) => {
+            if (v === null || v === undefined || v === '') return null;
+            if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+            if (typeof v === 'object') return JSON.stringify(v);
+            if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(v)) {
+              const d = new Date(v);
+              return Number.isNaN(d.getTime()) ? v : d.toLocaleString();
+            }
+            return String(v);
+          };
+          const norm = (v) => (v === null || v === undefined || v === '' ? null : v);
+          const isDeleteOnly = Boolean(oldObj && !newObj);
+          const isCreateOnly = Boolean(!oldObj && newObj);
+          const allKeys = Array.from(new Set([...Object.keys(oldObj || {}), ...Object.keys(newObj || {})]));
+          const rowsDiff = allKeys
+            .map((key) => {
+              const oRaw = norm(oldObj ? oldObj[key] : undefined);
+              const nRaw = norm(newObj ? newObj[key] : undefined);
+              const bothEmpty = oRaw === null && nRaw === null;
+              const changed = !bothEmpty && JSON.stringify(oRaw) !== JSON.stringify(nRaw);
+              return { key, oRaw, nRaw, changed, bothEmpty };
+            })
+            .sort((a, b) => Number(b.changed) - Number(a.changed) || Number(a.bothEmpty) - Number(b.bothEmpty) || a.key.localeCompare(b.key));
+          const changedCount = rowsDiff.filter((r) => r.changed).length;
+          const visibleRows = hideEmpty ? rowsDiff.filter((r) => !r.bothEmpty) : rowsDiff;
+
+          const handleCopyJson = () => {
+            navigator.clipboard?.writeText(JSON.stringify({ oldValue: detail.oldValue ?? null, newValue: detail.newValue ?? null }, null, 2));
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+          };
+
+          return (
+            <div className="space-y-4 text-xs">
+              {/* Metadata summary */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-lg bg-[var(--color-surface-2)]/60 border border-[var(--color-border)]">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] block mb-0.5">Module / Entity</span>
+                  <span className="font-semibold text-[var(--color-text-primary)] truncate block">{detail.moduleName || '-'} / {detail.entityName || '-'}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] block mb-0.5">Action</span>
+                  <HrStatusBadge status={detail.actionType} />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] block mb-0.5">Entity ID</span>
+                  <span className="font-mono text-[var(--color-text-primary)] truncate block" title={detail.entityId}>{detail.entityId || '-'}</span>
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] block mb-0.5">IP Address</span>
+                  <span className="font-mono text-[var(--color-text-primary)] truncate block">{detail.ipAddress || '-'}</span>
+                </div>
+              </div>
+
+              {/* View toggle & copy */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
+                  <span className="tabular-nums">{visibleRows.length} of {rowsDiff.length} fields</span>
+                  {changedCount > 0 && (
+                    <span className={`px-2 py-0.5 rounded-full font-semibold border ${
+                      isDeleteOnly
+                        ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200/70 dark:border-rose-800/50'
+                        : isCreateOnly
+                        ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200/70 dark:border-emerald-800/50'
+                        : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border-amber-200/70 dark:border-amber-800/50'
+                    }`}>
+                      {isDeleteOnly ? `${changedCount} removed` : isCreateOnly ? `${changedCount} added` : `${changedCount} changed`}
+                    </span>
+                  )}
+                  {viewMode === 'formatted' && (
+                    <label className="inline-flex items-center gap-1.5 ml-1 cursor-pointer select-none text-[11px] text-[var(--color-text-secondary)]">
+                      <input
+                        type="checkbox"
+                        checked={hideEmpty}
+                        onChange={(e) => setHideEmpty(e.target.checked)}
+                        className="rounded border-[var(--color-border)] accent-[var(--color-primary)] cursor-pointer"
+                      />
+                      Hide empty
+                    </label>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('formatted')}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer outline-none ${
+                        viewMode === 'formatted'
+                          ? 'bg-[var(--color-surface)] text-[var(--color-primary)] shadow-2xs'
+                          : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
+                      }`}
+                    >
+                      Formatted
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('raw')}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer outline-none ${
+                        viewMode === 'raw'
+                          ? 'bg-[var(--color-surface)] text-[var(--color-primary)] shadow-2xs'
+                          : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
+                      }`}
+                    >
+                      Raw JSON
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyJson}
+                    className="btn-secondary h-7 px-2.5 inline-flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer"
+                  >
+                    {copied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+              </div>
+
+              {viewMode === 'formatted' && (oldObj || newObj) ? (
+                <div className="border border-[var(--color-border)] rounded-lg overflow-hidden max-h-[55vh] overflow-y-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="bg-[var(--color-surface-2)] sticky top-0 z-10 border-b border-[var(--color-border)]">
+                      <tr className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+                        <th className="px-3.5 py-2.5 w-1/3">Field</th>
+                        {!isCreateOnly && <th className="px-3.5 py-2.5">{isDeleteOnly ? 'Deleted Value' : 'Old Value'}</th>}
+                        {!isDeleteOnly && <th className="px-3.5 py-2.5">{isCreateOnly ? 'Value' : 'New Value'}</th>}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-border)]/70">
+                      {visibleRows.map(({ key, oRaw, nRaw, changed }) => {
+                        const oText = formatVal(oRaw);
+                        const nText = formatVal(nRaw);
+                        return (
+                          <tr
+                            key={key}
+                            className={
+                              !changed
+                                ? 'bg-[var(--color-surface)]'
+                                : isDeleteOnly
+                                ? 'bg-rose-50/30 dark:bg-rose-950/15'
+                                : isCreateOnly
+                                ? 'bg-emerald-50/30 dark:bg-emerald-950/15'
+                                : 'bg-amber-50/40 dark:bg-amber-950/15'
+                            }
+                          >
+                            <td className="px-3.5 py-2 font-medium text-[var(--color-text-secondary)]">
+                              {formatLabel(key)}
+                            </td>
+                            {!isCreateOnly && (
+                              <td className="px-3.5 py-2 font-mono text-[11px] break-all text-rose-700/90 dark:text-rose-400">
+                                {oText !== null ? oText : <span className="text-[var(--color-text-muted)] font-sans">—</span>}
+                              </td>
+                            )}
+                            {!isDeleteOnly && (
+                              <td className="px-3.5 py-2 font-mono text-[11px] break-all text-emerald-700 dark:text-emerald-400">
+                                {nText !== null ? nText : <span className="text-[var(--color-text-muted)] font-sans">—</span>}
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] block mb-1">Old Value</span>
+                    <pre className="p-3 rounded-lg bg-[var(--color-surface-2)]/70 border border-[var(--color-border)] overflow-x-auto max-h-64 text-[11px] font-mono text-[var(--color-text-primary)]">
+                      {detail.oldValue ? JSON.stringify(detail.oldValue, null, 2) : 'null'}
+                    </pre>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] block mb-1">New Value</span>
+                    <pre className="p-3 rounded-lg bg-[var(--color-surface-2)]/70 border border-[var(--color-border)] overflow-x-auto max-h-64 text-[11px] font-mono text-[var(--color-text-primary)]">
+                      {detail.newValue ? JSON.stringify(detail.newValue, null, 2) : 'null'}
+                    </pre>
+                  </div>
+                </div>
+              )}
             </div>
-            <div>
-              <span className="text-zinc-500 block mb-1">Old Value</span>
-              <pre className="p-2.5 rounded-lg bg-zinc-100 dark:bg-[#1D212C] overflow-x-auto text-[11px] font-mono">
-                {detail.oldValue ? JSON.stringify(detail.oldValue, null, 2) : 'null'}
-              </pre>
-            </div>
-            <div>
-              <span className="text-zinc-500 block mb-1">New Value</span>
-              <pre className="p-2.5 rounded-lg bg-zinc-100 dark:bg-[#1D212C] overflow-x-auto text-[11px] font-mono">
-                {detail.newValue ? JSON.stringify(detail.newValue, null, 2) : 'null'}
-              </pre>
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </Modal>
     </div>
   );
