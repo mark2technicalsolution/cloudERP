@@ -315,12 +315,26 @@ jobs:
               git remote set-url origin "$TARGET_ORIGIN"
             fi
 
+            # Ignore POSIX filemode-only diffs caused by chmod +x *.sh on Linux VPS
+            git config core.fileMode false
+
             echo "Fetching exact commit ${{ github.sha }} from origin..."
             if ! git fetch origin "${{ github.sha }}"; then
               echo "ERROR: Could not fetch triggering commit ${{ github.sha }} from $(git remote get-url origin)."
               exit 1
             fi
-            git checkout -B main "${{ github.sha }}"
+
+            # Inspect and back up any stale local tracked-file modifications before checkout
+            # (Untracked/ignored files like .env and .last_release are never touched)
+            if ! git diff --quiet || ! git diff --cached --quiet; then
+              BACKUP_PATCH="/tmp/clouderp-vps-local-changes-$(date +%Y%m%d_%H%M%S).patch"
+              echo "WARNING: Stale tracked-file changes detected on VPS:"
+              git status --short --untracked-files=no
+              git diff HEAD > "$BACKUP_PATCH" 2>/dev/null || true
+              echo "Saved backup of local tracked-file diff to $BACKUP_PATCH"
+            fi
+
+            git checkout -f -B main "${{ github.sha }}"
 
             chmod +x *.sh
 
