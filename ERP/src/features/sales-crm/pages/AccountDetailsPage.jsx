@@ -199,7 +199,7 @@ export default function AccountDetailsPage() {
   ];
 
   return (
-    <div className="flex flex-col min-h-full bg-[var(--color-bg)] min-w-0">
+    <div className="flex flex-col h-full min-h-full bg-[var(--color-surface)] min-w-0">
       <DetailsPageHeader
         onBack={() => navigate(`${crmBase}/accounts`)}
         title={account.accountName || account.name}
@@ -209,7 +209,7 @@ export default function AccountDetailsPage() {
         bottomSlot={<DetailsTabs tabs={tabList} activeTab={activeTab} onChange={setActiveTab} />}
       />
 
-      <PageContainer maxWidth="w-full" className="gap-0">
+      <PageContainer maxWidth="w-full" className="gap-0 flex-1 flex flex-col min-h-0 p-0">
         <DetailsSummaryStrip items={summaryItems} />
 
         {activeTab === 'contacts' && (
@@ -217,6 +217,7 @@ export default function AccountDetailsPage() {
             title="Key Stakeholders & Contacts"
             icon={Users}
             noPadding
+            className="flex-1 flex flex-col min-h-0 rounded-none border-x-0 border-b-0"
             action={
               <button
                 type="button"
@@ -243,6 +244,7 @@ export default function AccountDetailsPage() {
             title="Opportunities & Pipeline"
             icon={Target}
             noPadding
+            className="flex-1 flex flex-col min-h-0 rounded-none border-x-0 border-b-0"
             action={
               <button
                 type="button"
@@ -269,6 +271,7 @@ export default function AccountDetailsPage() {
             title="Quotations"
             icon={FileText}
             noPadding={quotations.length > 0}
+            className="flex-1 flex flex-col min-h-0 rounded-none border-x-0 border-b-0"
             action={
               <button
                 type="button"
@@ -284,7 +287,7 @@ export default function AccountDetailsPage() {
                 No quotations generated for this account yet.
               </p>
             ) : (
-              <div className="erp-table-container">
+              <div className="w-full overflow-x-auto flex-1">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
@@ -315,7 +318,11 @@ export default function AccountDetailsPage() {
         )}
 
         {activeTab === 'financials' && (
-          <DetailsSection title="Billing, Credit & Account Profile" icon={CreditCard}>
+          <DetailsSection
+            title="Billing, Credit & Account Profile"
+            icon={CreditCard}
+            className="flex-1 rounded-none border-x-0 border-b-0"
+          >
             <KeyValueGrid
               items={[
                 { label: 'Account Tier', value: account.accountTier || 'SMB' },

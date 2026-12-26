@@ -182,7 +182,7 @@ export default function CommunicationsPage() {
         actions={
           <Link
             to={companyId ? `/company/${companyId}/sales-crm/chat` : '/sales-crm/chat'}
-            className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors"
+            className="btn-secondary inline-flex items-center gap-2 text-xs font-semibold"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             Internal Company Chat & RFQ
@@ -242,7 +242,7 @@ export default function CommunicationsPage() {
                         required
                         value={recipient}
                         onChange={(e) => setRecipient(e.target.value)}
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#1C202B] text-zinc-900 dark:text-white font-mono"
+                        className="w-full h-9 px-3 text-xs rounded-lg border border-[var(--color-border)] dark:border-[#2A2F3D] bg-[var(--color-surface)] dark:bg-[#1C202B] text-[var(--color-text-primary)] dark:text-white font-mono outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]/20 transition-colors"
                       />
                     </div>
                   </div>
@@ -278,29 +278,29 @@ export default function CommunicationsPage() {
               {/* Channels Status Card */}
               <div className="bg-white dark:bg-[#161922] p-4 sm:p-5 space-y-4">
                 <h2 className="text-sm font-bold text-zinc-900 dark:text-white">Connected Gateways</h2>
-                <div className="space-y-3 text-xs">
-                  <div className="p-3.5 bg-zinc-50 dark:bg-[#1C202B] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] space-y-1">
-                    <div className="flex justify-between font-semibold">
-                      <span className="text-zinc-800 dark:text-[#E6E8EE]">WhatsApp Business</span>
-                      <span className="text-emerald-500 font-bold">ACTIVE</span>
+                <div className="space-y-2.5 text-xs">
+                  <div className="p-3.5 bg-[var(--color-surface)] dark:bg-[#1C202B] rounded-lg border border-[var(--color-border)] dark:border-[#2A2F3D] space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--color-text-primary)] dark:text-[#E6E8EE]">WhatsApp Business</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/50">ACTIVE</span>
                     </div>
-                    <p className="text-[11px] text-zinc-500">WABA Account verified with green tick</p>
+                    <p className="text-[11px] text-[var(--color-text-muted)]">WABA Account verified with green tick</p>
                   </div>
 
-                  <div className="p-3.5 bg-zinc-50 dark:bg-[#1C202B] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] space-y-1">
-                    <div className="flex justify-between font-semibold">
-                      <span className="text-zinc-800 dark:text-[#E6E8EE]">India DLT SMS</span>
-                      <span className="text-emerald-500 font-bold">ACTIVE</span>
+                  <div className="p-3.5 bg-[var(--color-surface)] dark:bg-[#1C202B] rounded-lg border border-[var(--color-border)] dark:border-[#2A2F3D] space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--color-text-primary)] dark:text-[#E6E8EE]">India DLT SMS</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/50">ACTIVE</span>
                     </div>
-                    <p className="text-[11px] text-zinc-500">Header: CLDERP (Transactional)</p>
+                    <p className="text-[11px] text-[var(--color-text-muted)]">Header: CLDERP (Transactional)</p>
                   </div>
 
-                  <div className="p-3.5 bg-zinc-50 dark:bg-[#1C202B] rounded-lg border border-zinc-200 dark:border-[#2A2F3D] space-y-1">
-                    <div className="flex justify-between font-semibold">
-                      <span className="text-zinc-800 dark:text-[#E6E8EE]">Telephony PBX</span>
-                      <span className="text-emerald-500 font-bold">READY</span>
+                  <div className="p-3.5 bg-[var(--color-surface)] dark:bg-[#1C202B] rounded-lg border border-[var(--color-border)] dark:border-[#2A2F3D] space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[var(--color-text-primary)] dark:text-[#E6E8EE]">Telephony PBX</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/50">READY</span>
                     </div>
-                    <p className="text-[11px] text-zinc-500">Inbound & outbound CDR tracking</p>
+                    <p className="text-[11px] text-[var(--color-text-muted)]">Inbound & outbound CDR tracking</p>
                   </div>
                 </div>
               </div>

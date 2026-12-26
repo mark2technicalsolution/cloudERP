@@ -26,7 +26,7 @@ export default function LeadConversionSection({ lead, companyId, onOpenConvert }
     <div className="space-y-5 animate-fade-in">
       {/* Conversion Status Banner */}
       {isConverted ? (
-        <div className="p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-5 rounded-none bg-emerald-50 dark:bg-emerald-950/30 border-b border-emerald-200 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-emerald-500 text-white rounded-xl shadow-xs">
               <CheckCircle size={22} />
@@ -47,7 +47,7 @@ export default function LeadConversionSection({ lead, companyId, onOpenConvert }
           </span>
         </div>
       ) : (
-        <div className="p-6 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-[#1D212C] dark:to-[#161922] border border-blue-200/80 dark:border-[#2A2F3D] flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-xs">
+        <div className="p-6 rounded-none bg-[var(--color-primary-light)]/40 dark:bg-[#1D212C] border-b border-[var(--color-border)] dark:border-[#2A2F3D] flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-1.5 max-w-xl">
             <div className="flex items-center gap-2">
               <ArrowRightLeft size={16} className="text-primary" />
