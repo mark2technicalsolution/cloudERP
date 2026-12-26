@@ -295,12 +295,36 @@ jobs:
 
             cd "$DEPLOY_DIR"
 
-            # Sync exact triggering commit (docker-compose, scripts, nginx configs)
-            if [ -d .git ]; then
-              echo "Fetching exact commit ${{ github.sha }} from GitHub..."
-              git fetch origin "${{ github.sha }}" || git fetch origin main
-              git checkout -B main "${{ github.sha }}"
+            # Sync VPS git remote and exact triggering commit (never fall back to unrelated main)
+            if [ ! -d .git ]; then
+              echo "ERROR: $DEPLOY_DIR is not a git repository. Cannot sync commit ${{ github.sha }}."
+              exit 1
             fi
+
+            EXPECTED_REPO="${{ github.repository }}"
+            CURRENT_ORIGIN="$(git remote get-url origin 2>/dev/null || true)"
+            case "$CURRENT_ORIGIN" in
+              *"${EXPECTED_REPO}"*)
+                echo "VPS git remote origin verified: $CURRENT_ORIGIN"
+                ;;
+              git@*|ssh://*)
+                TARGET_ORIGIN="git@github.com:${EXPECTED_REPO}.git"
+                echo "Updating stale VPS git remote origin from '$CURRENT_ORIGIN' to '$TARGET_ORIGIN'..."
+                git remote set-url origin "$TARGET_ORIGIN"
+                ;;
+              *)
+                TARGET_ORIGIN="https://github.com/${EXPECTED_REPO}.git"
+                echo "Updating stale VPS git remote origin from '$CURRENT_ORIGIN' to '$TARGET_ORIGIN'..."
+                git remote set-url origin "$TARGET_ORIGIN"
+                ;;
+            esac
+
+            echo "Fetching exact commit ${{ github.sha }} from origin..."
+            if ! git fetch origin "${{ github.sha }}"; then
+              echo "ERROR: Could not fetch triggering commit ${{ github.sha }} from $(git remote get-url origin)."
+              exit 1
+            fi
+            git checkout -B main "${{ github.sha }}"
 
             chmod +x *.sh
 
