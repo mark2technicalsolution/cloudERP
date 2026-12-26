@@ -4,7 +4,7 @@ import useListQuery from '../../../hooks/useListQuery';
 import SearchInput from '../../../components/common/SearchInput';
 import Pagination from '../../../components/common/Pagination';
 import { 
-  Plus, Edit2, Trash2, Eye, Package
+  Plus, Edit2, Trash2, Eye, Package, Copy, Check
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -47,6 +47,15 @@ export default function ProductManagement() {
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [copiedProductId, setCopiedProductId] = useState(null);
+
+  const handleCopyProductId = (e, value) => {
+    e.stopPropagation();
+    if (!value) return;
+    navigator.clipboard.writeText(String(value));
+    setCopiedProductId(value);
+    setTimeout(() => setCopiedProductId(null), 1500);
+  };
   const productPageShortcuts = useMemo(() => ({
     EXPORT_CURRENT: () => setIsExportModalOpen(true),
     PRINT_CURRENT: () => window.print(),
@@ -181,16 +190,34 @@ export default function ProductManagement() {
   const columns = useMemo(() => [
     {
       id: 'image_id',
-      label: 'Image / ID',
-      sortable: false,
-      render: (val, row) => (
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-md bg-zinc-100 flex items-center justify-center border border-zinc-200">
-            <Package size={14} className="text-zinc-400" />
+      label: 'Product ID',
+      sortable: true,
+      sortKey: 'productId',
+      render: (val, row) => {
+        const displayId = row.productId || (row.id ? String(row.id).slice(-6) : '-');
+        return (
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-md bg-zinc-100 flex items-center justify-center border border-zinc-200 shrink-0">
+              <Package size={14} className="text-zinc-400" />
+            </div>
+            <div className="inline-flex items-center gap-1 min-w-0">
+              <span className="font-mono text-xs font-medium text-zinc-700 truncate" title={row.productId || row.id}>
+                {displayId}
+              </span>
+              {row.productId && (
+                <button
+                  type="button"
+                  onClick={(e) => handleCopyProductId(e, row.productId)}
+                  className="p-0.5 text-zinc-400 hover:text-zinc-700 rounded hover:bg-zinc-100 transition-colors shrink-0"
+                  title={copiedProductId === row.productId ? 'Copied!' : 'Copy Product ID'}
+                >
+                  {copiedProductId === row.productId ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
+                </button>
+              )}
+            </div>
           </div>
-          <span className="font-mono text-[10px] text-zinc-500">{row.id ? String(row.id).slice(-6) : '-'}</span>
-        </div>
-      )
+        );
+      }
     },
     {
       id: 'name_sku',
@@ -249,7 +276,7 @@ export default function ProductManagement() {
       align: 'center',
       render: (val, row) => <DataTableStatusBadge status={row.status === 'ACTIVE'} />
     }
-  ], [categoryMap]);
+  ], [categoryMap, copiedProductId]);
 
   const basicFilters = useMemo(() => [
     {

@@ -15,11 +15,17 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     Optional<Product> findByIdAndCompanyId(UUID id, UUID companyId);
 
+    Optional<Product> findByProductIdIgnoreCaseAndCompanyId(String productId, UUID companyId);
+
+    List<Product> findAllByProductIdIsNullOrderByCreatedAtAscIdAsc();
+
     List<Product> findAllByCompanyId(UUID companyId);
 
     org.springframework.data.domain.Page<Product> findAllByCompanyId(UUID companyId, org.springframework.data.domain.Pageable pageable);
 
     boolean existsByIdAndCompanyId(UUID id, UUID companyId);
+
+    boolean existsByProductIdIgnoreCaseAndCompanyId(String productId, UUID companyId);
 
     boolean existsByProductCodeAndCompanyId(String productCode, UUID companyId);
 

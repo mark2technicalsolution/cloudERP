@@ -20,10 +20,15 @@ public class ProductSpecification {
 
             if (filter.getSearchKey() != null && !filter.getSearchKey().trim().isEmpty()) {
                 String likePattern = "%" + filter.getSearchKey().trim().toLowerCase() + "%";
+                Predicate humanIdPredicate = cb.like(cb.lower(root.get("productId")), likePattern);
                 Predicate codePredicate = cb.like(cb.lower(root.get("productCode")), likePattern);
                 Predicate skuPredicate = cb.like(cb.lower(root.get("sku")), likePattern);
                 Predicate namePredicate = cb.like(cb.lower(root.get("productName")), likePattern);
-                predicates.add(cb.or(codePredicate, skuPredicate, namePredicate));
+                predicates.add(cb.or(humanIdPredicate, codePredicate, skuPredicate, namePredicate));
+            }
+
+            if (filter.getProductId() != null && !filter.getProductId().trim().isEmpty()) {
+                predicates.add(cb.equal(cb.lower(root.get("productId")), filter.getProductId().trim().toLowerCase()));
             }
 
             if (filter.getProductCode() != null && !filter.getProductCode().trim().isEmpty()) {

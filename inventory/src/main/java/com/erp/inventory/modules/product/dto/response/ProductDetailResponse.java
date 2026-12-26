@@ -11,6 +11,7 @@ import java.util.UUID;
 @Builder
 public class ProductDetailResponse {
     private UUID id;
+    private String productId;
     private UUID companyId;
 
     private ProductInfo product;
@@ -29,6 +30,7 @@ public class ProductDetailResponse {
     @Data
     @Builder
     public static class ProductInfo {
+        private String productId;
         private String productCode;
         private String sku;
         private String productName;
