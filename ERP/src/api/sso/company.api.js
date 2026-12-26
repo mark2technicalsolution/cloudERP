@@ -259,7 +259,10 @@ export const companyApiSlice = baseApi.injectEndpoints({
         method: "DELETE",
       }),
       transformResponse: (response) => response,
-      invalidatesTags: ["Company"],
+      invalidatesTags: (result, error, id) => [
+        { type: "Company", id },
+        "Company",
+      ],
     }),
     getAccountCompanies: builder.query({
       query: (params) => ({

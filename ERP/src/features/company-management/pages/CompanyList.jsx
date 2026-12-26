@@ -317,9 +317,20 @@ export default function CompanyList() {
 
   const handleConfirmDelete = async () => {
     if (!deleteConfirm.id || deleteConfirm.loading) return;
+    const deletedId = deleteConfirm.id;
     setDeleteConfirm(prev => ({ ...prev, loading: true }));
     try {
-      await deleteCompany(deleteConfirm.id).unwrap();
+      const res = await deleteCompany(deletedId).unwrap();
+      if (res?.success === false || res?.data?.deleted === false) {
+        throw new Error(res?.message || "Company deletion was not confirmed by server");
+      }
+      const refetched = await refetch();
+      const refetchedItems = Array.isArray(refetched?.data)
+        ? refetched.data
+        : (refetched?.data?.companies || refetched?.data?.content || []);
+      if (refetched?.data && refetchedItems.some((c) => c.id === deletedId)) {
+        throw new Error("Company still appears in list after deletion");
+      }
       dispatch(
         addAlert({
           type: "success",
@@ -327,9 +338,8 @@ export default function CompanyList() {
         })
       );
       setDeleteConfirm({ open: false, id: null, name: '', loading: false });
-      refetch();
     } catch (error) {
-      dispatch(addAlert({ type: "error", message: error?.data?.message || "Failed to delete company" }));
+      dispatch(addAlert({ type: "error", message: error?.data?.message || error?.message || "Failed to delete company" }));
       setDeleteConfirm(prev => ({ ...prev, loading: false }));
     }
   };

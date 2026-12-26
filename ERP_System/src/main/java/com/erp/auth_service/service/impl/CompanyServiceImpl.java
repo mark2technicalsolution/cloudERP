@@ -305,7 +305,7 @@ public class CompanyServiceImpl implements CompanyService {
 
                 authorizationService.requireWriteAccess();
 
-                Company existingCompany = companyRepository.findById(id)
+                Company existingCompany = companyRepository.findByIdAndDeletedFalse(id)
                                 .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
                 assertCompanyOwnership(existingCompany);
 
@@ -339,7 +339,7 @@ public class CompanyServiceImpl implements CompanyService {
 
         @Override
         public CompanyResponse getCompanyById(UUID id) {
-                Company company = companyRepository.findById(id)
+                Company company = companyRepository.findByIdAndDeletedFalse(id)
                                 .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
                 assertCompanyOwnership(company);
 
@@ -419,7 +419,7 @@ public class CompanyServiceImpl implements CompanyService {
 
                 authorizationService.requireWriteAccess();
 
-                Company company = companyRepository.findById(id)
+                Company company = companyRepository.findByIdAndDeletedFalse(id)
                                 .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
                 assertCompanyOwnership(company);
 
@@ -427,9 +427,10 @@ public class CompanyServiceImpl implements CompanyService {
                         assertOwnerOrAdmin(company.getOrganization().getId());
                 }
 
-                // Non-destructive soft delete
-                company.setActive(false);
-                companyRepository.save(company);
+                int affectedRows = companyRepository.softDeleteById(id, java.time.LocalDateTime.now());
+                if (affectedRows == 0) {
+                        throw new ResourceNotFoundException("Company not found");
+                }
         }
 
         @Override
@@ -438,7 +439,7 @@ public class CompanyServiceImpl implements CompanyService {
 
                 authorizationService.requireWriteAccess();
 
-                Company company = companyRepository.findById(id)
+                Company company = companyRepository.findByIdAndDeletedFalse(id)
                                 .orElseThrow(() -> new ResourceNotFoundException("Company not found"));
                 assertCompanyOwnership(company);
 
@@ -498,7 +499,7 @@ public class CompanyServiceImpl implements CompanyService {
         @Override
         public List<ComapanyOpenResponse> getCompanyOpenByCode() {
                 List<Company> companies = companyRepository.findAll().stream()
-                                .filter(Company::getActive)
+                                .filter(c -> Boolean.TRUE.equals(c.getActive()) && !Boolean.TRUE.equals(c.getDeleted()))
                                 .collect(Collectors.toList());
                 return companies.stream()
                                 .map(companyMapper::toCompanyOpenResponse)
@@ -531,7 +532,7 @@ public class CompanyServiceImpl implements CompanyService {
                                         .orElseThrow(() -> new ResourceNotFoundException(
                                                         "Company not found with provided id and companyCode"));
                 } else if (id != null) {
-                        company = companyRepository.findById(id)
+                        company = companyRepository.findByIdAndDeletedFalse(id)
                                         .orElseThrow(() -> new ResourceNotFoundException(
                                                         "Company not found with provided id"));
                 } else {

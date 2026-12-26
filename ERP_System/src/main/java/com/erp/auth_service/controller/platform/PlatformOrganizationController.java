@@ -45,6 +45,16 @@ public class PlatformOrganizationController {
                                 platformOrganizationService.getOrganizationDetail(organizationId)));
         }
 
+        @PatchMapping("/{organizationId}/status")
+        public ResponseEntity<ResponseWrapper<PlatformOrganizationSummaryResponse>> updateOrganizationStatus(
+                        @PathVariable UUID organizationId,
+                        @RequestParam OrganizationStatus status) {
+
+                return ResponseEntity.ok(ResponseWrapper.success(
+                                "Organization status updated",
+                                platformOrganizationService.updateOrganizationStatus(organizationId, status)));
+        }
+
         @GetMapping("/{organizationId}/members")
         public ResponseEntity<ResponseWrapper<List<PlatformMemberSummaryResponse>>> getMembers(
                         @PathVariable UUID organizationId) {

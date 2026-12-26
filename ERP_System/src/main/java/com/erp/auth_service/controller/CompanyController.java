@@ -87,7 +87,9 @@ public class CompanyController {
 
                 companyService.deleteCompany(id);
 
-                return ResponseEntity.ok(ResponseWrapper.success(Map.of()));
+                return ResponseEntity.ok(ResponseWrapper.success(Map.of(
+                                "deleted", true,
+                                "id", id.toString())));
         }
 
         @PatchMapping("/{id}/status")
