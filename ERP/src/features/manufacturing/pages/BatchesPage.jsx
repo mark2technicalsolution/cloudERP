@@ -92,11 +92,11 @@ export default function BatchesPage() {
       key: 'batchNumber',
       label: 'Batch Number',
       sortable: true,
-      render: (b) => (
+      render: (_, b) => (
         <div className="flex items-center gap-2">
           <PackageOpen size={14} className="text-zinc-400 dark:text-zinc-500" />
           <span className="font-mono text-xs font-semibold text-primary dark:text-blue-400">
-            {b.batchNumber || b.id}
+            {b?.batchNumber || b?.id}
           </span>
         </div>
       ),
@@ -105,33 +105,33 @@ export default function BatchesPage() {
       key: 'product',
       label: 'Product / Item',
       sortable: true,
-      render: (b) => (
+      render: (_, b) => (
         <span className="font-medium text-zinc-800 dark:text-zinc-200">
-          {b.product || b.productId || 'Stock Item'}
+          {b?.product || b?.productId || 'Stock Item'}
         </span>
       ),
     },
     {
       key: 'manufacturingDate',
       label: 'Mfg Date',
-      render: (b) => (
+      render: (_, b) => (
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
-          {b.manufacturingDate || (b.createdAt ? b.createdAt.substring(0, 10) : '—')}
+          {b?.manufacturingDate || (b?.createdAt ? b.createdAt.substring(0, 10) : '—')}
         </span>
       ),
     },
     {
       key: 'expiryDate',
       label: 'Expiry Date',
-      render: (b) => (
-        <span className="text-xs text-zinc-500 dark:text-zinc-400">{b.expiryDate || '—'}</span>
+      render: (_, b) => (
+        <span className="text-xs text-zinc-500 dark:text-zinc-400">{b?.expiryDate || '—'}</span>
       ),
     },
     {
       key: 'status',
       label: 'Status',
       sortable: true,
-      render: (b) => renderBatchStatusBadge(b.status || b.qualityStatus || 'ACTIVE'),
+      render: (_, b) => renderBatchStatusBadge(b?.status || b?.qualityStatus || 'ACTIVE'),
     },
   ];
 

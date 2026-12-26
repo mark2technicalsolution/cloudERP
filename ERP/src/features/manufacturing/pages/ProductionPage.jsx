@@ -212,9 +212,9 @@ export default function ProductionPage() {
       key: 'productionOrderNo',
       label: 'Order ID',
       sortable: true,
-      render: (o) => (
+      render: (_, o) => (
         <span className="font-mono text-xs font-semibold text-primary dark:text-blue-400">
-          {o.productionOrderNo || o.id}
+          {o?.productionOrderNo || o?.id}
         </span>
       ),
     },
@@ -222,9 +222,9 @@ export default function ProductionPage() {
       key: 'product',
       label: 'Product / BOM',
       sortable: true,
-      render: (o) => (
+      render: (_, o) => (
         <span className="font-medium text-zinc-800 dark:text-zinc-200">
-          {o.bom?.name || o.product || 'Standard Assembly'}
+          {o?.bom?.name || o?.product || 'Standard Assembly'}
         </span>
       ),
     },
@@ -232,27 +232,27 @@ export default function ProductionPage() {
       key: 'plannedStartDate',
       label: 'Start Date',
       sortable: true,
-      render: (o) => (
+      render: (_, o) => (
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
-          {o.plannedStartDate || o.startDate || '—'}
+          {o?.plannedStartDate || o?.startDate || '—'}
         </span>
       ),
     },
     {
       key: 'plannedEndDate',
       label: 'Est. Completion',
-      render: (o) => (
+      render: (_, o) => (
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
-          {o.plannedEndDate || o.estCompletion || '—'}
+          {o?.plannedEndDate || o?.estCompletion || '—'}
         </span>
       ),
     },
     {
       key: 'progress',
       label: 'Progress (Qty)',
-      render: (o) => {
-        const produced = o.producedQuantity !== undefined ? Number(o.producedQuantity) : Number(o.produced) || 0;
-        const planned = o.plannedQuantity !== undefined ? Number(o.plannedQuantity) : Number(o.targetQty) || 0;
+      render: (_, o) => {
+        const produced = o?.producedQuantity !== undefined ? Number(o.producedQuantity) : Number(o?.produced) || 0;
+        const planned = o?.plannedQuantity !== undefined ? Number(o.plannedQuantity) : Number(o?.targetQty) || 0;
         const progress = planned > 0 ? Math.min(Math.round((produced / planned) * 100), 100) : 0;
         return (
           <div className="flex flex-col gap-1 w-full max-w-[120px]">
@@ -274,7 +274,7 @@ export default function ProductionPage() {
       key: 'status',
       label: 'Status',
       sortable: true,
-      render: (o) => renderStatusBadge(o.status),
+      render: (_, o) => renderStatusBadge(o?.status),
     },
   ];
 

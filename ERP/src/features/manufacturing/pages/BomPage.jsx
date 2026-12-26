@@ -150,12 +150,12 @@ export default function BomPage() {
       key: 'bomNumber',
       label: 'BOM Number',
       sortable: true,
-      render: (bom) => (
+      render: (_, bom) => (
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs font-semibold text-primary dark:text-blue-400">
-            {bom.bomNumber || bom.id}
+            {bom?.bomNumber || bom?.id}
           </span>
-          {bom.isDefault && (
+          {bom?.isDefault && (
             <span className="text-[10px] font-bold px-1.5 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 rounded border border-blue-200/60">
               Default
             </span>
@@ -167,33 +167,33 @@ export default function BomPage() {
       key: 'name',
       label: 'BOM Name',
       sortable: true,
-      render: (bom) => <span className="font-semibold text-zinc-900 dark:text-white">{bom.name}</span>,
+      render: (_, bom) => <span className="font-semibold text-zinc-900 dark:text-white">{bom?.name}</span>,
     },
     {
       key: 'productName',
       label: 'Finished Product',
       sortable: true,
-      render: (bom) => (
+      render: (_, bom) => (
         <span className="text-zinc-700 dark:text-zinc-300">
-          {bom.productName || bom.product || 'Standard Product'}
+          {bom?.productName || bom?.product || 'Standard Product'}
         </span>
       ),
     },
     {
       key: 'bomType',
       label: 'Type',
-      render: (bom) => <span className="text-zinc-500 dark:text-zinc-400">{bom.bomType || bom.type || 'STANDARD'}</span>,
+      render: (_, bom) => <span className="text-zinc-500 dark:text-zinc-400">{bom?.bomType || bom?.type || 'STANDARD'}</span>,
     },
     {
       key: 'revision',
       label: 'Revision',
-      render: (bom) => <span className="font-mono text-xs text-zinc-500">Rev {bom.revision || 1}</span>,
+      render: (_, bom) => <span className="font-mono text-xs text-zinc-500">Rev {bom?.revision || 1}</span>,
     },
     {
       key: 'status',
       label: 'Status',
       sortable: true,
-      render: (bom) => renderBomStatusBadge(bom.status),
+      render: (_, bom) => renderBomStatusBadge(bom?.status),
     },
   ];
 
