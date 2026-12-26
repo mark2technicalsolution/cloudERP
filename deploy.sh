@@ -171,23 +171,26 @@ DEPLOYED_TAG=${TAG}
 RELEASE_TIMESTAMP=${TIMESTAMP}
 EOF
 
-# 5. Pull new CloudERP images from Docker Hub
-log_info "Step 5/7: Pulling prebuilt images from Docker Hub (mark2technicalsolution/clouderp)..."
-if ! $DOCKER_COMPOSE -f "$COMPOSE_FILE" --env-file "$ENV_FILE" pull; then
-    log_error "Failed to pull Docker images for tag: ${TAG}."
-    MISSING_SERVICES=()
-    for svc in frontend gateway auth account inventory workflow communication manufacturing sales-crm hrms; do
-        if ! docker manifest inspect "mark2technicalsolution/clouderp:${svc}-${TAG}" &> /dev/null; then
-            MISSING_SERVICES+=("${svc} (mark2technicalsolution/clouderp:${svc}-${TAG})")
-        fi
-    done
-    if [ ${#MISSING_SERVICES[@]} -gt 0 ]; then
-        log_error "The following image tag(s) do not exist on Docker Hub yet:"
-        for ms in "${MISSING_SERVICES[@]}"; do
-            echo -e "  - ${RED}${ms}${NC}"
-        done
-        log_error "Run GitHub Actions 'workflow_dispatch' with service='<name>' (e.g., service='hrms') and deploy_to_server=true, or push a change under that service directory to build and push the image first."
+# 5. Verify all required image tags exist on Docker Hub before pulling
+log_info "Step 5/7: Verifying required image tags on Docker Hub (mark2technicalsolution/clouderp, tag: ${TAG})..."
+MISSING_SERVICES=()
+for svc in frontend gateway auth account inventory workflow communication manufacturing sales-crm hrms; do
+    if ! docker manifest inspect "mark2technicalsolution/clouderp:${svc}-${TAG}" &> /dev/null; then
+        MISSING_SERVICES+=("${svc} (mark2technicalsolution/clouderp:${svc}-${TAG})")
     fi
+done
+if [ ${#MISSING_SERVICES[@]} -gt 0 ]; then
+    log_error "The following required image tag(s) are missing or inaccessible on Docker Hub:"
+    for ms in "${MISSING_SERVICES[@]}"; do
+        echo -e "  - ${RED}${ms}${NC}"
+    done
+    log_error "Ensure Docker Hub login has access to private repo 'mark2technicalsolution/clouderp' and run GitHub Actions 'workflow_dispatch' with service='all' (or the missing service) before deploying."
+    exit 1
+fi
+
+log_info "All 10 service image tags verified. Pulling prebuilt images from Docker Hub (mark2technicalsolution/clouderp)..."
+if ! $DOCKER_COMPOSE -f "$COMPOSE_FILE" --env-file "$ENV_FILE" pull; then
+    log_error "Failed to pull Docker images for tag: ${TAG}. Verify 'docker login' credentials on this server."
     exit 1
 fi
 log_success "Images successfully pulled."

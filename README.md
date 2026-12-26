@@ -71,7 +71,7 @@ In your GitHub repository, navigate to **Settings** → **Secrets and variables*
 
 | Secret Name | Value Description | Example |
 | :--- | :--- | :--- |
-| `DOCKERHUB_USERNAME` | Your Docker Hub account username | `mohit950` |
+| `DOCKERHUB_USERNAME` | Your Docker Hub account username | `mark2technicalsolution` |
 | `DOCKERHUB_TOKEN` | Docker Hub Personal Access Token (Read/Write) | `dckr_pat_xxxx...` |
 | `SERVER_HOST` | Production VPS public IP or hostname | `123.45.67.89` or `mark2.in` |
 | `SERVER_USER` | SSH user with Docker permissions | `ubuntu` or `root` |
