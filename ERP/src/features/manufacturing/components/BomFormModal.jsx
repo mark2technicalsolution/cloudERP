@@ -53,44 +53,6 @@ export default function BomFormModal({ isOpen, onClose, onSubmit, initialBom = n
     }
   }, [initialBom, isOpen, products]);
 
-  const submitRef = useRef(null);
-  const bomShortcuts = useMemo(() => (isOpen ? {
-    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
-    EXIT_OR_CLOSE: () => onClose?.(),
-  } : {}), [isOpen, onClose]);
-  useKeyboardShortcuts(bomShortcuts, { priority: 10 });
-  useEffect(() => {
-    submitRef.current = handleSubmit;
-  });
-
-  if (!isOpen) return null;
-
-  const handleAddItem = () => {
-    setItems((prev) => [
-      ...prev,
-      {
-        productId: products.length > 0 ? products[0].id : '',
-        quantity: 1,
-        uomId: '00000000-0000-0000-0000-000000000001',
-        scrapPercentage: 0,
-        wastagePercentage: 0,
-        notes: ''
-      }
-    ]);
-  };
-
-  const handleRemoveItem = (index) => {
-    setItems((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleItemChange = (index, field, value) => {
-    setItems((prev) => {
-      const updated = [...prev];
-      updated[index] = { ...updated[index], [field]: value };
-      return updated;
-    });
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!name.trim()) {
@@ -129,6 +91,46 @@ export default function BomFormModal({ isOpen, onClose, onSubmit, initialBom = n
     };
 
     onSubmit(payload);
+  };
+
+  const submitRef = useRef(null);
+  const bomShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+  } : {}), [isOpen, onClose]);
+  useKeyboardShortcuts(bomShortcuts, { priority: 10 });
+  useEffect(() => {
+    if (isOpen) {
+      submitRef.current = handleSubmit;
+    }
+  });
+
+  if (!isOpen) return null;
+
+  const handleAddItem = () => {
+    setItems((prev) => [
+      ...prev,
+      {
+        productId: products.length > 0 ? products[0].id : '',
+        quantity: 1,
+        uomId: '00000000-0000-0000-0000-000000000001',
+        scrapPercentage: 0,
+        wastagePercentage: 0,
+        notes: ''
+      }
+    ]);
+  };
+
+  const handleRemoveItem = (index) => {
+    setItems((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleItemChange = (index, field, value) => {
+    setItems((prev) => {
+      const updated = [...prev];
+      updated[index] = { ...updated[index], [field]: value };
+      return updated;
+    });
   };
 
   return (

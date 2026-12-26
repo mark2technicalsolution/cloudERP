@@ -31,18 +31,6 @@ export default function ProductionOrderFormModal({ isOpen, onClose, onSubmit }) 
     }
   }, [isOpen])
 
-  const submitRef = useRef(null)
-  const poShortcuts = useMemo(() => (isOpen ? {
-    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
-    EXIT_OR_CLOSE: () => onClose?.(),
-  } : {}), [isOpen, onClose])
-  useKeyboardShortcuts(poShortcuts, { priority: 10 })
-  useEffect(() => {
-    submitRef.current = handleSubmit
-  })
-
-  if (!isOpen) return null
-
   const handleSubmit = (e) => {
     e.preventDefault()
 
@@ -57,6 +45,20 @@ export default function ProductionOrderFormModal({ isOpen, onClose, onSubmit }) 
       notes: notes.trim() || undefined
     })
   }
+
+  const submitRef = useRef(null)
+  const poShortcuts = useMemo(() => (isOpen ? {
+    SAVE_ACTIVE_FORM: () => submitRef.current?.({ preventDefault: () => {} }),
+    EXIT_OR_CLOSE: () => onClose?.(),
+  } : {}), [isOpen, onClose])
+  useKeyboardShortcuts(poShortcuts, { priority: 10 })
+  useEffect(() => {
+    if (isOpen) {
+      submitRef.current = handleSubmit
+    }
+  })
+
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 backdrop-blur-sm p-4">
