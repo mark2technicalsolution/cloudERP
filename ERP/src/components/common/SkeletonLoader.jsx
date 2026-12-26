@@ -148,90 +148,197 @@ export function FinanceDashboardSkeleton() {
 
 // ── Page-level loader (Suspense / route transitions) ────────────────────────
 export function PageLoader({ message = 'Loading…', className = '' }) {
-  // Strip trailing dots for custom bounce animation
+  // Strip trailing dots for custom animated dots
   const cleanMessage = message.replace(/\.+$/, '').replace(/…$/, '');
 
   return (
     <div
-      className={`flex flex-col items-center justify-center w-full flex-1 min-h-[75vh] sm:min-h-[80vh] py-12 gap-5 select-none ${className}`}
+      className={`flex flex-col items-center justify-center w-full flex-1 min-h-[75vh] sm:min-h-[80vh] py-12 gap-7 select-none ${className}`}
       role="status"
       aria-live="polite"
     >
-      {/* Center Spinner + Mark2 Logo */}
-      <div className="relative flex items-center justify-center">
-        {/* Soft Ambient Glow */}
-        <div className="absolute w-24 h-24 rounded-full bg-sky-500/15 blur-xl pointer-events-none animate-pulse" />
-
-        {/* Smooth Circular Gradient Spinner Ring */}
+      {/* Center Orbital Spinner + Mark2 Logo */}
+      <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
+        {/* Soft Ambient Halo (Theme Primary) */}
         <div
-          className="w-18 h-18 rounded-full border-[2.5px] border-zinc-200/70 dark:border-zinc-700/70 border-t-sky-500 border-r-blue-600 animate-spin"
-          style={{ animationDuration: '1s', animationTimingFunction: 'cubic-bezier(0.55, 0.15, 0.45, 0.85)' }}
+          className="absolute inset-0 rounded-full blur-xl pointer-events-none"
+          style={{
+            backgroundColor: 'var(--color-primary-light)',
+            animation: 'loader-breathe 2.2s ease-in-out infinite',
+          }}
         />
 
+        {/* Subtle Static Track */}
+        <div
+          className="absolute inset-0 rounded-full border-2"
+          style={{ borderColor: 'var(--color-border)' }}
+        />
+
+        {/* Outer Gradient Arc Ring */}
+        <svg
+          className="absolute inset-0 w-20 h-20 -rotate-90"
+          viewBox="0 0 80 80"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style={{ animation: 'loader-spin 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite' }}
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="pageLoaderArc" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style={{ stopColor: 'var(--color-primary-hover)' }} />
+              <stop offset="55%" style={{ stopColor: 'var(--color-primary)' }} />
+              <stop offset="100%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0 }} />
+            </linearGradient>
+          </defs>
+          <circle
+            cx="40"
+            cy="40"
+            r="38"
+            stroke="url(#pageLoaderArc)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray="150 240"
+          />
+        </svg>
+
+        {/* Inner Counter-Rotating Hairline Arc */}
+        <svg
+          className="absolute inset-1.5 w-[68px] h-[68px]"
+          viewBox="0 0 68 68"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style={{ animation: 'loader-spin-reverse 2.4s linear infinite' }}
+          aria-hidden="true"
+        >
+          <circle
+            cx="34"
+            cy="34"
+            r="32"
+            style={{ stroke: 'var(--color-primary)', opacity: 0.35 }}
+            strokeWidth="1"
+            strokeLinecap="round"
+            strokeDasharray="36 165"
+          />
+        </svg>
+
         {/* Center Logo Badge */}
-        <div className="absolute w-11 h-11 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center shadow-md">
+        <div
+          className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center border"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+            boxShadow: '0 8px 24px var(--color-primary-light)',
+            animation: 'loader-badge-float 2.6s ease-in-out infinite',
+          }}
+        >
           <svg
-            className="w-6 h-6"
+            className="w-7 h-7"
             viewBox="180 80 840 600"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
             <defs>
-              <linearGradient id="pageLoaderM2Blue" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#071D4A" />
-                <stop offset="48%" stopColor="#0866D8" />
-                <stop offset="100%" stopColor="#16D7F0" />
+              <linearGradient id="pageLoaderM2Primary" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" style={{ stopColor: 'var(--color-primary-hover)' }} />
+                <stop offset="100%" style={{ stopColor: 'var(--color-primary)' }} />
               </linearGradient>
-              <linearGradient id="pageLoaderM2DarkBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#102B62" />
-                <stop offset="100%" stopColor="#06152F" />
+              <linearGradient id="pageLoaderM2Deep" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0.72 }} />
+                <stop offset="100%" style={{ stopColor: 'var(--color-primary-hover)', stopOpacity: 0.95 }} />
               </linearGradient>
             </defs>
             <g>
-              <path d="M245 300 L455 465 L365 555 L245 462 Z" fill="url(#pageLoaderM2DarkBlue)" />
-              <path d="M245 300 L365 392 L365 555 L245 640 Z" fill="url(#pageLoaderM2Blue)" />
+              <path d="M245 300 L455 465 L365 555 L245 462 Z" fill="url(#pageLoaderM2Deep)" />
+              <path d="M245 300 L365 392 L365 555 L245 640 Z" fill="url(#pageLoaderM2Primary)" />
               <path
                 d="M365 392 L455 465 L690 250 Q735 210 800 205 L800 300 Q750 310 710 350 L500 555 Q470 585 440 560 L365 500 Z"
-                fill="url(#pageLoaderM2Blue)"
+                fill="url(#pageLoaderM2Primary)"
               />
               <path
                 d="M800 300 Q850 250 915 275 Q965 295 965 350 Q965 405 915 435 L760 525 L965 525 L965 620 L675 620 Q645 620 645 590 Q645 565 675 545 L875 425 Q900 410 900 380 Q900 355 870 350 L800 350 Z"
-                fill="url(#pageLoaderM2Blue)"
+                fill="url(#pageLoaderM2Primary)"
               />
-              <path d="M365 500 L455 570 L455 660 L365 600 Z" fill="url(#pageLoaderM2DarkBlue)" />
-              <rect x="810" y="165" width="30" height="30" rx="5" fill="#075ED1" />
-              <rect x="850" y="125" width="22" height="22" rx="4" fill="#0A83E8" />
-              <rect x="890" y="95" width="42" height="42" rx="7" fill="#12CDEB" />
-              <rect x="855" y="175" width="18" height="18" rx="4" fill="#14BDEB" />
-              <rect x="900" y="155" width="24" height="24" rx="4" fill="#0876DF" />
+              <path d="M365 500 L455 570 L455 660 L365 600 Z" fill="url(#pageLoaderM2Deep)" />
+              <rect x="810" y="165" width="30" height="30" rx="5" style={{ fill: 'var(--color-primary)', opacity: 0.7 }} />
+              <rect x="850" y="125" width="22" height="22" rx="4" style={{ fill: 'var(--color-primary)', opacity: 0.85 }} />
+              <rect x="890" y="95" width="42" height="42" rx="7" style={{ fill: 'var(--color-primary)' }} />
+              <rect x="855" y="175" width="18" height="18" rx="4" style={{ fill: 'var(--color-primary-hover)', opacity: 0.65 }} />
+              <rect x="900" y="155" width="24" height="24" rx="4" style={{ fill: 'var(--color-primary-hover)', opacity: 0.9 }} />
             </g>
           </svg>
         </div>
       </div>
 
-      {/* Clean Modern Message & Progress */}
-      <div className="flex flex-col items-center gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-[#E6E8EE] tracking-wider uppercase font-sans">
+      {/* Refined Message & Indeterminate Progress Bar */}
+      <div className="flex flex-col items-center gap-3">
+        <div
+          className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.18em] uppercase font-sans"
+          style={{ color: 'var(--color-text-secondary)' }}
+        >
           <span>{cleanMessage}</span>
-          <span className="flex gap-1" aria-hidden="true">
-            <span className="w-1 h-1 bg-sky-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-1 h-1 bg-sky-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="w-1 h-1 bg-sky-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          <span className="inline-flex items-center gap-1 ml-0.5" aria-hidden="true">
+            <span
+              className="w-1 h-1 rounded-full"
+              style={{
+                backgroundColor: 'var(--color-primary)',
+                animation: 'loader-dot-pulse 1.2s ease-in-out infinite 0s',
+              }}
+            />
+            <span
+              className="w-1 h-1 rounded-full"
+              style={{
+                backgroundColor: 'var(--color-primary)',
+                animation: 'loader-dot-pulse 1.2s ease-in-out infinite 0.18s',
+              }}
+            />
+            <span
+              className="w-1 h-1 rounded-full"
+              style={{
+                backgroundColor: 'var(--color-primary-hover)',
+                animation: 'loader-dot-pulse 1.2s ease-in-out infinite 0.36s',
+              }}
+            />
           </span>
         </div>
 
-        {/* Minimal gradient sweep progress */}
-        <div className="w-36 h-[2.5px] bg-zinc-100 dark:bg-[#222736] rounded-full overflow-hidden relative">
+        {/* Sleek Shimmer Sweep Progress */}
+        <div
+          className="w-40 h-[3px] rounded-full overflow-hidden relative"
+          style={{ backgroundColor: 'var(--color-surface-3, var(--color-border))' }}
+        >
           <div
-            className="h-full w-2/5 rounded-full bg-gradient-to-r from-blue-600 to-sky-400"
-            style={{ animation: 'loader-sweep 1.5s ease-in-out infinite' }}
+            className="absolute inset-y-0 left-0 w-2/5 rounded-full"
+            style={{
+              background: 'linear-gradient(90deg, transparent, var(--color-primary), var(--color-primary-hover))',
+              animation: 'loader-sweep 1.45s cubic-bezier(0.65, 0, 0.35, 1) infinite',
+            }}
           />
         </div>
       </div>
 
       <style>{`
+        @keyframes loader-spin {
+          from { transform: rotate(-90deg); }
+          to   { transform: rotate(270deg); }
+        }
+        @keyframes loader-spin-reverse {
+          from { transform: rotate(360deg); }
+          to   { transform: rotate(0deg); }
+        }
+        @keyframes loader-breathe {
+          0%, 100% { transform: scale(0.92); opacity: 0.65; }
+          50%      { transform: scale(1.12); opacity: 1; }
+        }
+        @keyframes loader-badge-float {
+          0%, 100% { transform: scale(1); }
+          50%      { transform: scale(1.035); }
+        }
+        @keyframes loader-dot-pulse {
+          0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+          40%           { opacity: 1; transform: scale(1.25); }
+        }
         @keyframes loader-sweep {
-          0%   { transform: translateX(-150%); }
+          0%   { transform: translateX(-110%); }
           100% { transform: translateX(350%); }
         }
       `}</style>
