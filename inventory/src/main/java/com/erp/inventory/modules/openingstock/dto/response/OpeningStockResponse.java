@@ -30,4 +30,5 @@ public class OpeningStockResponse {
     private String remarks;
     private UUID approvedBy;
     private LocalDateTime approvedAt;
+    private List<OpeningStockLineResponse> lines;
 }

@@ -11,6 +11,7 @@ import com.erp.inventory.modules.openingstock.entity.OpeningStock;
 import com.erp.inventory.modules.openingstock.entity.OpeningStockLine;
 import com.erp.inventory.modules.openingstock.service.OpeningStockNumberGeneratorService;
 import com.erp.inventory.modules.openingstock.service.OpeningStockService;
+import com.erp.inventory.modules.openingstock.mapper.OpeningStockLineMapper;
 import com.erp.inventory.modules.openingstock.mapper.OpeningStockMapper;
 import com.erp.inventory.modules.openingstock.repository.OpeningStockRepository;
 import com.erp.inventory.modules.openingstock.repository.OpeningStockLineRepository;
@@ -69,6 +70,9 @@ public class OpeningStockServiceImpl implements OpeningStockService {
 
     @Autowired(required = false)
     private OpeningStockNumberGeneratorService numberGeneratorService;
+
+    @Autowired(required = false)
+    private OpeningStockLineMapper lineMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -212,7 +216,11 @@ public class OpeningStockServiceImpl implements OpeningStockService {
             postLinesToInventory(entity, savedLines, company);
         }
 
-        return mapper.toResponse(entity);
+        OpeningStockResponse response = mapper.toResponse(entity);
+        if (response != null && lineMapper != null) {
+            response.setLines(lineMapper.toResponseList(savedLines));
+        }
+        return response;
     }
 
     @Override
@@ -348,7 +356,13 @@ public class OpeningStockServiceImpl implements OpeningStockService {
         UUID company = TenantUtils.resolveCompanyId(companyId);
         var entity = repository.findByIdAndCompanyId(id, company)
                 .orElseThrow(() -> new ResourceNotFoundException("Opening Stock not found with id: " + id));
-        return mapper.toResponse(entity);
+        OpeningStockResponse response = mapper.toResponse(entity);
+        if (response != null && lineMapper != null) {
+            List<OpeningStockLine> lines = openingStockLineRepository
+                    .findAllByOpeningStockIdAndCompanyId(entity.getId(), company);
+            response.setLines(lineMapper.toResponseList(lines));
+        }
+        return response;
     }
 
     @Override
