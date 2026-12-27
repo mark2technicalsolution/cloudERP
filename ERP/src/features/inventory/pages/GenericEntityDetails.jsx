@@ -140,6 +140,8 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
   const [retryCount, setRetryCount] = useState(0);
   const [activeTab, setActiveTab] = useState('overview');
   const [resolvedProductName, setResolvedProductName] = useState(null);
+  const [showDeveloperIds, setShowDeveloperIds] = useState(false);
+  const [copiedIdKey, setCopiedIdKey] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -392,25 +394,60 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
     const generalFields = [];
     const nestedSections = [];
 
-    // Collect Technical IDs
+    // Collect Technical IDs with human-readable labels
+    const formatNameCode = (name, code) => {
+      if (name && code) return `${name} (${code})`;
+      return name || code || null;
+    };
+    const formatCodeDesc = (code, desc) => {
+      if (code && desc) return `${code} - ${desc}`;
+      return code || desc || null;
+    };
+    const resolveFriendlyNameForKey = (key) => {
+      if (key === 'id') return data.product?.productName || data.productName || data.name || data.warehouseName || data.locationName || null;
+      if (key === 'productId') return data.product?.productName || data.productName || resolvedProductName || null;
+      if (key === 'companyId') return data.companyName || data.companyCode || null;
+      if (key === 'categoryId') return formatNameCode(data.category?.name || data.categoryName, data.category?.code || data.categoryCode);
+      if (key === 'baseUomId' || key === 'uomId') return formatNameCode(data.uom?.name || data.baseUomName, data.uom?.code || data.baseUomCode);
+      if (key === 'hsnSacId') return formatCodeDesc(data.hsnSac?.code || data.hsnSacCode, data.hsnSac?.description || data.hsnSacName);
+      if (key === 'cogsAccountId') return formatCodeDesc(data.accounting?.cogsAccount?.code, data.accounting?.cogsAccount?.name);
+      if (key === 'salesAccountId') return formatCodeDesc(data.accounting?.salesAccount?.code, data.accounting?.salesAccount?.name);
+      if (key === 'purchaseAccountId') return formatCodeDesc(data.accounting?.purchaseAccount?.code, data.accounting?.purchaseAccount?.name);
+      if (key === 'inventoryAccountId') return formatCodeDesc(data.accounting?.inventoryAccount?.code, data.accounting?.inventoryAccount?.name);
+      if (key === 'warehouseId') return data.warehouseName || data.warehouseCode || null;
+      if (key === 'locationId') return data.locationName || data.locationCode || null;
+      if (key === 'stockMovementId') return data.stockMovementNo || null;
+      return null;
+    };
+
+    const seenIdKeys = new Set();
+    const pushSystemId = (key, value, labelOverride = null) => {
+      if (value === null || value === undefined || value === '' || seenIdKeys.has(key)) return;
+      seenIdKeys.add(key);
+      systemIds.push({
+        key,
+        label: labelOverride || formatKey(key),
+        value,
+        friendlyName: resolveFriendlyNameForKey(key)
+      });
+    };
+
     Object.entries(data).forEach(([key, val]) => {
       if (typeof val === 'object' && val !== null) return;
       if (val === null || val === undefined || val === '') return;
       if (key === 'id' || key === 'companyId' || key.endsWith('Id') || key === 'uuid') {
-        let friendlyName = null;
-        if (key === 'productId') friendlyName = data.productName || resolvedProductName;
-        if (key === 'warehouseId') friendlyName = data.warehouseName;
-        if (key === 'locationId') friendlyName = data.locationName;
-        if (key === 'stockMovementId') friendlyName = data.stockMovementNo;
-
-        systemIds.push({
-          key,
-          label: formatKey(key),
-          value: val,
-          friendlyName
-        });
+        pushSystemId(key, val);
       }
     });
+
+    // Also include nested ProductDetailResponse references if flat IDs weren't present
+    if (data.category?.id) pushSystemId('categoryId', data.category.id, 'Category ID');
+    if (data.uom?.id) pushSystemId('baseUomId', data.uom.id, 'Base UOM ID');
+    if (data.hsnSac?.id) pushSystemId('hsnSacId', data.hsnSac.id, 'HSN / SAC ID');
+    if (data.accounting?.cogsAccount?.id) pushSystemId('cogsAccountId', data.accounting.cogsAccount.id, 'COGS Account ID');
+    if (data.accounting?.salesAccount?.id) pushSystemId('salesAccountId', data.accounting.salesAccount.id, 'Sales Account ID');
+    if (data.accounting?.purchaseAccount?.id) pushSystemId('purchaseAccountId', data.accounting.purchaseAccount.id, 'Purchase Account ID');
+    if (data.accounting?.inventoryAccount?.id) pushSystemId('inventoryAccountId', data.accounting.inventoryAccount.id, 'Inventory Account ID');
 
     // Categorize remaining fields (including nested objects and arrays)
     Object.entries(data).forEach(([key, val]) => {
@@ -821,28 +858,51 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                 title="System Identifiers & Cross-References" 
                 icon={Cpu}
                 badge={
-                  <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider">
-                    {fieldGroups.systemIds.length} Keys
-                  </span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-[10px] font-bold text-zinc-400 dark:text-[#6B7184] uppercase tracking-wider">
+                      {fieldGroups.systemIds.length} Keys
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowDeveloperIds((prev) => !prev)}
+                      className="text-[10px] font-semibold px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D] bg-white dark:bg-[#161922] text-zinc-600 dark:text-[#A0A6B5] hover:text-zinc-900 dark:hover:text-[#E6E8EE] transition-colors"
+                    >
+                      {showDeveloperIds ? 'Hide IDs' : 'Show IDs'}
+                    </button>
+                  </div>
                 }
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {fieldGroups.systemIds.map((item) => (
                     <div 
                       key={item.key} 
-                      className="p-3 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex flex-col justify-between"
+                      className="p-3 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex flex-col justify-between gap-2"
                     >
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
-                          {item.label}
-                        </p>
-                        {item.friendlyName && (
-                          <p className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE] mb-1.5 truncate" title={item.friendlyName}>
-                            {item.friendlyName}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] mb-1">
+                            {item.label}
                           </p>
+                          <p className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE] truncate" title={item.friendlyName || String(item.value)}>
+                            {item.friendlyName || '—'}
+                          </p>
+                        </div>
+                        {!showDeveloperIds && item.value && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(String(item.value));
+                              setCopiedIdKey(item.key);
+                              setTimeout(() => setCopiedIdKey(null), 1800);
+                            }}
+                            className="p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-[#E6E8EE] rounded hover:bg-zinc-200/50 dark:hover:bg-[#2A2F3D] transition-colors shrink-0"
+                            title={copiedIdKey === item.key ? 'Copied!' : `Copy ${item.label} (${item.value})`}
+                          >
+                            {copiedIdKey === item.key ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
+                          </button>
                         )}
                       </div>
-                      <CopyableIdBadge value={item.value} label={item.label} />
+                      {showDeveloperIds && <CopyableIdBadge value={item.value} label={item.label} />}
                     </div>
                   ))}
                 </div>
