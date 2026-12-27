@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { GitFork, Plus, Edit2, Trash2, Play, History, CheckCircle2, Zap } from 'lucide-react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
@@ -55,8 +55,6 @@ export default function PlatformWorkflowTemplatesPage() {
 
   const dispatch = useAppDispatch();
   const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get('tab') === 'approval-templates' ? 'approval-templates' : 'default-workflows';
   const { isSuperAdmin } = useRBAC();
 
   // Super admin check matching ModuleRoutesList convention
@@ -67,6 +65,12 @@ export default function PlatformWorkflowTemplatesPage() {
     sortBy, sortOrder, handleColumnSort,
     filters, setFilter, resetFilters
   } = useUrlFilters({ defaultPageSize: 10 });
+
+  const activeTab = filters.tab === 'approval-templates' ? 'approval-templates' : 'default-workflows';
+
+  const handleTabChange = (nextTab) => {
+    setFilter('tab', nextTab === 'approval-templates' ? 'approval-templates' : undefined);
+  };
 
   const fetchTemplates = useCallback(async () => {
     if (!isSuperAdminGlobal) return;
@@ -89,7 +93,11 @@ export default function PlatformWorkflowTemplatesPage() {
   }, [fetchTemplates]);
 
   const handleReset = () => {
+    const currentTab = filters.tab;
     resetFilters();
+    if (currentTab) {
+      setFilter('tab', currentTab);
+    }
     setPage(0);
   };
 
@@ -409,7 +417,7 @@ export default function PlatformWorkflowTemplatesPage() {
       <div className="px-3 pt-1.5 border-b border-[var(--color-border)] bg-[var(--color-surface)] flex items-center gap-2">
         <button
           type="button"
-          onClick={() => setSearchParams({ tab: 'default-workflows' })}
+          onClick={() => handleTabChange('default-workflows')}
           className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
             activeTab === 'default-workflows'
               ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
@@ -421,7 +429,7 @@ export default function PlatformWorkflowTemplatesPage() {
         </button>
         <button
           type="button"
-          onClick={() => setSearchParams({ tab: 'approval-templates' })}
+          onClick={() => handleTabChange('approval-templates')}
           className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
             activeTab === 'approval-templates'
               ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
