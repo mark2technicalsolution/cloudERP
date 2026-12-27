@@ -80,7 +80,8 @@ export default function useListQuery(queryHook, options = {}) {
     });
 
     const isReplace = navActionRef.current === 'replace';
-    setSearchParams(nextParams, { replace: isReplace });
+    const nextStr = nextParams.toString();
+    setSearchParams((prev) => (prev.toString() === nextStr ? prev : nextParams), { replace: isReplace });
     // Default next action to replace unless explicitly set to push
     navActionRef.current = 'replace';
   }, [page, pageSize, debouncedSearch, sortBy, sortOrder, filters, defaultPageSize, defaultSortOrder, setSearchParams]);
