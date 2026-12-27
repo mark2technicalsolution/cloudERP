@@ -479,7 +479,12 @@ public class ProductServiceImpl implements ProductService {
         UUID company = TenantUtils.resolveCompanyId(companyId);
         if (response.getBaseUomId() != null) {
             uomRepository.findByIdAndCompanyId(response.getBaseUomId(), company)
-                    .ifPresent(uom -> response.setBaseUomCode(uom.getCode()));
+                    .ifPresent(uom -> {
+                        response.setBaseUomCode(uom.getCode());
+                        response.setBaseUomName(uom.getName());
+                        response.setBaseUomSymbol(
+                                (uom.getName() != null && !uom.getName().isBlank()) ? uom.getName() : uom.getCode());
+                    });
         }
 
         return response;

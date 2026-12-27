@@ -57,5 +57,7 @@ public class ProductResponse extends BaseAuditResponse {
     private ProductStatus status;
 
     private String baseUomCode;
+    private String baseUomName;
+    private String baseUomSymbol;
     private BigDecimal sellingPrice;
 }

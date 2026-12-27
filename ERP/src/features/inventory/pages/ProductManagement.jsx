@@ -12,7 +12,8 @@ import {
   useProductDelete, 
   useProductCreate, 
   useProductUpdate,
-  useProductCategoryList 
+  useProductCategoryList,
+  useUnitOfMeasureList
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
@@ -116,6 +117,7 @@ export default function ProductManagement() {
   }, [refetch]);
 
   const { productCategories } = useProductCategoryList({}, { page: 0, size: 200 });
+  const { unitOfMeasures } = useUnitOfMeasureList({}, { page: 0, size: 200 });
 
   const categoryMap = useMemo(() => {
     const map = new Map();
@@ -126,6 +128,19 @@ export default function ProductManagement() {
     }
     return map;
   }, [productCategories]);
+
+  const uomMap = useMemo(() => {
+    const map = new Map();
+    if (Array.isArray(unitOfMeasures)) {
+      unitOfMeasures.forEach((uom) => {
+        if (uom?.id) {
+          const label = uom.symbol || uom.name || uom.code;
+          if (label) map.set(uom.id, label);
+        }
+      });
+    }
+    return map;
+  }, [unitOfMeasures]);
 
   const deleteMutation = useProductDelete();
   const createMutation = useProductCreate();
@@ -251,11 +266,25 @@ export default function ProductManagement() {
       id: 'baseUom',
       label: 'UOM',
       sortable: false,
-      render: (val, row) => (
-        <span className="font-mono text-xs bg-zinc-100 px-2 py-1 rounded text-zinc-700">
-          {row.baseUomId || '-'}
-        </span>
-      )
+      render: (val, row) => {
+        const uomLabel =
+          row.baseUomSymbol ||
+          row.baseUomName ||
+          row.uom?.symbol ||
+          row.uom?.name ||
+          uomMap.get(row.baseUomId) ||
+          row.baseUomCode ||
+          row.uom?.code ||
+          '—';
+        return (
+          <span
+            className="font-mono text-xs bg-zinc-100 px-2 py-1 rounded text-zinc-700"
+            title={row.baseUomName && row.baseUomCode ? `${row.baseUomName} (${row.baseUomCode})` : uomLabel}
+          >
+            {uomLabel}
+          </span>
+        );
+      }
     },
     {
       id: 'basePrice',
