@@ -9,7 +9,7 @@ const SYSTEM_FIELDS = [
  * A generic component to display detailed key-value pairs for any inventory record.
  * Automatically excludes system fields and formats common types (Dates, Booleans).
  */
-const ExpandedRowDetails = ({ data, colSpan }) => {
+const ExpandedRowDetails = ({ data, colSpan, bare = false }) => {
   if (!data || typeof data !== 'object') return null;
 
   // Filter out system fields and prepare display items
@@ -36,7 +36,7 @@ const ExpandedRowDetails = ({ data, colSpan }) => {
 
       // Format the value
       let formattedValue = value;
-      let valueClass = "text-sm font-semibold text-zinc-900 break-all";
+      let valueClass = "text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] break-words";
 
       if (typeof value === 'boolean') {
         formattedValue = value ? 'Yes' : 'No';
@@ -72,26 +72,32 @@ const ExpandedRowDetails = ({ data, colSpan }) => {
 
   if (displayItems.length === 0) return null;
 
+  const gridContent = (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-4">
+      {displayItems.map((item, idx) => (
+        <div key={idx} className="space-y-1 min-w-0">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] block">
+            {item.key}
+          </span>
+          <div className="min-w-0">
+            {item.valueClass.includes('inline-flex') ? (
+              <span className={item.valueClass}>{item.value}</span>
+            ) : (
+              <p className={`${item.valueClass} block`} title={String(item.value)}>{item.value}</p>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  if (bare) return gridContent;
+
   return (
     <tr>
       <td colSpan={colSpan || 100} className="p-0 border-b border-zinc-100 dark:border-[#2A2F3D] whitespace-normal">
-        <div className="bg-zinc-50/50 p-3 shadow-inner border-y border-zinc-100 animate-slide-down">
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-0">
-            {displayItems.map((item, idx) => (
-              <div key={idx} className="space-y-1 min-w-0">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] truncate block">
-                  {item.key}
-                </span>
-                <div className="min-w-0">
-                  {item.valueClass.includes('inline-flex') ? (
-                    <span className={item.valueClass}>{item.value}</span>
-                  ) : (
-                    <p className={`${item.valueClass.replace('break-all', 'truncate')} block`} title={String(item.value)}>{item.value}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="bg-zinc-50/70 dark:bg-[#1D212C]/60 px-5 py-4 border-y border-zinc-200/70 dark:border-[#2A2F3D] animate-slide-down">
+          {gridContent}
         </div>
       </td>
     </tr>

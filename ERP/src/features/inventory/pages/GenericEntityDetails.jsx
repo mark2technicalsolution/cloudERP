@@ -73,7 +73,7 @@ function SectionInfoCard({ title, icon: Icon, badge, children, className = '' })
           <div>{badge}</div>
         )}
       </div>
-      <div className="p-3">{children}</div>
+      <div className="p-5">{children}</div>
     </div>
   );
 }
@@ -151,10 +151,30 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
           params: companyId ? { companyId } : undefined,
         });
         if (isMounted) {
-          const detailData = res.data?.data || res.data;
+          let detailData = res.data?.data || res.data;
+          if (prefetchedEntity && String(prefetchedEntity.id) === String(id)) {
+            detailData = { ...prefetchedEntity, ...Object.fromEntries(Object.entries(detailData || {}).filter(([, v]) => v !== null && v !== undefined && v !== '')) };
+          }
+          if (endpoint === '/api/inventory/products') {
+            if (!detailData?.productName && !detailData?.sku) {
+              try {
+                const listRes = await apiClient.get('/api/inventory/products', {
+                  params: { page: 0, size: 1000, ...(companyId ? { companyId } : {}) },
+                });
+                const list = listRes.data?.data || listRes.data?.content || (Array.isArray(listRes.data) ? listRes.data : []);
+                const found = Array.isArray(list) ? list.find((item) => String(item?.id) === String(id)) : null;
+                if (found) {
+                  detailData = { ...found, ...Object.fromEntries(Object.entries(detailData || {}).filter(([, v]) => v !== null && v !== undefined && v !== '')) };
+                }
+              } catch (_) {
+                // Keep whatever detailData we already have
+              }
+            }
+          }
+          if (!isMounted) return;
           setData(detailData);
           setLoading(false);
-          if (detailData?.productId) {
+          if (detailData?.productId && endpoint !== '/api/inventory/products') {
             apiClient.get(`/api/inventory/products/${detailData.productId}`, {
               params: companyId ? { companyId } : undefined,
             })
@@ -214,10 +234,22 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
   };
 
   const formatKey = (key) => {
-    return key
+    const raw = key
       .replace(/([A-Z])/g, ' $1')
       .replace(/_/g, ' ')
-      .replace(/^./, str => str.toUpperCase());
+      .replace(/^./, str => str.toUpperCase())
+      .trim();
+    return raw
+      .replace(/\bUom\b/g, 'UOM')
+      .replace(/\bHsn Sac\b/g, 'HSN / SAC')
+      .replace(/\bHsn\b/g, 'HSN')
+      .replace(/\bSac\b/g, 'SAC')
+      .replace(/\bSku\b/g, 'SKU')
+      .replace(/\bId\b/g, 'ID')
+      .replace(/\bGst\b/g, 'GST')
+      .replace(/\bCogs\b/g, 'COGS')
+      .replace(/\bGl\b/g, 'GL')
+      .replace(/\bMrp\b/g, 'MRP');
   };
 
   const formatValue = (key, val) => {
@@ -246,40 +278,67 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
     return String(val);
   };
 
+  const formatNestedObject = (obj) => {
+    if (!obj || typeof obj !== 'object') return '-';
+    if (obj.code && obj.name) return `${obj.code} — ${obj.name}`;
+    if (obj.name && (obj.city || obj.state || obj.addressLine1)) {
+      return [obj.name, obj.addressLine1, obj.city, obj.state, obj.postalCode].filter(Boolean).join(', ');
+    }
+    const nonEmptyEntries = Object.entries(obj).filter(
+      ([k, v]) => v !== null && v !== undefined && v !== '' && k !== 'id' && !k.endsWith('Id') && typeof v !== 'object'
+    );
+    if (nonEmptyEntries.length === 1 && nonEmptyEntries[0][0] === 'name') {
+      return String(nonEmptyEntries[0][1]);
+    }
+    if (obj.name && nonEmptyEntries.length <= 2) return String(obj.name);
+    const parts = nonEmptyEntries.map(([k, v]) => `${formatKey(k)}: ${formatValue(k, v)}`);
+    return parts.length > 0 ? parts.join(' • ') : '-';
+  };
+
   // ─── Extract Highlights / KPI Metrics ─────────────────────────────────────
   const kpiMetrics = useMemo(() => {
     if (!data) return [];
     const metrics = [];
 
     // 1. Quantity
-    const qtyVal = data.quantity ?? data.qty ?? data.totalQuantity ?? data.availableQuantity ?? data.transferredQuantity;
+    const qtyVal = data.quantity ?? data.qty ?? data.totalQuantity ?? data.availableQuantity ?? data.transferredQuantity ?? data.reservedQuantity ?? data.stockSummary?.totalQuantity;
     if (qtyVal !== undefined && qtyVal !== null) {
       metrics.push({
-        title: 'Quantity',
+        title: data.reservedQuantity !== undefined && data.quantity === undefined ? 'Reserved Quantity' : 'Quantity',
         value: typeof qtyVal === 'number' ? qtyVal.toLocaleString() : qtyVal,
-        subtitle: data.uom || data.unitOfMeasure || 'Units',
+        subtitle: data.uom?.code || data.uom?.name || (typeof data.uom === 'string' ? data.uom : null) || data.unitOfMeasure || data.baseUomCode || 'Units',
         icon: Boxes,
         valueClass: 'text-zinc-900 dark:text-[#E6E8EE]'
       });
     }
 
+    if (data.releasedQuantity !== undefined && data.releasedQuantity !== null) {
+      metrics.push({
+        title: 'Released Quantity',
+        value: typeof data.releasedQuantity === 'number' ? data.releasedQuantity.toLocaleString() : data.releasedQuantity,
+        subtitle: 'Released / Consumed',
+        icon: CheckCircle2,
+        valueClass: 'text-zinc-900 dark:text-[#E6E8EE]'
+      });
+    }
+
     // 2. Stock Value / Total Amount
-    const valAmount = data.stockValue ?? data.totalValue ?? data.totalCost ?? data.totalAmount ?? data.amount;
+    const valAmount = data.stockValue ?? data.totalValue ?? data.totalCost ?? data.totalAmount ?? data.amount ?? data.stockSummary?.totalStockValue;
     if (valAmount !== undefined && valAmount !== null && typeof valAmount === 'number') {
       metrics.push({
         title: 'Stock Value',
         value: `₹${valAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}`,
-        subtitle: data.currencyCode || 'INR Base',
+        subtitle: data.currencyCode || data.pricing?.currency || 'INR Base',
         icon: IndianRupee,
         valueClass: 'text-emerald-600 dark:text-[#34C38F]'
       });
     }
 
     // 3. Average / Unit Cost
-    const unitCost = data.averageCost ?? data.unitCost ?? data.inventoryCost ?? data.unitPrice ?? data.cost;
+    const unitCost = data.averageCost ?? data.unitCost ?? data.inventoryCost ?? data.unitPrice ?? data.cost ?? data.pricing?.standardCost ?? data.standardCost;
     if (unitCost !== undefined && unitCost !== null && typeof unitCost === 'number') {
       metrics.push({
-        title: 'Average Cost',
+        title: data.averageCost !== undefined ? 'Average Cost' : 'Standard Cost',
         value: `₹${unitCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}`,
         subtitle: 'Per unit cost',
         icon: Activity,
@@ -287,8 +346,20 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
       });
     }
 
-    // 4. Valuation Method / Direction
-    const methodVal = data.valuationMethod ?? data.method ?? data.direction ?? data.movementType ?? data.type;
+    // 4. Selling Price (if available from pricing info)
+    const sellPrice = data.pricing?.sellingPrice ?? data.sellingPrice;
+    if (sellPrice !== undefined && sellPrice !== null && typeof sellPrice === 'number') {
+      metrics.push({
+        title: 'Selling Price',
+        value: `₹${sellPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}`,
+        subtitle: data.pricing?.currency || data.currencyCode || 'INR',
+        icon: Tag,
+        valueClass: 'text-zinc-900 dark:text-[#E6E8EE]'
+      });
+    }
+
+    // 5. Valuation Method / Direction
+    const methodVal = data.valuationMethod ?? data.inventorySettings?.valuationMethod ?? data.method ?? data.direction ?? data.movementType ?? data.type;
     if (methodVal) {
       metrics.push({
         title: 'Valuation Method',
@@ -306,11 +377,12 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
   const fieldGroups = useMemo(() => {
     if (!data) return { itemFields: [], locationFields: [], financeFields: [], glFields: [], systemIds: [], generalFields: [] };
 
-    const itemKeys = ['productName', 'productId', 'productCode', 'sku', 'productCategory', 'categoryName', 'batchNumber', 'serialNumber', 'description', 'notes', 'uom', 'unitOfMeasure'];
-    const locationKeys = ['warehouseName', 'warehouseCode', 'warehouseId', 'locationName', 'locationId', 'stockMovementNo', 'stockMovementId', 'sourceWarehouseName', 'targetWarehouseName', 'direction', 'movementType', 'movementDate', 'valuationDate'];
-    const financeKeys = ['stockValue', 'averageCost', 'inventoryCost', 'cogsAmount', 'valuationMethod', 'unitPrice', 'rate', 'currencyCode', 'currency', 'totalCost', 'totalValue', 'totalAmount'];
+    const isLocationEntity = Boolean(data.locationName || data.locationCode);
+    const itemKeys = ['name', 'code', ...(isLocationEntity ? [] : ['isActive']), 'productName', 'productId', 'productCode', 'categoryName', 'categoryCode', 'sku', 'productCategory', 'batchNumber', 'serialNumber', 'description', 'notes', 'uom', 'unitOfMeasure'];
+    const locationKeys = ['warehouseName', 'warehouseCode', 'warehouseId', 'locationName', 'locationCode', 'locationType', 'locationId', ...(isLocationEntity ? ['isActive'] : []), 'stockMovementNo', 'stockMovementId', 'sourceWarehouseName', 'targetWarehouseName', 'direction', 'movementType', 'movementDate', 'valuationDate'];
+    const financeKeys = ['stockValue', 'averageCost', 'inventoryCost', 'cogsAmount', 'valuationMethod', 'unitPrice', 'price', 'sellingPrice', 'purchasePrice', 'costPrice', 'mrp', 'taxRate', 'gstRate', 'rate', 'currencyCode', 'currency', 'totalCost', 'totalValue', 'totalAmount', 'minQuantity', 'maxQuantity', 'priceType', 'effectiveFrom', 'effectiveTo'];
     const glKeys = ['glPostingRequired', 'glPosted', 'glJournalEntryId', 'journalEntryId', 'accountId', 'accountCode', 'accountName', 'fiscalYearId', 'periodId', 'periodCode'];
-    const excludedFromDisplay = ['id', 'companyId', 'items', 'lineItems', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy', 'isDeleted', 'version', 'deleted'];
+    const excludedFromDisplay = ['id', 'items', 'lineItems', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy', 'isDeleted', 'version', 'deleted', 'audit', 'metadata'];
 
     const itemFields = [];
     const locationFields = [];
@@ -318,11 +390,13 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
     const glFields = [];
     const systemIds = [];
     const generalFields = [];
+    const nestedSections = [];
 
     // Collect Technical IDs
     Object.entries(data).forEach(([key, val]) => {
       if (typeof val === 'object' && val !== null) return;
-      if (key === 'id' || (key.endsWith('Id') && key !== 'companyId') || key === 'uuid') {
+      if (val === null || val === undefined || val === '') return;
+      if (key === 'id' || key === 'companyId' || key.endsWith('Id') || key === 'uuid') {
         let friendlyName = null;
         if (key === 'productId') friendlyName = data.productName || resolvedProductName;
         if (key === 'warehouseId') friendlyName = data.warehouseName;
@@ -338,11 +412,46 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
       }
     });
 
-    // Categorize remaining fields
+    // Categorize remaining fields (including nested objects and arrays)
     Object.entries(data).forEach(([key, val]) => {
       if (excludedFromDisplay.includes(key)) return;
-      if (typeof val === 'object' && val !== null) return;
-      if (key.endsWith('Id') && !['productId', 'warehouseId', 'locationId'].includes(key)) return;
+      if (val === null || val === undefined || val === '') return;
+
+      if (Array.isArray(val)) {
+        if (val.length === 0) return;
+        const allPrimitives = val.every((v) => v === null || typeof v !== 'object');
+        if (allPrimitives) {
+          generalFields.push({
+            key,
+            label: formatKey(key),
+            value: val,
+            formatted: val.filter((v) => v !== null && v !== undefined).join(', '),
+            isBoolean: false,
+          });
+        } else {
+          nestedSections.push({ key, label: formatKey(key), type: 'array', value: val });
+        }
+        return;
+      }
+
+      if (typeof val === 'object') {
+        const entries = Object.entries(val).filter(([subKey, v]) => subKey !== 'id' && v !== null && v !== undefined && v !== '');
+        if (entries.length === 0) return;
+        nestedSections.push({
+          key,
+          label: formatKey(key),
+          type: 'object',
+          entries: entries.map(([subKey, subVal]) => ({
+            key: subKey,
+            label: formatKey(subKey),
+            formatted: typeof subVal === 'object' ? formatNestedObject(subVal) : formatValue(subKey, subVal),
+            isBoolean: typeof subVal === 'boolean',
+          })),
+        });
+        return;
+      }
+
+      if (key === 'companyId' || key.endsWith('Id')) return;
 
       const fieldObj = {
         key,
@@ -365,7 +474,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
       }
     });
 
-    return { itemFields, locationFields, financeFields, glFields, systemIds, generalFields };
+    return { itemFields, locationFields, financeFields, glFields, systemIds, generalFields, nestedSections };
   }, [data, resolvedProductName]);
 
   if (loading) return <PageLoader />;
@@ -417,6 +526,10 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
   // ─── Header Information ───────────────────────────────────────────────────
   const title = (resolvedProductName ? `${resolvedProductName} — ${entityName}` : null) 
     || data.productName 
+    || data.product?.productName
+    || data.reservationNo
+    || data.stockMovementNo
+    || data.locationName
     || data.name 
     || data.code 
     || data.warehouseName 
@@ -424,16 +537,17 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
     || data.serialNumber 
     || `${entityName} Details`;
 
-  const subtitle = data.stockMovementNo || data.code || data.sku || data.referenceNumber || (data.id ? data.id.slice(0, 8) : null);
+  const subtitle = data.reservationNo || data.stockMovementNo || data.locationCode || data.code || data.sku || data.product?.sku || data.product?.productCode || data.referenceNumber || (data.id ? data.id.slice(0, 8) : null);
   const isDeleted = Boolean(data.isDeleted || data.deleted);
-  const status = data.status || (isDeleted ? 'DELETED' : 'ACTIVE');
+  const status = data.status || data.product?.status || (isDeleted ? 'DELETED' : 'ACTIVE');
+  const updatedAtValue = data.updatedAt || data.audit?.updatedAt || data.metadata?.updatedAt;
 
   // Metadata chips for EntityHeader
   const headerMetadata = [
     { icon: Hash, label: `${entityName}` },
     ...(subtitle ? [{ icon: Tag, label: subtitle }] : []),
     ...(data.warehouseName ? [{ icon: Warehouse, label: data.warehouseName }] : []),
-    ...(data.updatedAt ? [{ icon: Clock, label: `Updated ${formatValue('updatedAt', data.updatedAt)}` }] : [])
+    ...(updatedAtValue ? [{ icon: Clock, label: `Updated ${formatValue('updatedAt', updatedAtValue)}` }] : [])
   ];
 
   // KPI Strip bottom slot
@@ -447,6 +561,13 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
       }))}
     />
   ) : null;
+
+  const visibleCardCount = [
+    fieldGroups.itemFields.length > 0,
+    fieldGroups.locationFields.length > 0,
+    fieldGroups.financeFields.length > 0,
+    fieldGroups.glFields.length > 0,
+  ].filter(Boolean).length;
 
   return (
     <div className="min-h-full pb-0 bg-[var(--color-surface)] text-[var(--color-text-primary)] flex flex-col">
@@ -479,7 +600,8 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
         {/* ── TAB 1: OVERVIEW ── */}
         {activeTab === 'overview' && (
           <div className="space-y-0 animate-slide-up">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
+            {visibleCardCount > 0 && (
+            <div className={`grid grid-cols-1 ${visibleCardCount > 1 ? 'lg:grid-cols-2' : ''} gap-0`}>
               {/* Card 1: Product / Item Details */}
               {fieldGroups.itemFields.length > 0 && (
                 <SectionInfoCard title="Item & Product Details" icon={Package}>
@@ -489,8 +611,9 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                         key={f.key} 
                         label={f.label} 
                         value={f.formatted} 
-                        mono={f.key === 'sku' || f.key === 'code'} 
-                        highlight={f.key === 'productName'}
+                        mono={f.key === 'sku' || f.key === 'code' || f.key === 'categoryCode'} 
+                        highlight={f.key === 'productName' || f.key === 'name' || f.key === 'categoryName'}
+                        isBadge={f.isBoolean}
                       />
                     ))}
                   </div>
@@ -506,8 +629,9 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                         key={f.key} 
                         label={f.label} 
                         value={f.formatted}
-                        mono={f.key === 'stockMovementNo' || f.key === 'warehouseCode'}
-                        highlight={f.key === 'warehouseName'}
+                        mono={f.key === 'stockMovementNo' || f.key === 'warehouseCode' || f.key === 'locationCode'}
+                        highlight={f.key === 'warehouseName' || f.key === 'locationName'}
+                        isBadge={f.isBoolean}
                       />
                     ))}
                   </div>
@@ -549,6 +673,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                 </SectionInfoCard>
               )}
             </div>
+            )}
 
             {/* Card 5: General & Custom Attributes */}
             {fieldGroups.generalFields.length > 0 && (
@@ -559,12 +684,136 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                       key={f.key} 
                       label={f.label} 
                       value={f.formatted}
-                      isBadge={f.isBoolean}
+                      isBadge={f.isBoolean || f.key === 'status'}
                     />
                   ))}
                 </div>
               </SectionInfoCard>
             )}
+
+            {/* Card 5b: Nested Objects & Arrays returned by backend */}
+            {fieldGroups.nestedSections && fieldGroups.nestedSections.map((section) => {
+              const isWarehousesTable = section.key === 'warehouses' && section.type === 'array';
+              const SectionIcon = isWarehousesTable ? Warehouse : section.key === 'uom' ? Layers : section.key === 'pricing' ? IndianRupee : section.key === 'accounting' ? BookOpen : Database;
+
+              return (
+                <SectionInfoCard
+                  key={section.key}
+                  title={section.label}
+                  icon={SectionIcon}
+                  badge={section.type === 'array' ? (
+                    <span className="text-[10px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
+                      {section.value.length} {section.value.length === 1 ? 'Record' : 'Records'}
+                    </span>
+                  ) : null}
+                >
+                  {section.type === 'object' ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
+                      {section.entries.map((f) => (
+                        <FieldRow
+                          key={f.key}
+                          label={f.label}
+                          value={f.formatted}
+                          isBadge={f.isBoolean || f.key === 'status'}
+                          mono={f.key.toLowerCase().includes('id') || f.key.toLowerCase().includes('code')}
+                        />
+                      ))}
+                    </div>
+                  ) : isWarehousesTable ? (
+                    <div className="overflow-x-auto -mx-5 -my-5">
+                      <table className="w-full text-left text-xs whitespace-nowrap">
+                        <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                          <tr>
+                            <th className="px-5 py-3">Warehouse</th>
+                            <th className="px-5 py-3">Location</th>
+                            <th className="px-5 py-3 text-right">Quantity</th>
+                            <th className="px-5 py-3 text-right">Available</th>
+                            <th className="px-5 py-3 text-right">Reserved</th>
+                            <th className="px-5 py-3 text-right">Stock Value</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+                          {section.value.map((row, idx) => {
+                            const inv = row?.inventory || {};
+                            const locText = row?.location ? formatNestedObject(row.location) : '—';
+                            return (
+                              <tr key={row?.warehouseId || idx} className="hover:bg-zinc-50/70 dark:hover:bg-[#1D212C]/50">
+                                <td className="px-5 py-3.5">
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-semibold text-zinc-900 dark:text-[#E6E8EE]">
+                                      {row?.warehouseName || '—'}
+                                    </span>
+                                    {row?.warehouseCode && (
+                                      <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 bg-zinc-100 dark:bg-[#1D212C] text-zinc-600 dark:text-[#A0A6B5] border border-zinc-200/70 dark:border-[#2A2F3D] rounded">
+                                        {row.warehouseCode}
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="px-5 py-3.5 text-zinc-700 dark:text-[#A0A6B5]">
+                                  <span className="inline-flex items-center gap-1.5">
+                                    <MapPin size={12} className="text-zinc-400 shrink-0" />
+                                    {locText}
+                                  </span>
+                                </td>
+                                <td className="px-5 py-3.5 text-right font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] tabular-nums">
+                                  {inv.quantity !== undefined && inv.quantity !== null ? Number(inv.quantity).toLocaleString() : '—'}
+                                </td>
+                                <td className="px-5 py-3.5 text-right font-mono font-semibold text-emerald-600 dark:text-[#34C38F] tabular-nums">
+                                  {inv.availableQuantity !== undefined && inv.availableQuantity !== null ? Number(inv.availableQuantity).toLocaleString() : '—'}
+                                </td>
+                                <td className="px-5 py-3.5 text-right font-mono text-zinc-600 dark:text-[#A0A6B5] tabular-nums">
+                                  {inv.reservedQuantity !== undefined && inv.reservedQuantity !== null ? Number(inv.reservedQuantity).toLocaleString() : '—'}
+                                </td>
+                                <td className="px-5 py-3.5 text-right font-mono font-bold text-zinc-900 dark:text-[#E6E8EE] tabular-nums">
+                                  {inv.stockValue !== undefined && inv.stockValue !== null ? formatValue('stockValue', Number(inv.stockValue)) : '—'}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto -mx-5 -my-5">
+                      {(() => {
+                        const cols = Array.from(
+                          new Set(section.value.flatMap((row) => (row && typeof row === 'object' ? Object.keys(row) : [])))
+                        ).filter((c) => c !== 'id' && !c.endsWith('Id'));
+                        if (cols.length === 0) return null;
+                        return (
+                          <table className="w-full text-left text-xs whitespace-nowrap">
+                            <thead className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-[10px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] font-bold">
+                              <tr>
+                                {cols.map((col) => (
+                                  <th key={col} className="px-5 py-3">{formatKey(col)}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+                              {section.value.map((row, idx) => (
+                                <tr key={row?.id || idx} className="hover:bg-zinc-50/70 dark:hover:bg-[#1D212C]/50">
+                                  {cols.map((col) => {
+                                    const v = row?.[col];
+                                    return (
+                                      <td key={col} className="px-5 py-3.5 text-zinc-800 dark:text-[#E6E8EE]">
+                                        {v !== null && v !== undefined && typeof v === 'object'
+                                          ? formatNestedObject(v)
+                                          : formatValue(col, v)}
+                                      </td>
+                                    );
+                                  })}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        );
+                      })()}
+                    </div>
+                  )}
+                </SectionInfoCard>
+              );
+            })}
 
             {/* Card 6: System Identifiers & Cross-References */}
             {fieldGroups.systemIds.length > 0 && (
@@ -653,7 +902,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
               {/* Record History Card */}
               <SectionInfoCard title="Record Lifecycle & Authorship" icon={Shield}>
-                <div className="space-y-0">
+                <div className="space-y-3">
                   <div className="p-4 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40 flex items-start gap-3.5">
                     <div className="w-9 h-9 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-[#4C8DFF] flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/30">
                       <Clock size={18} />
@@ -661,10 +910,10 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Created Record</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
-                        {data.createdBy || 'System'}
+                        {data.createdBy || data.audit?.createdBy || data.metadata?.createdBy || 'System'}
                       </p>
                       <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
-                        {data.createdAt ? formatValue('createdAt', data.createdAt) : 'Initial System Setup'}
+                        {(data.createdAt || data.audit?.createdAt || data.metadata?.createdAt) ? formatValue('createdAt', data.createdAt || data.audit?.createdAt || data.metadata?.createdAt) : 'Initial System Setup'}
                       </p>
                     </div>
                   </div>
@@ -676,10 +925,10 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Last Modification</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
-                        {data.updatedBy || 'System'}
+                        {data.updatedBy || data.audit?.updatedBy || data.metadata?.updatedBy || 'System'}
                       </p>
                       <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
-                        {data.updatedAt ? formatValue('updatedAt', data.updatedAt) : 'No subsequent modifications'}
+                        {(data.updatedAt || data.audit?.updatedAt || data.metadata?.updatedAt) ? formatValue('updatedAt', data.updatedAt || data.audit?.updatedAt || data.metadata?.updatedAt) : 'No subsequent modifications'}
                       </p>
                     </div>
                   </div>
@@ -714,7 +963,7 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                   <div className="p-3.5 rounded-none border border-zinc-200/60 dark:border-[#2A2F3D] bg-zinc-50/50 dark:bg-[#1D212C]/40">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Record Version</p>
                     <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] font-mono mt-1">
-                      {data.version !== null && data.version !== undefined ? `v${data.version}` : 'v1.0'}
+                      {(data.version ?? data.metadata?.version) !== null && (data.version ?? data.metadata?.version) !== undefined ? `v${data.version ?? data.metadata?.version}` : 'v1.0'}
                     </p>
                   </div>
 
@@ -726,11 +975,8 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Primary Record ID</p>
-                    <p className="text-xs font-mono text-zinc-700 dark:text-[#A0A6B5] mt-0.5">{data.id}</p>
-                  </div>
+                <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-[#2A2F3D] flex items-center justify-between gap-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184] shrink-0">Primary Record ID</p>
                   <CopyableIdBadge value={data.id} label="Record ID" />
                 </div>
               </SectionInfoCard>

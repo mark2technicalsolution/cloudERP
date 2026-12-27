@@ -15,7 +15,7 @@ import {
   useProductList,
 } from '../../../api/inventory';
 import { useWarehouseLocationList } from '../../../api/inventory/hooks/useWarehouseLocation';
-import useUrlFilters from '../../../hooks/useUrlFilters';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
 import PageHeader from '../../../components/common/PageHeader';
 import { Card } from '../../../components/common/Card';
@@ -34,24 +34,24 @@ export default function OpeningStockDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { prefix } = useUrlFilters();
+  const { buildPath } = useRoutePath();
 
   const isNew = id === 'new';
 
   const { openingStock, isLoading: isFetching } = useOpeningStockDetail(isNew ? null : id);
   const createMutation = useOpeningStockCreate();
 
-  const [formData, setFormData] = useState({
-    openingStockNo: '',
+  const [formData, setFormData] = useState(() => ({
+    openingStockNo: isNew ? `OS-${new Date().getFullYear()}-${String(Date.now()).slice(-4)}` : '',
     openingDate: businessDate(zone),
     warehouseId: '',
     status: 'DRAFT',
     remarks: '',
     lines: [],
-  });
+  }));
 
-  const { warehouses } = useWarehouseList({ status: 'ACTIVE' }, { size: 100 });
-  const { products } = useProductList({ status: 'ACTIVE' }, { size: 200 });
+  const { warehouses } = useWarehouseList({ status: 'ACTIVE' }, { size: 500 });
+  const { products } = useProductList({ status: 'ACTIVE' }, { size: 1000 });
   const { locations } = useWarehouseLocationList(
     { warehouseId: formData.warehouseId },
     { size: 200 },
@@ -129,7 +129,7 @@ export default function OpeningStockDetails() {
 
       if (field === 'productId') {
         const prod = products?.find((p) => p.id === value);
-        const qty = newLines[index].quantity || 1;
+        const qty = prod && requiresSerial(prod) ? 1 : (newLines[index].quantity || 1);
         const cost = prod?.standardCost || 0;
         newLines[index] = {
           ...newLines[index],
@@ -224,9 +224,10 @@ export default function OpeningStockDetails() {
       };
 
       if (isNew) {
-        await createMutation.mutateAsync(payload);
+        const res = await createMutation.mutateAsync(payload);
+        const createdId = res?.id || res?.data?.id;
         dispatch(addAlert({ type: 'success', message: 'Opening Stock created successfully' }));
-        navigate(`${prefix}inventory/opening-stocks`);
+        navigate(buildPath(createdId ? `/inventory/opening-stocks/${createdId}` : '/inventory/opening-stocks'), { replace: true });
       }
     } catch (error) {
       const backendData = error?.response?.data?.data;
@@ -240,9 +241,189 @@ export default function OpeningStockDetails() {
   };
 
   const isLoading = createMutation.isLoading || (isFetching && !isNew);
+  const isFinalizedStatus = ['APPROVED', 'POSTED', 'COMPLETED', 'CANCELLED', 'REJECTED'].includes(String(formData.status || '').toUpperCase());
+
+  if (!isNew) {
+    const whObj = (warehouses || []).find((w) => String(w.id) === String(formData.warehouseId));
+    const whName = openingStock?.warehouseName || whObj?.warehouseName || whObj?.name || formData.warehouseId || '—';
+    const statusUpper = String(formData.status || '').toUpperCase();
+    const statusCls =
+      statusUpper === 'APPROVED' || statusUpper === 'POSTED' || statusUpper === 'COMPLETED'
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-[#34C38F] dark:border-emerald-500/30'
+        : statusUpper === 'REJECTED' || statusUpper === 'CANCELLED'
+        ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-[#F0616D] dark:border-rose-500/30'
+        : statusUpper === 'PENDING_APPROVAL'
+        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30'
+        : 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]';
+    const totalQty = (formData.lines || []).reduce((sum, l) => sum + (Number(l.quantity) || 0), 0);
+    const totalVal = (formData.lines || []).reduce(
+      (sum, l) => sum + (Number(l.totalValue) || (Number(l.quantity) || 0) * (Number(l.unitCost) || 0)),
+      0
+    );
+
+    return (
+      <div className="flex flex-col min-h-full bg-[var(--color-surface)]">
+        {/* Compact, non-clipping Details Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate(buildPath('/inventory/opening-stocks'))}
+              className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--color-border)] text-zinc-500 hover:text-zinc-900 hover:bg-[var(--color-surface-2)] transition-colors shrink-0"
+              title="Back to Opening Stock"
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <div className="w-9 h-9 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-border)] flex items-center justify-center shrink-0">
+              <PackageOpen size={18} className="text-[var(--color-primary)]" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight font-mono truncate">
+                  {formData.openingStockNo || 'Opening Stock'}
+                </h1>
+                <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${statusCls}`}>
+                  {statusUpper.replace(/_/g, ' ') || 'DRAFT'}
+                </span>
+              </div>
+              <p className="text-xs text-[var(--color-text-muted)] mt-0.5 truncate">{whName}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {id && !isFinalizedStatus && (
+              <WorkflowActionButtons
+                module="INVENTORY"
+                documentType="OPENING_STOCK"
+                documentId={id}
+                documentStatus={formData.status}
+                onActionComplete={() => navigate(0)}
+              />
+            )}
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] text-xs font-semibold text-[var(--color-text-muted)]">
+              <Save size={13} /> Read only
+            </span>
+          </div>
+        </div>
+
+        {/* Summary KPI Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 border-b border-[var(--color-border)]">
+          <div className="px-6 py-3.5 border-r border-b md:border-b-0 border-[var(--color-border)]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Warehouse</p>
+            <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1 truncate" title={whName}>{whName}</p>
+          </div>
+          <div className="px-6 py-3.5 md:border-r border-b md:border-b-0 border-[var(--color-border)]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Opening Date</p>
+            <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">
+              {formData.openingDate ? new Date(formData.openingDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+            </p>
+          </div>
+          <div className="px-6 py-3.5 border-r border-[var(--color-border)]">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Total Quantity</p>
+            <p className="text-sm font-bold text-zinc-900 dark:text-[#E6E8EE] mt-1 tabular-nums">{totalQty.toLocaleString()}</p>
+          </div>
+          <div className="px-6 py-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Total Value</p>
+            <p className="text-sm font-bold text-emerald-600 dark:text-[#34C38F] mt-1 font-mono tabular-nums">
+              ₹{totalVal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </p>
+          </div>
+        </div>
+
+        {/* Metadata Grid */}
+        <div className="px-6 py-5 border-b border-[var(--color-border)]">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE] mb-4">
+            Document Details
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Document Number</p>
+              <p className="text-sm font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-1">{formData.openingStockNo || '—'}</p>
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Status</p>
+              <span className={`inline-flex mt-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${statusCls}`}>
+                {statusUpper.replace(/_/g, ' ') || 'DRAFT'}
+              </span>
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Remarks</p>
+              <p className="text-sm text-zinc-800 dark:text-[#E6E8EE] mt-1 break-words">{formData.remarks || '—'}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Read-only Line Items */}
+        <div className="flex-1 flex flex-col min-h-0">
+          <div className="px-6 py-3.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex items-center justify-between">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">Line Items</h2>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+              {formData.lines.length} {formData.lines.length === 1 ? 'Item' : 'Items'}
+            </span>
+          </div>
+
+          {formData.lines.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-14 px-6 text-center">
+              <PackageOpen size={32} className="text-zinc-300 dark:text-zinc-600 mb-3" />
+              <p className="text-sm font-semibold text-[var(--color-text-primary)]">No line items returned</p>
+              <p className="text-xs text-[var(--color-text-muted)] mt-1 max-w-sm">
+                The opening stock detail API does not include line items in its response yet. Check Current Stock for posted balances.
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto flex-1">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[var(--color-surface-2)]/60 border-b border-[var(--color-border)] text-[10px] uppercase tracking-wider text-zinc-500 font-bold">
+                    <th className="py-3 px-5 w-10">#</th>
+                    <th className="py-3 px-4">Product</th>
+                    <th className="py-3 px-4">Location</th>
+                    <th className="py-3 px-4 text-right">Qty</th>
+                    <th className="py-3 px-4 text-right">Unit Cost</th>
+                    <th className="py-3 px-5 text-right">Total Value</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border)]/70">
+                  {formData.lines.map((line, idx) => {
+                    const prod = (products || []).find((p) => String(p.id) === String(line.productId));
+                    const loc = (locations || []).find((l) => String(l.id) === String(line.warehouseLocationId));
+                    const qty = Number(line.quantity) || 0;
+                    const cost = Number(line.unitCost) || 0;
+                    const val = Number(line.totalValue) || qty * cost;
+                    return (
+                      <tr key={line.id || idx} className="hover:bg-[var(--color-surface-2)]/40">
+                        <td className="py-3.5 px-5 text-zinc-400 font-mono">{idx + 1}</td>
+                        <td className="py-3.5 px-4 font-semibold text-zinc-900 dark:text-[#E6E8EE]">
+                          {prod?.productName || prod?.name || line.productName || line.productId || '—'}
+                        </td>
+                        <td className="py-3.5 px-4 text-zinc-700 dark:text-[#A0A6B5]">
+                          {loc?.locationName || loc?.name || line.warehouseLocationName || line.warehouseLocationId || '—'}
+                        </td>
+                        <td className="py-3.5 px-4 text-right font-mono font-semibold tabular-nums">{qty.toLocaleString()}</td>
+                        <td className="py-3.5 px-4 text-right font-mono tabular-nums">₹{cost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="py-3.5 px-5 text-right font-mono font-bold tabular-nums">₹{val.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Note */}
+        <div className="bg-amber-50/70 dark:bg-amber-950/30 px-6 py-3.5 border-t border-amber-200 dark:border-amber-800/50 flex items-center gap-3 text-amber-800 dark:text-amber-200 text-xs">
+          <AlertCircle size={16} className="shrink-0" />
+          <p>
+            Once an opening stock document is <b>APPROVED</b>, it automatically generates corresponding stock ledger entries.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col h-full bg-[var(--color-bg-base)]">
+    <div className="flex flex-col h-full bg-[var(--color-surface)]">
       <PageHeader
         title={isNew ? 'New Opening Stock' : `Opening Stock: ${formData.openingStockNo}`}
         description="Initialize physical inventory balances for a warehouse."
@@ -252,7 +433,7 @@ export default function OpeningStockDetails() {
           <Button variant="ghost" size="md" icon={ArrowLeft} onClick={() => navigate(-1)}>
             Back
           </Button>
-          {!isNew && id && (
+          {!isNew && id && !isFinalizedStatus && (
             <WorkflowActionButtons
               module="INVENTORY"
               documentType="OPENING_STOCK"
@@ -263,27 +444,35 @@ export default function OpeningStockDetails() {
               }}
             />
           )}
-          <Button variant="secondary" size="md" onClick={() => navigate(-1)}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            size="md"
-            icon={Save}
-            loading={isLoading}
-            disabled={isLoading || !isNew}
-            onClick={handleSubmit}
-          >
-            {isNew ? 'Create Document' : 'Read only'}
-          </Button>
+          {isNew ? (
+            <>
+              <Button variant="secondary" size="md" onClick={() => navigate(-1)}>
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                icon={Save}
+                loading={isLoading}
+                disabled={isLoading}
+                onClick={handleSubmit}
+              >
+                Create Document
+              </Button>
+            </>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] text-xs font-semibold text-[var(--color-text-muted)]">
+              <Save size={14} /> Read only
+            </span>
+          )}
         </div>
       </PageHeader>
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="flex-1 overflow-y-auto p-0 flex flex-col min-h-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch flex-1 min-h-0">
           {/* Left Column: Header Information */}
-          <div className="lg:col-span-4 space-y-4">
-            <Card title="Document Details" bodyClassName="space-y-4">
+          <div className="lg:col-span-4 flex flex-col border-b lg:border-b-0 lg:border-r border-[var(--color-border)] bg-[var(--color-surface)]">
+            <Card title="Document Details" className="rounded-none border-0 shadow-none" bodyClassName="space-y-4">
               <div>
                 <label className="text-[11px] font-semibold text-[var(--color-text-secondary)] mb-1.5 block">
                   Document Number <span className="text-rose-500">*</span>
@@ -371,7 +560,7 @@ export default function OpeningStockDetails() {
               </div>
             </Card>
 
-            <div className="bg-amber-50 dark:bg-amber-950/30 rounded-xl p-4 border border-amber-200 dark:border-amber-800/50 flex gap-3 text-amber-800 dark:text-amber-200">
+            <div className="mt-auto bg-amber-50/70 dark:bg-amber-950/30 rounded-none p-4 border-t border-amber-200 dark:border-amber-800/50 flex gap-3 text-amber-800 dark:text-amber-200">
               <AlertCircle size={18} className="shrink-0 mt-0.5" />
               <div className="text-xs space-y-1">
                 <p className="font-bold">Important Note</p>
@@ -384,16 +573,17 @@ export default function OpeningStockDetails() {
           </div>
 
           {/* Right Column: Line Items Grid */}
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-8 flex flex-col min-h-0 bg-[var(--color-surface)]">
             <Card
               title="Line Items"
               subtitle="Select products, storage locations, and required batch/serial tracking."
-              action={
+              className="rounded-none border-0 shadow-none flex-1 flex flex-col"
+              action={isNew ? (
                 <Button variant="secondary" size="sm" icon={Plus} onClick={handleAddLine}>
                   Add Item
                 </Button>
-              }
-              bodyClassName="p-0"
+              ) : null}
+              bodyClassName="p-0 flex-1 flex flex-col"
             >
               {errors.lines && (
                 <div className="p-3 mx-5 mt-4 bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 rounded-lg text-xs font-semibold flex items-center gap-2">
@@ -415,7 +605,9 @@ export default function OpeningStockDetails() {
                   <PackageOpen size={34} className="text-zinc-300 dark:text-zinc-600 mb-3" />
                   <p className="text-sm font-semibold text-[var(--color-text-primary)]">No items added</p>
                   <p className="text-xs text-[var(--color-text-muted)] mt-1 max-w-xs">
-                    Click &apos;Add Item&apos; to start building this opening stock document.
+                    {isNew
+                      ? "Click 'Add Item' to start building this opening stock document."
+                      : "No line items were recorded for this opening stock document."}
                   </p>
                 </div>
               ) : (

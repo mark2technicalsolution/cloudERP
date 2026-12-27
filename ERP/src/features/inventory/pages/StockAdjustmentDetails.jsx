@@ -8,7 +8,9 @@ import {
 } from 'lucide-react';
 import { 
   useStockAdjustmentDetail, 
-  useStockAdjustmentCreate, 
+  useStockAdjustmentCreate,
+  useWarehouseDetail,
+  useWarehouseLocationDetail,
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
@@ -22,6 +24,8 @@ export default function StockAdjustmentDetails() {
   const isNew = !id || id === 'new';
 
   const { stockAdjustment, isLoading: isFetching } = useStockAdjustmentDetail(isNew ? null : id);
+  const { warehouse: warehouseDetail } = useWarehouseDetail(!isNew ? stockAdjustment?.warehouseId : null);
+  const { location: locationDetail } = useWarehouseLocationDetail(!isNew ? stockAdjustment?.locationId : null);
   const createMutation = useStockAdjustmentCreate();
 
   const [header, setHeader] = useState({
@@ -137,25 +141,38 @@ export default function StockAdjustmentDetails() {
 
   const isSaving = createMutation.isLoading;
 
+  const isFinalizedStatus = ['APPROVED', 'POSTED', 'COMPLETED', 'CANCELLED', 'REJECTED'].includes(String(header.status || '').toUpperCase());
+  const warehouseDisplay = stockAdjustment?.warehouseName || warehouseDetail?.warehouseName || header.warehouseId;
+  const locationDisplay = stockAdjustment?.locationName || locationDetail?.locationName || header.locationId;
+
   return (
-    <div className="animate-fade-in pb-0">
+    <div className="animate-fade-in min-h-full bg-[var(--color-surface)] flex flex-col">
       {/* Header Bar */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="flex items-center gap-3">
           <button 
             onClick={() => navigate('../stock-adjustments')}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-zinc-200 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--color-border)] hover:bg-[var(--color-surface-2)] transition-colors"
           >
-            <ArrowLeft size={18} className="text-zinc-600" />
+            <ArrowLeft size={16} className="text-zinc-600" />
           </button>
-          <div>
-            <h1 className="text-2xl font-bold text-zinc-900 tracking-tight flex items-center gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-lg font-bold text-zinc-900 dark:text-[#E6E8EE] tracking-tight">
               {isNew ? 'New Stock Adjustment' : `Adjustment ${header.adjustmentNo}`}
             </h1>
+            {!isNew && (
+              <span className={`px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded border ${
+                String(header.status).toUpperCase() === 'APPROVED' || String(header.status).toUpperCase() === 'POSTED'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-[#34C38F] dark:border-emerald-500/30'
+                  : 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]'
+              }`}>
+                {header.status}
+              </span>
+            )}
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          {!isNew && id && (
+        <div className="flex items-center gap-2.5">
+          {!isNew && id && !isFinalizedStatus && (
             <WorkflowActionButtons
               module="INVENTORY"
               documentType="STOCK_ADJUSTMENT"
@@ -166,27 +183,33 @@ export default function StockAdjustmentDetails() {
               }}
             />
           )}
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isSaving || !isNew}
-            className="btn-primary flex items-center gap-2"
-          >
-            {isSaving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
-            {isSaving ? 'Saving...' : isNew ? 'Save Document' : 'Read only'}
-          </button>
+          {isNew ? (
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={isSaving}
+              className="btn-primary flex items-center gap-2"
+            >
+              {isSaving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
+              {isSaving ? 'Saving...' : 'Save Document'}
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-2)] text-xs font-semibold text-[var(--color-text-muted)]">
+              <Save size={14} /> Read only
+            </span>
+          )}
         </div>
       </div>
 
-      <div className="flex flex-col xl:flex-row gap-6">
+      <div className="flex-1 flex flex-col xl:flex-row min-h-0">
         
         {/* Main Content Area */}
-        <div className="flex-1 space-y-0">
+        <div className="flex-1 flex flex-col min-w-0 xl:border-r border-[var(--color-border)]">
           
           {/* Header Card */}
-          <div className="card p-3">
-            <h2 className="text-xs font-bold text-zinc-800 mb-4 flex items-center gap-2 border-b border-zinc-100 dark:border-[#2A2F3D] pb-3">
-              <FileText size={16} className="text-zinc-400" /> General Information
+          <div className="p-6 border-b border-[var(--color-border)]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE] mb-4 flex items-center gap-2">
+              <FileText size={15} className="text-zinc-400" /> General Information
             </h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -215,11 +238,11 @@ export default function StockAdjustmentDetails() {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Warehouse ID *</label>
+                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Warehouse *</label>
                 <input
                   type="text"
                   name="warehouseId"
-                  value={header.warehouseId}
+                  value={isNew ? header.warehouseId : warehouseDisplay}
                   onChange={handleHeaderChange}
                   disabled={!isNew}
                   className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
@@ -227,11 +250,11 @@ export default function StockAdjustmentDetails() {
               </div>
 
               <div>
-                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Location ID</label>
+                <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">Location</label>
                 <input
                   type="text"
                   name="locationId"
-                  value={header.locationId}
+                  value={isNew ? header.locationId : locationDisplay}
                   onChange={handleHeaderChange}
                   disabled={!isNew}
                   className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
@@ -275,8 +298,8 @@ export default function StockAdjustmentDetails() {
           </div>
 
           {/* Lines Card */}
-          <div className="card overflow-hidden">
-             <div className="p-4 border-b border-zinc-200 dark:border-border-dark bg-white dark:bg-card-dark flex justify-between items-center">
+          <div className="flex-1 flex flex-col overflow-hidden">
+             <div className="px-6 py-3.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/50 flex justify-between items-center">
                <h2 className="text-xs font-bold text-zinc-800 flex items-center gap-2">
                  <LayoutList size={16} className="text-zinc-400" /> Line Items
                </h2>
@@ -308,7 +331,7 @@ export default function StockAdjustmentDetails() {
                    {lines.length === 0 ? (
                      <tr>
                        <td colSpan={8} className="text-center py-8 text-zinc-500 text-sm">
-                         No lines added yet. Click "Add Line" to begin.
+                         {isNew ? 'No lines added yet. Click "Add Line" to begin.' : 'No line items were recorded for this adjustment document.'}
                        </td>
                      </tr>
                    ) : (
@@ -410,12 +433,20 @@ export default function StockAdjustmentDetails() {
         </div>
 
         {/* Sidebar Status / Config */}
-        <div className="xl:w-80 space-y-0">
-          <div className="card p-3">
-            <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4">Document Status</h3>
-            <p role="status">{header.status}</p>
-            <p className="text-xs mt-2">Use the workflow actions to request or review approval.</p>
-          </div>
+        <div className="xl:w-80 shrink-0 p-6 border-t xl:border-t-0 border-[var(--color-border)]">
+          <h3 className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-3">Document Status</h3>
+          <span role="status" className={`inline-flex items-center px-2.5 py-1 text-xs font-bold uppercase tracking-wider rounded border ${
+            String(header.status).toUpperCase() === 'APPROVED' || String(header.status).toUpperCase() === 'POSTED'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-[#34C38F] dark:border-emerald-500/30'
+              : 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-[#1D212C] dark:text-[#A0A6B5] dark:border-[#2A2F3D]'
+          }`}>
+            {header.status}
+          </span>
+          <p className="text-xs text-[var(--color-text-muted)] mt-3 leading-relaxed">
+            {isFinalizedStatus
+              ? 'This adjustment is finalized and locked for editing.'
+              : 'Use the workflow actions above to request or review approval.'}
+          </p>
         </div>
 
       </div>

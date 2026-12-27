@@ -112,7 +112,7 @@ export default function WarehouseDetails() {
   ];
 
   return (
-    <div className="pb-0 bg-[var(--color-bg)] min-h-full">
+    <div className="pb-0 bg-[var(--color-surface)] min-h-full flex flex-col">
       <DetailsPageHeader
         onBack={() => navigate('..', { relative: 'path' })}
         title={warehouse.warehouseName}
@@ -137,10 +137,10 @@ export default function WarehouseDetails() {
         bottomSlot={<DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />}
       />
 
-      <PageContainer maxWidth="w-full">
+      <PageContainer maxWidth="w-full" className="flex-1">
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <DetailsSection title="Basic Information" icon={WarehouseIcon}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-0 items-stretch border-b border-[var(--color-border)]">
+            <DetailsSection title="Basic Information" icon={WarehouseIcon} className="h-full border-x-0 border-t-0 md:border-r">
               <KeyValueGrid
                 className="lg:grid-cols-2 xl:grid-cols-2"
                 items={[
@@ -151,7 +151,7 @@ export default function WarehouseDetails() {
               />
             </DetailsSection>
 
-            <DetailsSection title="Location Details" icon={MapPin}>
+            <DetailsSection title="Location Details" icon={MapPin} className="h-full border-x-0 border-t-0">
               <KeyValueGrid
                 className="lg:grid-cols-2 xl:grid-cols-2"
                 items={[
