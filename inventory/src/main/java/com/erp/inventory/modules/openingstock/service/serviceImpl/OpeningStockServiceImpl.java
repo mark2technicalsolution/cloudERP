@@ -217,7 +217,7 @@ public class OpeningStockServiceImpl implements OpeningStockService {
         }
 
         OpeningStockResponse response = mapper.toResponse(entity);
-        if (lineMapper != null) {
+        if (response != null && lineMapper != null) {
             response.setLines(lineMapper.toResponseList(savedLines));
         }
         return response;
@@ -357,8 +357,9 @@ public class OpeningStockServiceImpl implements OpeningStockService {
         var entity = repository.findByIdAndCompanyId(id, company)
                 .orElseThrow(() -> new ResourceNotFoundException("Opening Stock not found with id: " + id));
         OpeningStockResponse response = mapper.toResponse(entity);
-        if (lineMapper != null) {
-            var lines = openingStockLineRepository.findAllByOpeningStockIdAndCompanyId(entity.getId(), company);
+        if (response != null && lineMapper != null) {
+            List<OpeningStockLine> lines = openingStockLineRepository
+                    .findAllByOpeningStockIdAndCompanyId(entity.getId(), company);
             response.setLines(lineMapper.toResponseList(lines));
         }
         return response;
