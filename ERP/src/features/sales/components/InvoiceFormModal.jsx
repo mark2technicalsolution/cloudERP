@@ -1198,6 +1198,12 @@ function InvoiceEditor({ isOpen, onClose, onSaved, onSubmit, initialData: source
     header: {
       ...invoiceFormConfig.header,
       fields: invoiceFormConfig.header.fields.map(field => {
+        if (field.key === 'invoiceNumber') {
+          return {
+            ...field,
+            placeholder: !initialData?.id ? 'Auto-generated if blank' : 'Invoice No.'
+          };
+        }
         if (field.key === 'invoiceDate' || field.key === 'dueDate') {
           return {
             ...field,

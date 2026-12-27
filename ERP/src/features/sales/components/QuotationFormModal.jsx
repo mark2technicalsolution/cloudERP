@@ -1102,12 +1102,21 @@ export default function QuotationFormModal({ isOpen, onClose, quotationId, onSuc
     header: {
       ...quotationFormConfig.header,
       title: quotationId ? 'Edit Quotation' : quotationFormConfig.header.title,
-      fields: quotationFormConfig.header.fields.map(field => ({
-        ...field,
-        render: field.key === 'quotationDate'
-          ? ({ value, setValue, disabled }) => <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[10px]" />
-          : undefined
-      }))
+      fields: quotationFormConfig.header.fields.map(field => {
+        if (field.key === 'quotationDate') {
+          return {
+            ...field,
+            render: ({ value, setValue, disabled }) => <input type="date" value={value || ''} onChange={e => setValue(e.target.value)} disabled={disabled} required={field.required} className="input-field w-28 h-7 text-[10px]" />
+          };
+        }
+        if (field.key === 'referenceNumber') {
+          return {
+            ...field,
+            placeholder: !quotationId ? 'Auto-generated if blank' : 'Ref No.'
+          };
+        }
+        return field;
+      })
     },
     sidebar: {
       sections: [

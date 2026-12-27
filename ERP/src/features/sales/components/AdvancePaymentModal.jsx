@@ -240,13 +240,15 @@ export default function AdvancePaymentModal({ isOpen, onClose, pi, companyId, on
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-[#A0A6B5] mb-1.5">Reference No.</label>
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-[#A0A6B5] mb-1.5">
+                  Reference No. <span className="text-[10px] font-normal text-zinc-400">(Auto-generated if blank)</span>
+                </label>
                 <input
                   type="text"
                   name="referenceNo"
                   value={formData.referenceNo}
                   onChange={handleChange}
-                  placeholder="e.g. Cheque No / UTR"
+                  placeholder="Auto-generated if blank (or Cheque / UTR)"
                   className="w-full h-9 px-3 text-sm bg-white dark:bg-[#1D212C] border border-zinc-300 dark:border-[#2A2F3D] text-zinc-900 dark:text-[#E6E8EE] rounded-md focus:outline-none focus:ring-2 focus:ring-zinc-900/10/20 focus:border-zinc-400 transition-shadow"
                 />
               </div>
