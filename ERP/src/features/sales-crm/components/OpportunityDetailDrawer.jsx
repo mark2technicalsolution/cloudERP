@@ -18,6 +18,7 @@ import {
   useCompleteCrmTaskMutation,
   useGetCrmActivitiesQuery,
 } from '../../../api/sales-crm/crm.api';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 
 export default function OpportunityDetailDrawer({
   isOpen,
@@ -163,6 +164,20 @@ export default function OpportunityDetailDrawer({
                 <Building2 size={12} className="text-zinc-400 shrink-0" />
                 {opportunity.accountName || '—'}
               </p>
+            </div>
+          </div>
+
+          {/* Audit Log */}
+          <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-zinc-50/70 dark:bg-[#1D212C] border border-zinc-200/70 dark:border-[#2A2F3D] text-xs">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Created By</p>
+              <p className="font-semibold text-zinc-800 dark:text-[#E6E8EE] mt-0.5">{resolveAuditActor(opportunity, 'created', 'System')}</p>
+              <p className="text-[11px] text-zinc-500 dark:text-[#A0A6B5]">{resolveAuditTimestamp(opportunity, 'created', '—')}</p>
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Last Updated By</p>
+              <p className="font-semibold text-zinc-800 dark:text-[#E6E8EE] mt-0.5">{resolveAuditActor(opportunity, 'updated', 'System')}</p>
+              <p className="text-[11px] text-zinc-500 dark:text-[#A0A6B5]">{resolveAuditTimestamp(opportunity, 'updated', '—')}</p>
             </div>
           </div>
 

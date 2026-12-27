@@ -22,6 +22,7 @@ import {
   useGetCrmQuotationsQuery,
 } from '../../../api/sales-crm/crm.api';
 import ContactFormModal from '../components/ContactFormModal';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 import OpportunityFormModal from '../components/OpportunityFormModal';
 import QuotationFormModal from '../components/QuotationFormModal';
 
@@ -333,6 +334,10 @@ export default function AccountDetailsPage() {
                   mono: true,
                 },
                 { label: 'Payment Terms', value: account.paymentTerms || 'NET_30' },
+                { label: 'Created By', value: resolveAuditActor(account, 'created', 'System') },
+                { label: 'Created At', value: resolveAuditTimestamp(account, 'created', '—') },
+                { label: 'Updated By', value: resolveAuditActor(account, 'updated', 'System') },
+                { label: 'Updated At', value: resolveAuditTimestamp(account, 'updated', '—') },
                 { label: 'GSTIN', value: account.gstin, mono: true },
                 { label: 'PAN', value: account.pan, mono: true },
                 { label: 'Phone', value: account.phone, mono: true },

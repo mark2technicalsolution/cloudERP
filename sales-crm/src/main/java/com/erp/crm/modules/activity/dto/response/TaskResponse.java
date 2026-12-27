@@ -1,5 +1,7 @@
 package com.erp.crm.modules.activity.dto.response;
 
+import com.erp.crm.common.dto.AuditResponseDto;
+import com.erp.crm.common.dto.HasAudit;
 import com.erp.crm.modules.activity.enums.TaskPriority;
 import com.erp.crm.modules.activity.enums.TaskStatus;
 import com.erp.crm.modules.activity.enums.TaskType;
@@ -15,7 +17,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class TaskResponse {
+public class TaskResponse implements HasAudit {
 
     private UUID id;
     private UUID companyId;
@@ -36,7 +38,10 @@ public class TaskResponse {
     private UUID createdByUserId;
     private LocalDateTime reminderAt;
     private Boolean reminderSent;
+    private UUID createdBy;
+    private UUID updatedBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private AuditResponseDto audit;
 }
 

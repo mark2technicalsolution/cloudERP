@@ -328,7 +328,7 @@ public class CrmTaskServiceImpl implements CrmTaskService {
                 assignedUsername = currentUserDisplay;
             }
 
-            responses.add(TaskResponse.builder()
+            responses.add(com.erp.crm.common.dto.AuditMapper.applyAudit(t, TaskResponse.builder()
                     .id(t.getId())
                     .companyId(t.getCompanyId())
                     .entityType(t.getEntityType())
@@ -350,7 +350,7 @@ public class CrmTaskServiceImpl implements CrmTaskService {
                     .reminderSent(t.getReminderSent())
                     .createdAt(t.getCreatedAt())
                     .updatedAt(t.getUpdatedAt())
-                    .build());
+                    .build()));
         }
         return responses;
     }

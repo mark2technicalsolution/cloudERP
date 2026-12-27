@@ -21,6 +21,7 @@ import {
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import ConfirmModal from '../../../components/common/ConfirmModal';
@@ -278,6 +279,10 @@ export default function LeadsPage() {
         onClick: (row) => navigate(`${crmBase}/leads/${row.id}`),
         tooltip: 'View Details',
         className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
+      });
+      actions.push({
+        key: 'audit',
+        component: ({ row }) => <AuditLogHover audit={row.audit} />,
       });
       actions.push({
         key: 'log-call',

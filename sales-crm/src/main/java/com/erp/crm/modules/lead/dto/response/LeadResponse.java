@@ -1,5 +1,7 @@
 package com.erp.crm.modules.lead.dto.response;
 
+import com.erp.crm.common.dto.AuditResponseDto;
+import com.erp.crm.common.dto.HasAudit;
 import com.erp.crm.modules.lead.enums.LeadRating;
 import com.erp.crm.modules.lead.enums.LeadStage;
 import lombok.*;
@@ -14,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class LeadResponse {
+public class LeadResponse implements HasAudit {
 
     private UUID id;
     private UUID companyId;
@@ -70,8 +72,11 @@ public class LeadResponse {
     private UUID convertedOpportunityId;
     private String convertedOpportunityName;
     private Boolean isLost;
+    private UUID createdBy;
+    private UUID updatedBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private AuditResponseDto audit;
     private List<ProductInterestResponse> inquiredProducts;
 
     @Getter

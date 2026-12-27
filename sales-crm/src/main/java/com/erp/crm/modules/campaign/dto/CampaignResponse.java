@@ -1,5 +1,7 @@
 package com.erp.crm.modules.campaign.dto;
 
+import com.erp.crm.common.dto.AuditResponseDto;
+import com.erp.crm.common.dto.HasAudit;
 import com.erp.crm.modules.communication.enums.CommunicationChannel;
 import lombok.*;
 
@@ -13,7 +15,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CampaignResponse {
+public class CampaignResponse implements HasAudit {
     private UUID id;
     private UUID companyId;
     private String campaignCode;
@@ -31,7 +33,10 @@ public class CampaignResponse {
     private BigDecimal actualRevenueWon;
     private String utmCampaignParam;
     private UUID ownerUserId;
+    private UUID createdBy;
+    private UUID updatedBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private AuditResponseDto audit;
 }
 

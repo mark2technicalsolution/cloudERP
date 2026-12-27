@@ -1,5 +1,7 @@
 package com.erp.crm.modules.pipeline.dto.response;
 
+import com.erp.crm.common.dto.AuditResponseDto;
+import com.erp.crm.common.dto.HasAudit;
 import com.erp.crm.modules.pipeline.enums.OpportunityDealStatus;
 import com.erp.crm.modules.pipeline.enums.OpportunityDealType;
 import lombok.*;
@@ -15,7 +17,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class OpportunityResponse {
+public class OpportunityResponse implements HasAudit {
 
     private UUID id;
     private UUID companyId;
@@ -44,8 +46,11 @@ public class OpportunityResponse {
     private Integer openTaskCount;
     private Integer overdueTaskCount;
     private List<ItemResponse> items;
+    private UUID createdBy;
+    private UUID updatedBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private AuditResponseDto audit;
 
     @Getter
     @Setter

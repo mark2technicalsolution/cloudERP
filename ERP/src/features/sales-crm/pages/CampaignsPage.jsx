@@ -14,6 +14,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import IntegrationsCampaignsHeader from '../components/IntegrationsCampaignsHeader';
 import StatCard from '../../../components/common/StatCard';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import { useGetCrmCampaignsQuery } from '../../../api/sales-crm/crm.api';
@@ -231,6 +232,12 @@ export default function CampaignsPage() {
             pageIndexBase={0}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            rowActions={(row) => [
+              {
+                key: 'audit',
+                component: ({ row: item }) => <AuditLogHover audit={item.audit} />,
+              },
+            ]}
             itemName="campaigns"
 
             // Empty State

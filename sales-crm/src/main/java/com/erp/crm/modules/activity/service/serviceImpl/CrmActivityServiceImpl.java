@@ -262,7 +262,7 @@ public class CrmActivityServiceImpl implements CrmActivityService {
                 }
             }
 
-            responses.add(ActivityResponse.builder()
+            responses.add(com.erp.crm.common.dto.AuditMapper.applyAudit(a, ActivityResponse.builder()
                     .id(a.getId())
                     .companyId(a.getCompanyId())
                     .entityType(a.getEntityType())
@@ -284,7 +284,7 @@ public class CrmActivityServiceImpl implements CrmActivityService {
                     .outcome(a.getCallOutcome())
                     .callOutcome(a.getCallOutcome())
                     .createdAt(a.getCreatedAt())
-                    .build());
+                    .build()));
         }
         return responses;
     }

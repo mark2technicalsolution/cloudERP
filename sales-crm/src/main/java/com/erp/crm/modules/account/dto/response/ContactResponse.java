@@ -1,5 +1,7 @@
 package com.erp.crm.modules.account.dto.response;
 
+import com.erp.crm.common.dto.AuditResponseDto;
+import com.erp.crm.common.dto.HasAudit;
 import com.erp.crm.modules.account.enums.DecisionMakerRole;
 import lombok.*;
 
@@ -11,7 +13,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ContactResponse {
+public class ContactResponse implements HasAudit {
 
     private UUID id;
     private UUID companyId;
@@ -31,7 +33,10 @@ public class ContactResponse {
     private String linkedinUrl;
     private UUID ownerUserId;
     private Boolean isActive;
+    private UUID createdBy;
+    private UUID updatedBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private AuditResponseDto audit;
 }
 

@@ -367,7 +367,7 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
                 .totalAmount(i.getTotalAmount())
                 .build()).toList();
 
-        return OpportunityResponse.builder()
+        return com.erp.crm.common.dto.AuditMapper.applyAudit(opp, OpportunityResponse.builder()
                 .id(opp.getId())
                 .companyId(opp.getCompanyId())
                 .opportunityCode(opp.getOpportunityCode())
@@ -396,7 +396,7 @@ public class CrmOpportunityServiceImpl implements CrmOpportunityService {
                 .items(itemResponses)
                 .createdAt(opp.getCreatedAt())
                 .updatedAt(opp.getUpdatedAt())
-                .build();
+                .build());
     }
 
     private void publishOpportunityEvent(UUID companyId, String eventName, CrmOpportunity opp,
