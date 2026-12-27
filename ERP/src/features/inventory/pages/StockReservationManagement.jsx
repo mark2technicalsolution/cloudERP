@@ -118,7 +118,6 @@ export default function StockReservationManagement() {
       refetch();
     } catch (error) {
       dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Operation failed' }));
-      throw error;
     }
   };
 
@@ -337,7 +336,6 @@ export default function StockReservationManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/stock-reservations/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.reservationNo || ''}

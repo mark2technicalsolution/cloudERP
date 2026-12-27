@@ -264,7 +264,6 @@ export default function ProductCategoryManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/product-categories/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.name || ''}

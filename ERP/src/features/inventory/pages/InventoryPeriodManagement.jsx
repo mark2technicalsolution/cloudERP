@@ -267,7 +267,6 @@ export default function InventoryPeriodManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/periods/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.periodName || ''}

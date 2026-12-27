@@ -232,7 +232,6 @@ export default function InventoryCostLayerManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/cost-layers/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.productId || ''}

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import {
   Package, 
   MapPin, 
@@ -41,6 +42,7 @@ const DEFAULT_COLUMNS = [
 
 export default function InventoryValuationManagement() {
   const navigate = useNavigate();
+  const { buildPath } = useRoutePath();
   const dispatch = useAppDispatch();
 
   const [expandedRowId, setExpandedRowId] = useState(null);
@@ -344,11 +346,11 @@ export default function InventoryValuationManagement() {
       key: 'view',
       label: 'View Details',
       icon: Eye,
-      onClick: (row) => setExpandedRowId(expandedRowId === row.id ? null : row.id),
+      onClick: (row) => navigate(buildPath(`/inventory/valuations/${row.id}`), { state: { prefetchedEntity: row } }),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
     }
-  ], [expandedRowId]);
+  ], [navigate, buildPath]);
 
   const renderExpandedRow = (val) => {
     const prodName = getProductName(val);
@@ -455,7 +457,6 @@ export default function InventoryValuationManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(`/inventory/valuations/${row.id}`)}
 
           // Search
           searchable

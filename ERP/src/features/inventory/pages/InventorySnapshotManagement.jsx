@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import { 
   Plus, Edit2, Trash2, Camera, MapPin, Package,
   Calendar, Eye
@@ -81,6 +82,7 @@ const DEFAULT_COLUMNS = [
 
 export default function InventorySnapshotManagement() {
   const navigate = useNavigate();
+  const { buildPath } = useRoutePath();
   const dispatch = useAppDispatch();
 
   const [expandedRowId, setExpandedRowId] = useState(null);
@@ -393,7 +395,7 @@ export default function InventorySnapshotManagement() {
       key: 'view',
       label: 'View Details',
       icon: Eye,
-      onClick: (row) => navigate(`${window.location.pathname.replace(/\/$/, '')}/${row?.id}`),
+      onClick: (row) => navigate(buildPath(`/inventory/snapshots/${row?.id}`), { state: { prefetchedEntity: row } }),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
     },
@@ -415,7 +417,7 @@ export default function InventorySnapshotManagement() {
       onClick: (row) => handleDelete(row.id),
       tooltip: 'Delete'
     }
-  ], [navigate]);
+  ], [navigate, buildPath]);
 
   const renderExpandedRow = (snap) => {
     const prod = getProductName(snap);
@@ -508,7 +510,6 @@ export default function InventorySnapshotManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(`/inventory/snapshots/${row.id}`)}
 
           // Search
           searchable

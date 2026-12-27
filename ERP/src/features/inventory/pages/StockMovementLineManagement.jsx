@@ -215,7 +215,6 @@ export default function StockMovementLineManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/stock-movement-lines/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.productId || ''}

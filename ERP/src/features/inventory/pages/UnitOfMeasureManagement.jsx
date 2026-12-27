@@ -260,7 +260,6 @@ export default function UnitOfMeasureManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/unit-of-measures/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.name || ''}

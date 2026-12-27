@@ -365,7 +365,6 @@ export default function WarehouseManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/warehouse/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || ''}

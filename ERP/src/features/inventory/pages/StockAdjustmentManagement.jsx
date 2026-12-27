@@ -232,7 +232,6 @@ export default function StockAdjustmentManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/stock-adjustments/${row.id}`))}
 
           // Search
           searchable

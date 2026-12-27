@@ -367,7 +367,6 @@ export default function ProductManagement() {
           rowKey="id"
           loading={isLoading && !products.length && !offline}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/products/${row.id}`), { state: { prefetchedEntity: row } })}
           
           searchable
           searchValue={filters.searchKey || ''}

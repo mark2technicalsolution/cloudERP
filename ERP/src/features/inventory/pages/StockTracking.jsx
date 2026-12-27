@@ -26,13 +26,9 @@ import {
 const DEFAULT_COLUMNS = [
   'productId',
   'warehouseId',
-  'locationId',
   'quantity',
-  'reservedQuantity',
   'availableQuantity',
-  'averageCost',
   'stockValue',
-  'lastMovementAt'
 ];
 
 export default function StockTracking() {
@@ -281,7 +277,7 @@ export default function StockTracking() {
       key: 'view',
       label: 'View Details',
       icon: Eye,
-      onClick: (row) => setExpandedRowId(expandedRowId === row.id ? null : row.id),
+      onClick: (row) => navigate(buildPath(`/inventory/stock/${row.id}`), { state: { prefetchedEntity: row } }),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
     },
@@ -294,10 +290,10 @@ export default function StockTracking() {
       tooltip: 'Stock Adjustment',
       className: 'hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]'
     }
-  ], [expandedRowId]);
+  ], [navigate, buildPath]);
 
   const renderExpandedRow = (stock) => (
-    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-6 gap-y-4">
       <div className="space-y-1">
         <span className="transaction-label font-bold uppercase tracking-wide">Product Name</span>
         <p className="text-sm font-semibold text-[var(--color-text-primary)]">{stock.productName || stock.productId || '-'}</p>

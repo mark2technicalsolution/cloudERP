@@ -1,8 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  Plus, Edit2, Trash2, Eye, Tag
-} from 'lucide-react';
-import { createPortal } from 'react-dom';
+import { Plus, Edit2, Trash2, Eye, Tag } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { 
   useProductPriceList, 
@@ -17,7 +14,6 @@ import useUrlFilters from '../../../hooks/useUrlFilters';
 import RequirePermission from '../../../components/common/RequirePermission';
 import { confirmDialog } from '../../../utils/confirmDialog';
 import ProductPriceForm from '../components/ProductPriceForm';
-import ViewProductPriceModal from '../components/ViewProductPriceModal';
 import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import ExportModal from '../../../components/common/ExportModal';
 import PageHeader from '../../../components/common/PageHeader';
@@ -52,7 +48,6 @@ export default function ProductPriceManagement() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedPrice, setSelectedPrice] = useState(null);
-  const [viewingPrice, setViewingPrice] = useState(null);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -287,7 +282,7 @@ export default function ProductPriceManagement() {
         { label: 'Draft', value: 'DRAFT' }
       ]
     }
-  ], []);
+  ], [productMap, navigate, buildPath]);
 
   const advancedFilters = useMemo(() => {
     const productOptions = Array.from(productMap.values()).map(p => ({
@@ -316,7 +311,20 @@ export default function ProductPriceManagement() {
       key: 'view',
       label: 'View Details',
       icon: Eye,
-      onClick: (row) => setViewingPrice(row),
+      onClick: (row) => {
+        const product = productMap.get(row.productId);
+        navigate(buildPath(`/inventory/product-prices/${row.id}`), {
+          state: {
+            prefetchedEntity: {
+              ...row,
+              productName: product?.productName || row.productName,
+              sku: product?.sku || row.sku,
+              productCode: product?.productCode || row.productCode,
+              baseUom: product?.baseUomCode || row.baseUom,
+            },
+          },
+        });
+      },
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
     },
@@ -342,7 +350,7 @@ export default function ProductPriceManagement() {
       onClick: (row) => handleDelete(row.id),
       tooltip: 'Delete'
     }
-  ], []);
+  ], [productMap, navigate, buildPath]);
 
   const renderExpandedRow = (price) => {
     const product = productMap.get(price.productId);
@@ -381,7 +389,6 @@ export default function ProductPriceManagement() {
           rowKey="id"
           loading={isLoading || isLoadingProducts}
           isRefreshing={isFetching}
-          onRowClick={(row) => setViewingPrice(row)}
           
           searchable
           searchValue={filters.searchKey || ''}
@@ -445,20 +452,6 @@ export default function ProductPriceManagement() {
           isLoading={createMutation.isLoading || updateMutation.isLoading}
         />
       </Modal>
-
-      {viewingPrice && createPortal(
-        <ViewProductPriceModal
-          price={viewingPrice}
-          product={viewingPrice ? productMap.get(viewingPrice.productId) : null}
-          isOpen={!!viewingPrice}
-          onClose={() => setViewingPrice(null)}
-          onEdit={(p) => {
-            setViewingPrice(null);
-            handleEdit(p);
-          }}
-        />,
-        document.body
-      )}
 
       <ExportModal
         isOpen={isExportModalOpen}

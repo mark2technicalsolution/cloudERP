@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { 
   Plus, Edit2, Trash2, Eye, MapPin
 } from 'lucide-react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import useUrlFilters from '../../../hooks/useUrlFilters';
@@ -13,7 +13,8 @@ import PageHeader from '../../../components/common/PageHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
 import GlobalWarehouseLocationFormModal from '../components/GlobalWarehouseLocationFormModal';
-import WarehouseLocationDetailsModal from '../components/WarehouseLocationDetailsModal';
+import ExpandedRowDetails from '../components/ExpandedRowDetails';
+import { useRoutePath } from '../../../hooks/useRoutePath';
 import { 
   useWarehouseLocationList, 
   useWarehouseLocationCreate, 
@@ -50,14 +51,16 @@ const getTypeBadge = (type) => {
 
 export default function WarehouseLocationManagementPage() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const { buildPath } = useRoutePath();
   const { companyId } = useParams();
 
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedLocationForEdit, setSelectedLocationForEdit] = useState(null);
-  const [selectedLocationForView, setSelectedLocationForView] = useState(null);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [expandedRowId, setExpandedRowId] = useState(null);
 
   const {
     page, setPage, pageSize, setPageSize, apiParams,
@@ -219,7 +222,7 @@ export default function WarehouseLocationManagementPage() {
       key: 'view',
       label: 'View Details',
       icon: Eye,
-      onClick: (row) => setSelectedLocationForView(row.id),
+      onClick: (row) => navigate(buildPath(`/inventory/warehouse-locations/${row.id}`), { state: { prefetchedEntity: row } }),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
     },
@@ -244,7 +247,7 @@ export default function WarehouseLocationManagementPage() {
       onClick: (row) => handleDelete(row.id),
       tooltip: 'Delete'
     }
-  ], []);
+  ], [navigate, buildPath]);
 
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
@@ -275,7 +278,9 @@ export default function WarehouseLocationManagementPage() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => setSelectedLocationForView(row.id)}
+          expandedRowId={expandedRowId}
+          onToggleExpand={(id) => setExpandedRowId((prev) => (prev === id ? null : id))}
+          renderExpandedRow={(row) => <ExpandedRowDetails data={row} bare />}
 
           searchable
           searchValue={filters.searchKey || ''}
@@ -329,12 +334,6 @@ export default function WarehouseLocationManagementPage() {
         onClose={() => { setIsFormOpen(false); setSelectedLocationForEdit(null); }}
         onSubmit={handleFormSubmit}
         initialData={selectedLocationForEdit}
-      />
-
-      <WarehouseLocationDetailsModal
-        isOpen={!!selectedLocationForView}
-        onClose={() => setSelectedLocationForView(null)}
-        locationId={selectedLocationForView}
       />
 
       <ExportModal

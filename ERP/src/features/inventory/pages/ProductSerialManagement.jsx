@@ -310,7 +310,6 @@ export default function ProductSerialManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/product-serials/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.serialNumber || ''}

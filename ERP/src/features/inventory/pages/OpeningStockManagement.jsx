@@ -212,7 +212,6 @@ export default function OpeningStockManagement() {
           rowKey="id"
           loading={isLoading || isFetching}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/opening-stocks/${row.id}`))}
 
           searchable
           searchValue={filters.openingStockNo || ''}

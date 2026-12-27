@@ -260,7 +260,6 @@ export default function ProductUomManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/product-uoms/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.name || ''}

@@ -274,7 +274,6 @@ export default function StockMovementManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/stock-movements/${row.id}`))}
 
           // Search
           searchable

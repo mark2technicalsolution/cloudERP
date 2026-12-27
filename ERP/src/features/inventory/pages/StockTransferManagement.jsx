@@ -208,9 +208,15 @@ export default function StockTransferManagement() {
     },
   ], [navigate, buildPath]);
 
-  const renderExpandedRow = (doc) => (
-    <ExpandedRowDetails data={doc} bare />
-  );
+  const renderExpandedRow = (doc) => {
+    const enriched = {
+      ...doc,
+      sourceWarehouseName: warehouseMap.get(doc.sourceWarehouseId) || doc.sourceWarehouseName || null,
+      destinationWarehouseName: warehouseMap.get(doc.destinationWarehouseId) || doc.destinationWarehouseName || null,
+      totalLines: Array.isArray(doc.lines) ? doc.lines.length : undefined,
+    };
+    return <ExpandedRowDetails data={enriched} bare />;
+  };
 
   return (
     <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
@@ -239,7 +245,6 @@ export default function StockTransferManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/stock-transfers/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.transferNo || ''}

@@ -296,7 +296,6 @@ export default function ProductBatchManagement() {
           rowKey="id"
           loading={isLoading}
           isRefreshing={isFetching}
-          onRowClick={(row) => navigate(buildPath(`/inventory/product-batches/${row.id}`))}
 
           searchable
           searchValue={filters.searchKey || filters.batchNumber || ''}
