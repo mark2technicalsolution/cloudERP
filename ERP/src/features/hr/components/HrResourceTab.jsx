@@ -7,6 +7,7 @@ import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import { Button } from '../../../components/common';
 import HrCrudModal, { extractHrApiError } from './HrCrudModal';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 
 export default function HrResourceTab({
   title,
@@ -109,7 +110,12 @@ export default function HrResourceTab({
 
   const getRowActions = (row) => {
     const locked = typeof isRowLocked === 'function' ? isRowLocked(row) : false;
-    const actions = [];
+    const actions = [
+      {
+        key: 'audit',
+        component: ({ row: item }) => <AuditLogHover audit={item.audit} />,
+      },
+    ];
 
     extraRowActions.forEach((act) => {
       if (!act.when || act.when(row)) {

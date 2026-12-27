@@ -1,5 +1,7 @@
 package com.mark2.hrms.payroll.mapper;
 
+import com.mark2.hrms.common.dto.AuditMapper;
+
 import com.mark2.hrms.payroll.dto.request.SalaryAdvanceRequest;
 import com.mark2.hrms.payroll.dto.response.SalaryAdvanceResponse;
 import com.mark2.hrms.payroll.entity.SalaryAdvance;
@@ -9,7 +11,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Builder;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
 public interface SalaryAdvanceMapper {
 
     @Mapping(target = "id", ignore = true)

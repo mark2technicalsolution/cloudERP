@@ -1,5 +1,8 @@
 package com.mark2.hrms.attendance.dto.response;
 
+import com.mark2.hrms.common.dto.AuditResponseDto;
+import com.mark2.hrms.common.dto.HasAudit;
+
 import lombok.*;
 
 import java.time.LocalDate;
@@ -11,7 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AutoCheckInResponse {
+public class AutoCheckInResponse implements HasAudit {
     private boolean checkedIn;
     private boolean alreadyCheckedIn;
     private boolean checkedOut;
@@ -28,4 +31,10 @@ public class AutoCheckInResponse {
     private Integer allowedRadiusMeters;
     private String geofenceStatus;
     private UUID branchId;
+
+    private UUID createdBy;
+    private UUID updatedBy;
+    private OffsetDateTime createdAt;
+    private OffsetDateTime updatedAt;
+    private AuditResponseDto audit;
 }

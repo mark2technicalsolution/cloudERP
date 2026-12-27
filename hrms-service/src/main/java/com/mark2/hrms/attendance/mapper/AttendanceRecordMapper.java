@@ -1,5 +1,7 @@
 package com.mark2.hrms.attendance.mapper;
 
+import com.mark2.hrms.common.dto.AuditMapper;
+
 import com.mark2.hrms.attendance.dto.request.AttendanceRecordRequest;
 import com.mark2.hrms.attendance.dto.response.AttendanceRecordResponse;
 import com.mark2.hrms.attendance.entity.AttendanceRecord;
@@ -9,7 +11,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Builder;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
 public interface AttendanceRecordMapper {
 
     @Mapping(target = "id", ignore = true)

@@ -1,5 +1,7 @@
 package com.mark2.hrms.leave.mapper;
 
+import com.mark2.hrms.common.dto.AuditMapper;
+
 import com.mark2.hrms.leave.dto.request.LeaveApplicationRequest;
 import com.mark2.hrms.leave.dto.response.LeaveApplicationResponse;
 import com.mark2.hrms.leave.entity.LeaveApplication;
@@ -9,7 +11,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Builder;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
 public interface LeaveApplicationMapper {
 
     @Mapping(target = "id", ignore = true)

@@ -9,6 +9,7 @@ import KeyValueGrid from '../../../components/common/KeyValueGrid';
 import PageContainer from '../../../components/layout/PageContainer';
 import HrResourceTab from '../components/HrResourceTab';
 import HrStatusBadge from '../components/HrStatusBadge';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 import useHrPermissions from '../hooks/useHrPermissions';
 import {
   useGetEmployeeByIdQuery,
@@ -61,6 +62,10 @@ export default function EmployeeProfile() {
                 { label: 'Bank A/C (Masked)', value: employee.bankAccountMasked, mono: true },
                 { label: 'Status', value: <HrStatusBadge status={employee.status || 'ACTIVE'} /> },
                 { label: 'Joining Date', value: employee.joiningDate },
+                { label: 'Created By', value: resolveAuditActor(employee, 'created', 'System') },
+                { label: 'Created At', value: resolveAuditTimestamp(employee, 'created', '—') },
+                { label: 'Updated By', value: resolveAuditActor(employee, 'updated', 'System') },
+                { label: 'Updated At', value: resolveAuditTimestamp(employee, 'updated', '—') },
               ]}
             />
           </DetailsSection>

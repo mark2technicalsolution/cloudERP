@@ -1,5 +1,8 @@
 package com.mark2.hrms.payroll.dto.response;
 
+import com.mark2.hrms.common.dto.AuditResponseDto;
+import com.mark2.hrms.common.dto.HasAudit;
+
 import com.mark2.hrms.common.enums.IntegrationSyncStatus;
 import com.mark2.hrms.common.enums.PayrollRunStatus;
 import com.mark2.hrms.common.enums.PayrollRunType;
@@ -12,7 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class PayrollRunResponse {
+public class PayrollRunResponse implements HasAudit {
     private UUID id;
     private UUID companyId;
     private Integer payrollMonth;
@@ -43,4 +46,8 @@ public class PayrollRunResponse {
     private List<UnresolvedAttendanceIssue> unresolvedAttendance;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
+
+    private UUID createdBy;
+    private UUID updatedBy;
+    private AuditResponseDto audit;
 }

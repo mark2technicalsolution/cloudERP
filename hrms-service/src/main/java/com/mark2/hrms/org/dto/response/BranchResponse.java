@@ -1,12 +1,15 @@
 package com.mark2.hrms.org.dto.response;
 
+import com.mark2.hrms.common.dto.AuditResponseDto;
+import com.mark2.hrms.common.dto.HasAudit;
+
 import lombok.*;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class BranchResponse {
+public class BranchResponse implements HasAudit {
     private UUID id;
     private UUID companyId;
     private UUID organizationId;
@@ -29,4 +32,8 @@ public class BranchResponse {
     private Boolean isActive;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
+
+    private UUID createdBy;
+    private UUID updatedBy;
+    private AuditResponseDto audit;
 }

@@ -1,5 +1,8 @@
 package com.mark2.hrms.payroll.dto.response;
 
+import com.mark2.hrms.common.dto.AuditResponseDto;
+import com.mark2.hrms.common.dto.HasAudit;
+
 import lombok.*;
 
 import java.math.BigDecimal;
@@ -7,7 +10,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class EmployeeSalaryComponentResponse {
+public class EmployeeSalaryComponentResponse implements HasAudit {
     private UUID id;
     private UUID companyId;
     private UUID employeeSalaryId;
@@ -15,4 +18,8 @@ public class EmployeeSalaryComponentResponse {
     private BigDecimal monthlyAmount;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
+
+    private UUID createdBy;
+    private UUID updatedBy;
+    private AuditResponseDto audit;
 }
