@@ -137,6 +137,7 @@ export default function SharedCompanyRoutes({ prefix = "" }) {
         <Route path={`${prefix}inventory/warehouse`} element={<ProtectedRoute module="WAREHOUSES"><WarehouseManagement /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/warehouse/:id`} element={<ProtectedRoute module="WAREHOUSES"><WarehouseDetails /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/warehouse-locations`} element={<ProtectedRoute module="WAREHOUSE_LOCATIONS"><WarehouseLocationManagementPage /></ProtectedRoute>} />
+        <Route path={`${prefix}inventory/warehouse-locations/:id`} element={<ProtectedRoute module="WAREHOUSE_LOCATIONS"><GenericEntityDetails endpoint="/api/inventory/warehouse-locations" entityName="Warehouse Location" /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/cost-layers`} element={<ProtectedRoute module="INVENTORY_VALUATION"><InventoryCostLayerManagement /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/cost-layers/:id`} element={<ProtectedRoute module="INVENTORY_VALUATION"><GenericEntityDetails endpoint="/api/inventory/inventory-cost-layers" entityName="Cost Layer" /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/periods`} element={<ProtectedRoute module="INVENTORY_VALUATION"><InventoryPeriodManagement /></ProtectedRoute>} />
@@ -149,7 +150,9 @@ export default function SharedCompanyRoutes({ prefix = "" }) {
         <Route path={`${prefix}inventory/opening-stocks`} element={<ProtectedRoute module="OPENING_STOCK"><OpeningStockManagement /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/opening-stocks/:id`} element={<ProtectedRoute module="OPENING_STOCK"><OpeningStockDetails /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/stock`} element={<ProtectedRoute module="STOCK"><StockTracking /></ProtectedRoute>} />
+        <Route path={`${prefix}inventory/stock/:id`} element={<ProtectedRoute module="STOCK"><GenericEntityDetails endpoint="/api/inventory/inventory-stocks" entityName="Stock Record" /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/stocks`} element={<ProtectedRoute module="STOCK"><StockTracking /></ProtectedRoute>} />
+        <Route path={`${prefix}inventory/stocks/:id`} element={<ProtectedRoute module="STOCK"><GenericEntityDetails endpoint="/api/inventory/inventory-stocks" entityName="Stock Record" /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/current-stock`} element={<ProtectedRoute module="STOCK"><StockTracking /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/stock-movements`} element={<ProtectedRoute module="STOCK_MOVEMENTS"><StockMovementManagement /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/stock-movements/:id`} element={<ProtectedRoute module="STOCK_MOVEMENTS"><GenericEntityDetails endpoint="/api/inventory/stock-movements" entityName="Stock Movement" /></ProtectedRoute>} />
@@ -174,6 +177,7 @@ export default function SharedCompanyRoutes({ prefix = "" }) {
         <Route path={`${prefix}inventory/product-uoms`} element={<ProtectedRoute module="PRODUCT_UOMS"><ProductUomManagement /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/product-uoms/:id`} element={<ProtectedRoute module="PRODUCT_UOMS"><GenericEntityDetails endpoint="/api/inventory/product-uoms" entityName="Product UOM" /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/reports`} element={<ProtectedRoute module="INVENTORY_REPORTS"><InventorySnapshotManagement /></ProtectedRoute>} />
+        <Route path={`${prefix}inventory/reports/:id`} element={<ProtectedRoute module="INVENTORY_REPORTS"><GenericEntityDetails endpoint="/api/inventory/inventory-snapshots" entityName="Inventory Snapshot" /></ProtectedRoute>} />
         <Route path={`${prefix}inventory/inventory-posting`} element={<ProtectedRoute module="INVENTORY_POSTING"><InventoryDashboard /></ProtectedRoute>} />
 
         {/* Inventory convenience aliases */}
