@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Plus, Edit2, Trash2, History } from 'lucide-react';
+import { Plus, Edit2, Trash2 } from 'lucide-react';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import DataTable from '../../../components/data-table';
@@ -7,7 +7,7 @@ import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import { Button } from '../../../components/common';
 import HrCrudModal, { extractHrApiError } from './HrCrudModal';
-import HrAuditDrawer from './HrAuditDrawer';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 
 export default function HrResourceTab({
   title,
@@ -34,7 +34,6 @@ export default function HrResourceTab({
 }) {
   const dispatch = useAppDispatch();
   const [page, setPage] = useState(1);
-  const [auditRow, setAuditRow] = useState(null);
   const [size, setSize] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedRowId, setExpandedRowId] = useState(null);
@@ -114,11 +113,18 @@ export default function HrResourceTab({
     const actions = [
       {
         key: 'audit',
-        label: 'Audit History',
-        tooltip: 'View Audit History',
-        icon: History,
-        onClick: () => setAuditRow(row),
-        className: 'hover:text-primary hover:bg-primary/10',
+        component: ({ row: item }) => (
+          <AuditLogHover
+            audit={
+              item.audit || {
+                createdAt: item.createdAt,
+                updatedAt: item.updatedAt,
+                createdBy: item.createdByUsername || 'System',
+                updatedBy: item.updatedByUsername || 'System',
+              }
+            }
+          />
+        ),
       },
     ];
 
@@ -325,15 +331,6 @@ export default function HrResourceTab({
         title={`Delete ${entityName}`}
         message={`Are you sure you want to delete "${getRowLabel(deletingRow)}"?`}
         confirmLabel="Delete"
-      />
-
-      <HrAuditDrawer
-        isOpen={Boolean(auditRow)}
-        onClose={() => setAuditRow(null)}
-        row={auditRow}
-        entityName={entityName}
-        entityLabel={auditRow ? getRowLabel(auditRow) : ''}
-        companyId={companyId}
       />
     </div>
   );
