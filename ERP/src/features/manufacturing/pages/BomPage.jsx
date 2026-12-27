@@ -13,6 +13,7 @@ import BomDetailsModal from '../components/BomDetailsModal';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { confirmDialog } from '../../../utils/confirmDialog';
@@ -217,6 +218,10 @@ export default function BomPage() {
       icon: <Eye size={14} />,
       onClick: () => setViewingBom(bom),
       className: 'text-zinc-700 dark:text-zinc-300',
+    },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />,
     },
     {
       key: 'edit',

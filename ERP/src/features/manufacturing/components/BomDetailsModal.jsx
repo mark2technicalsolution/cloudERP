@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, FileText, Layers, History, Check, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useGetBomItemsQuery, useGetBomRevisionsQuery } from '../../../api/inventory/manufacturing.api';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 
 export default function BomDetailsModal({ isOpen, onClose, bom }) {
   const [activeTab, setActiveTab] = useState('items'); // 'items' | 'revisions'
@@ -121,6 +122,18 @@ export default function BomDetailsModal({ isOpen, onClose, bom }) {
             <History size={14} />
             <span>Revision History ({revisions.length})</span>
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('audit')}
+            className={`py-3 px-3 text-xs font-semibold border-b-2 flex items-center gap-1.5 transition-colors ${
+              activeTab === 'audit'
+                ? 'border-primary text-primary dark:text-blue-400'
+                : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+            }`}
+          >
+            <History size={14} />
+            <span>Audit Log</span>
+          </button>
         </div>
 
         {/* Tab Content */}
@@ -203,6 +216,41 @@ export default function BomDetailsModal({ isOpen, onClose, bom }) {
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {activeTab === 'audit' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/40 space-y-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Created Record</p>
+                <div>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold">Created By</p>
+                  <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    {resolveAuditActor(bom, 'created', 'System')}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold">Created At</p>
+                  <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-0.5">
+                    {resolveAuditTimestamp(bom, 'created', '—')}
+                  </p>
+                </div>
+              </div>
+              <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/40 space-y-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Last Updated</p>
+                <div>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold">Updated By</p>
+                  <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mt-0.5">
+                    {resolveAuditActor(bom, 'updated', 'System')}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-semibold">Updated At</p>
+                  <p className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-0.5">
+                    {resolveAuditTimestamp(bom, 'updated', '—')}
+                  </p>
+                </div>
+              </div>
             </div>
           )}
         </div>
