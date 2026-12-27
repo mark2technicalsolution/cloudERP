@@ -34,9 +34,9 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ProductDetailResponse>> getById(
-            @PathVariable UUID id,
+            @PathVariable String id,
             @RequestParam(required = false) UUID companyId) {
-        ProductDetailResponse response = service.getProductDetailById(id, companyId);
+        ProductDetailResponse response = service.getProductDetailByIdOrProductId(id, companyId);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 

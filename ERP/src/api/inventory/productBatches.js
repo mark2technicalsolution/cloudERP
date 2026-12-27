@@ -23,6 +23,7 @@ export const productBatchesApi = {
 
     // Filter fields
     if (filter?.companyId)   params.append('filter.companyId',   filter.companyId);
+    if (filter?.searchKey)   params.append('filter.searchKey',   filter.searchKey.trim());
     if (filter?.productId)   params.append('filter.productId',   filter.productId.trim());
     if (filter?.batchNumber) params.append('filter.batchNumber', filter.batchNumber.trim());
     if (filter?.supplierId)  params.append('filter.supplierId',  filter.supplierId.trim());
@@ -60,6 +61,7 @@ export const productBatchesApi = {
   create: async (data) => {
     const fields = {
       productId: data.productId,
+      batchName: data.batchName ? data.batchName.trim() : undefined,
       batchNumber: data.batchNumber,
       manufacturingDate: data.manufacturingDate,
       expiryDate: data.expiryDate,
@@ -77,6 +79,7 @@ export const productBatchesApi = {
   update: async ({ id, data }) => {
     const fields = {
       productId: data.productId,
+      batchName: data.batchName ? data.batchName.trim() : undefined,
       batchNumber: data.batchNumber,
       manufacturingDate: data.manufacturingDate,
       expiryDate: data.expiryDate,

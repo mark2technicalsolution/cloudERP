@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Save, AlertCircle } from 'lucide-react';
 import ProductCombobox from './ProductCombobox';
+import BatchNumberCombobox from './BatchNumberCombobox';
+import { useProductBatchList, useProductList } from '../../../api/inventory';
 
 export default function ProductBatchForm({ 
   initialData, 
@@ -8,8 +10,11 @@ export default function ProductBatchForm({
   onCancel, 
   isLoading 
 }) {
+  const { productBatches = [] } = useProductBatchList({}, { page: 0, size: 500 });
+  const { products = [] } = useProductList({}, { page: 0, size: 500 });
   const [formData, setFormData] = useState({
     productId: initialData?.productId || '',
+    batchName: initialData?.batchName || '',
     batchNumber: initialData?.batchNumber || '',
     manufacturingDate: initialData?.manufacturingDate ? initialData.manufacturingDate.split('T')[0] : '',
     expiryDate: initialData?.expiryDate ? initialData.expiryDate.split('T')[0] : '',
@@ -68,6 +73,8 @@ export default function ProductBatchForm({
                 setFormData((prev) => ({ ...prev, productId: val || '' }));
                 if (errors.productId) setErrors((prev) => ({ ...prev, productId: null }));
               }}
+              batches={productBatches}
+              placeholder="Search product by name, SKU, Product ID, or batch..."
               error={Boolean(errors.productId)}
               required
               autoFocus={!initialData}
@@ -79,20 +86,53 @@ export default function ProductBatchForm({
             )}
           </div>
 
+          {/* Batch Name */}
+          <div>
+            <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
+              Batch Name
+            </label>
+            <input
+              type="text"
+              name="batchName"
+              value={formData.batchName}
+              onChange={handleChange}
+              placeholder="e.g. Cold Bay Batch A (optional)"
+              className="w-full h-9 px-3 rounded-md border border-zinc-200 dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+
           {/* Batch Number */}
           <div>
             <label className="text-[11px] font-bold text-zinc-700 mb-1.5 block">
               Batch Number <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
-              name="batchNumber"
+            <BatchNumberCombobox
               value={formData.batchNumber}
-              onChange={handleChange}
-              placeholder="e.g. BATCH-2026-A"
-              className={`w-full h-9 px-3 rounded-md border dark:border-border-dark text-xs bg-white dark:bg-surface-dark text-zinc-900 dark:text-zinc-100 transition-colors outline-none focus:ring-2 focus:ring-primary/20 ${
-                errors.batchNumber ? 'border-rose-300 focus:border-rose-500' : 'border-zinc-200 focus:border-primary'
-              }`}
+              onChange={(val) => {
+                setFormData((prev) => ({ ...prev, batchNumber: val }));
+                if (errors.batchNumber) {
+                  setErrors((prev) => ({ ...prev, batchNumber: null }));
+                }
+              }}
+              onSelectBatch={(batch) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  batchNumber: batch.batchNumber || prev.batchNumber,
+                  productId: prev.productId || batch.productId || '',
+                  batchName: prev.batchName || batch.batchName || '',
+                  supplierId: prev.supplierId || batch.supplierId || '',
+                  manufacturingDate: prev.manufacturingDate || (batch.manufacturingDate ? batch.manufacturingDate.split('T')[0] : ''),
+                  expiryDate: prev.expiryDate || (batch.expiryDate ? batch.expiryDate.split('T')[0] : ''),
+                }));
+                if (errors.batchNumber) {
+                  setErrors((prev) => ({ ...prev, batchNumber: null }));
+                }
+              }}
+              batches={productBatches}
+              products={products}
+              selectedProductId={formData.productId}
+              excludeBatchId={initialData?.id || null}
+              error={Boolean(errors.batchNumber)}
             />
             {errors.batchNumber && (
               <p className="text-xs text-rose-500 mt-1.5 flex items-center gap-1 font-medium">

@@ -16,9 +16,10 @@ import {
 } from '../../../api/inventory';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
+import { useRoutePath } from '../../../hooks/useRoutePath';
+import PageHeader from '../../../components/common/PageHeader';
 import RequirePermission from '../../../components/common/RequirePermission';
 import WorkflowActionButtons from '../../workflows/components/WorkflowActionButtons';
-import { useRoutePath } from '../../../hooks/useRoutePath';
 import CustomSelect from '../../../components/common/CustomSelect';
 import ComboBox from '../../../components/common/ComboBox';
 import ProductCombobox from '../components/ProductCombobox';
@@ -596,8 +597,15 @@ export default function StockTransferDetails() {
             <p className="text-sm text-zinc-500 mt-0.5">Transfer inventory across warehouses and locations.</p>
           </div>
         </div>
-        
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate(buildPath('/inventory/stock-transfers'))}
+            className="btn-secondary flex items-center gap-1.5"
+          >
+            <ArrowLeft size={15} />
+            <span>Back</span>
+          </button>
           {!isNew && id && (
             <WorkflowActionButtons
               module="INVENTORY"
@@ -642,6 +650,7 @@ export default function StockTransferDetails() {
       </div>
 
       <div className="flex-1 flex flex-col min-h-0">
+        <div className="space-y-0">
         
         {/* Header Form */}
         <div className="p-6 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -1020,6 +1029,7 @@ export default function StockTransferDetails() {
           </div>
         </div>
 
+      </div>
       </div>
     </div>
   );

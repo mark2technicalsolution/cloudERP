@@ -17,9 +17,10 @@ public class ProductBatchRequest {
     @NotBlank(message = "batchNumber is required")
     @Size(max = 255, message = "batchNumber must not exceed 255 characters")
     private String batchNumber;
+    @Size(max = 255, message = "batchName must not exceed 255 characters")
+    private String batchName;
     private LocalDate manufacturingDate;
     private LocalDate expiryDate;
-    @NotNull(message = "supplierId is required")
     private UUID supplierId;
     private String status;
 }

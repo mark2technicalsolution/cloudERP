@@ -19,6 +19,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class ProductResponse {
     private UUID id;
+    private String productId;
     private UUID companyId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

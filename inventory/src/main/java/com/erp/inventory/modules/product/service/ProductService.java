@@ -16,6 +16,8 @@ public interface ProductService {
 
     com.erp.inventory.modules.product.dto.response.ProductDetailResponse getProductDetailById(UUID id, UUID companyId);
 
+    com.erp.inventory.modules.product.dto.response.ProductDetailResponse getProductDetailByIdOrProductId(String idOrProductId, UUID companyId);
+
     Page<ProductResponse> getAll(ProductFilterRequest filter, UUID companyId, Pageable pageable);
 
     ProductResponse update(UUID id, ProductRequest request, UUID companyId);

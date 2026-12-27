@@ -18,6 +18,7 @@ public class ProductFilterRequest {
     private LocalDateTime updatedFrom;
     private LocalDateTime updatedTo;
     private List<UUID> ids;
+    private String productId;
     private String productCode;
     private String sku;
     private String productName;

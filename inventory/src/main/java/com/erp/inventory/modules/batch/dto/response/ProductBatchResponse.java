@@ -23,7 +23,10 @@ public class ProductBatchResponse {
     private Boolean isDeleted;
     private Long version;
     private UUID productId;
+    private String productHumanId;
+    private String productName;
     private String batchNumber;
+    private String batchName;
     private LocalDate manufacturingDate;
     private LocalDate expiryDate;
     private UUID supplierId;

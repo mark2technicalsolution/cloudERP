@@ -13,7 +13,10 @@ import lombok.*;
 @Entity
 @Table(name = "product", uniqueConstraints = {
         @UniqueConstraint(columnNames = { "company_id", "sku" }),
-        @UniqueConstraint(columnNames = { "company_id", "product_code" })
+        @UniqueConstraint(columnNames = { "company_id", "product_code" }),
+        @UniqueConstraint(columnNames = { "company_id", "product_id" })
+}, indexes = {
+        @Index(name = "idx_product_product_id", columnList = "product_id")
 })
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -25,6 +28,9 @@ public class Product extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    @Column(name = "product_id", length = 40)
+    private String productId;
 
     private String productCode;
     private String sku;

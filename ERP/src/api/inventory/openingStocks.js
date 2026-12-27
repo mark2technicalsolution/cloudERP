@@ -76,6 +76,20 @@ export const openingStocksApi = {
   },
 
   /**
+   * Preview next auto-generated opening stock document number.
+   * GET /api/inventory/opening-stocks/next-number
+   */
+  getNextNumber: async ({ warehouseId, openingDate, companyId } = {}) => {
+    const params = new URLSearchParams();
+    if (warehouseId) params.append('warehouseId', warehouseId);
+    if (openingDate) params.append('openingDate', openingDate);
+    if (companyId) params.append('companyId', companyId);
+    const qs = params.toString();
+    const response = await apiClient.get(`/api/inventory/opening-stocks/next-number${qs ? `?${qs}` : ''}`);
+    return response.data?.data || response.data;
+  },
+
+  /**
    * Create a new opening stock document.
    * POST /api/inventory/opening-stocks
    */
@@ -83,6 +97,7 @@ export const openingStocksApi = {
     // We send header + lines
     const fields = {
       openingStockNo: data.openingStockNo,
+      autoGenerateNo: Boolean(data.autoGenerateNo),
       openingDate: data.openingDate,
       warehouseId: data.warehouseId,
       status: data.status,

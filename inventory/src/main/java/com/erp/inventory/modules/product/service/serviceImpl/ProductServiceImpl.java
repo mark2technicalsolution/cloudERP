@@ -14,6 +14,7 @@ import com.erp.inventory.modules.product.dto.response.ProductDetailResponse.Prod
 import com.erp.inventory.modules.product.dto.response.ProductDetailResponse.UomInfo;
 import com.erp.inventory.modules.product.dto.response.ProductResponse;
 import com.erp.inventory.modules.product.entity.Product;
+import com.erp.inventory.modules.product.service.ProductIdGeneratorService;
 import com.erp.inventory.modules.product.service.ProductService;
 import com.erp.inventory.modules.product.mapper.ProductMapper;
 import com.erp.inventory.modules.product.repository.ProductRepository;
@@ -52,6 +53,7 @@ public class ProductServiceImpl implements ProductService {
     private final ProductBatchRepository productBatchRepository;
     private final ProductSerialRepository productSerialRepository;
     private final ProductPriceRepository productPriceRepository;
+    private final ProductIdGeneratorService productIdGeneratorService;
 
     @Override
     public ProductResponse create(ProductRequest request, UUID requestCompanyId) {
@@ -62,13 +64,14 @@ public class ProductServiceImpl implements ProductService {
         validateProductRequest(request, companyId, null);
         var entity = mapper.toEntity(request);
         entity.setProductCode(generateProductCode(request.getProductName(), companyId));
-        log.info("Auto-generated Product Code: {}", entity.getProductCode());
+        entity.setProductId(productIdGeneratorService.nextProductId(companyId, LocalDate.now()));
+        log.info("Auto-generated Product Code: {}, ProductId: {}", entity.getProductCode(), entity.getProductId());
 
         validateCodeUniqueness(entity.getProductCode(), companyId, null);
 
         entity.setCompanyId(companyId);
         entity = repository.save(entity);
-        log.info("Successfully created Product with id: {}", entity.getId());
+        log.info("Successfully created Product with id: {} and productId: {}", entity.getId(), entity.getProductId());
         return mapper.toResponse(entity);
     }
 
@@ -85,6 +88,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public ProductDetailResponse getProductDetailByIdOrProductId(String idOrProductId, UUID requestCompanyId) {
+        UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
+        Product product = resolveProductByIdOrProductId(idOrProductId, companyId);
+        return buildProductDetailResponse(product, companyId);
+    }
+
+    @Override
     public ProductDetailResponse getProductDetailById(UUID id,
             UUID requestCompanyId) {
         UUID companyId = TenantUtils.resolveCompanyId(requestCompanyId);
@@ -92,8 +102,27 @@ public class ProductServiceImpl implements ProductService {
 
         Product product = repository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + id));
+        return buildProductDetailResponse(product, companyId);
+    }
 
+    private Product resolveProductByIdOrProductId(String idOrProductId, UUID companyId) {
+        if (idOrProductId == null || idOrProductId.isBlank()) {
+            throw new ResourceNotFoundException("Product identifier is required");
+        }
+        String trimmed = idOrProductId.trim();
+        try {
+            UUID uuid = UUID.fromString(trimmed);
+            return repository.findByIdAndCompanyId(uuid, companyId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Product not found with id: " + idOrProductId));
+        } catch (IllegalArgumentException ignored) {
+            return repository.findByProductIdIgnoreCaseAndCompanyId(trimmed, companyId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Product not found with productId: " + idOrProductId));
+        }
+    }
+
+    private ProductDetailResponse buildProductDetailResponse(Product product, UUID companyId) {
         var productInfo = ProductInfo.builder()
+                .productId(product.getProductId())
                 .productCode(product.getProductCode())
                 .sku(product.getSku())
                 .productName(product.getProductName())
@@ -267,6 +296,7 @@ public class ProductServiceImpl implements ProductService {
 
         return com.erp.inventory.modules.product.dto.response.ProductDetailResponse.builder()
                 .id(product.getId())
+                .productId(product.getProductId())
                 .companyId(product.getCompanyId())
                 .product(productInfo)
                 .category(categoryInfoBuilder.build())
@@ -325,7 +355,11 @@ public class ProductServiceImpl implements ProductService {
             }
         }
 
+        String preservedProductId = entity.getProductId();
         mapper.updateEntityFromRequest(request, entity);
+        if (preservedProductId != null) {
+            entity.setProductId(preservedProductId);
+        }
         entity = repository.save(entity);
         log.info("Successfully updated Product with id: {}", id);
         return mapper.toResponse(entity);

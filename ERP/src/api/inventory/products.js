@@ -24,6 +24,7 @@ export const productsApi = {
     // Filter fields (flat Spring MVC params)
     if (filter?.companyId) params.append('companyId', filter.companyId);
     if (filter?.searchKey) params.append('searchKey', filter.searchKey.trim());
+    if (filter?.productId) params.append('productId', filter.productId.trim());
     if (filter?.sku) params.append('sku', filter.sku.trim());
     if (filter?.productName) params.append('productName', filter.productName.trim());
     if (filter?.productType) params.append('productType', filter.productType);
@@ -69,7 +70,7 @@ export const productsApi = {
       if (err?.response?.status === 404) {
         const listRes = await apiClient.get('/api/inventory/products?page=0&size=1000');
         const list = listRes.data?.data || listRes.data?.content || (Array.isArray(listRes.data) ? listRes.data : []);
-        const match = Array.isArray(list) ? list.find((item) => String(item?.id) === String(id)) : null;
+        const match = Array.isArray(list) ? list.find((item) => String(item?.id) === String(id) || String(item?.productId) === String(id)) : null;
         if (match) return match;
       }
       throw err;

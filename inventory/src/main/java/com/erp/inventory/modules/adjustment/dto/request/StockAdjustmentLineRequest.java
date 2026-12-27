@@ -12,13 +12,10 @@ import jakarta.validation.constraints.Min;
 
 @Data
 public class StockAdjustmentLineRequest {
-    @NotNull(message = "stockAdjustmentId is required")
     private UUID stockAdjustmentId;
     @NotNull(message = "productId is required")
     private UUID productId;
-    @NotNull(message = "batchId is required")
     private UUID batchId;
-    @NotNull(message = "serialId is required")
     private UUID serialId;
     @NotBlank(message = "adjustmentType is required")
     private String adjustmentType; // INCREASE or DECREASE

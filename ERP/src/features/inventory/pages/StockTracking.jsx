@@ -11,16 +11,14 @@ import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import RequirePermission from '../../../components/common/RequirePermission';
 import StockAdjustmentFormModal from '../components/StockAdjustmentFormModal';
-import { businessDate, selectBusinessZone } from '../../../utils/businessDate';
 import { useRoutePath } from '../../../hooks/useRoutePath';
 import PageHeader from '../../../components/common/PageHeader';
+import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
-import Modal from '../../../components/common/Modal';
-import InventoryStockForm from '../components/InventoryStockForm';
+import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import { 
-  useInventoryStockList, 
-  useOpeningStockCreate
+  useInventoryStockList
 } from '../../../api/inventory';
 
 const DEFAULT_COLUMNS = [
@@ -33,11 +31,8 @@ const DEFAULT_COLUMNS = [
 
 export default function StockTracking() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const zone = useAppSelector(selectBusinessZone);
   const { buildPath } = useRoutePath();
   const [adjustment, setAdjustment] = useState(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [selectedStock, setSelectedStock] = useState(null);
   const [visibleColumns, setVisibleColumns] = useState(DEFAULT_COLUMNS);
   const [expandedRowId, setExpandedRowId] = useState(null);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -85,54 +80,30 @@ export default function StockTracking() {
   );
   const exportRows = loadedSelection(stocks || [], selectedRows);
 
-  const createMutation = useOpeningStockCreate();
-
   const handleReset = () => {
     resetFilters();
     setPage(0);
     setSelectedRows([]);
   };
 
-  const handleFormSubmit = async (payload) => {
-    try {
-      const openingStockPayload = {
-        openingStockNo: `OS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
-        openingDate: businessDate(zone),
-        warehouseId: payload.warehouseId,
-        lines: [
-          {
-            warehouseLocationId: payload.locationId,
-            productId: payload.productId,
-            batchId: payload.batchId || null,
-            serialId: payload.serialId,
-            quantity: payload.quantity,
-            unitCost: payload.averageCost,
-            totalValue: payload.stockValue,
-            uomId: payload.uomId
-          }
-        ],
-        remarks: 'Initial stock entry via manual addition',
-      };
-      await createMutation.mutateAsync(openingStockPayload);
-      dispatch(addAlert({ type: 'success', message: 'Stock initialized successfully' }));
-      setIsFormOpen(false);
-      refetch();
-    } catch (error) {
-      dispatch(addAlert({ type: 'error', message: error?.response?.data?.message || 'Failed to save stock record' }));
-    }
-  };
-
   const handleCreate = (prefillData = null) => {
     if (prefillData && prefillData.nativeEvent) {
       prefillData = null;
     }
-    setSelectedStock(prefillData);
-    setIsFormOpen(true);
+    const targetPath = buildPath('/inventory/opening-stocks/new');
+    navigate(targetPath, {
+      state: {
+        returnTo: buildPath('/inventory/stock'),
+        prefillProductId: prefillData?.productId || null,
+      },
+    });
   };
 
   React.useEffect(() => {
     if (location.state?.openAddStock) {
       handleCreate({ productId: location.state.prefillProductId });
+    } else if (location.state?.refreshStock) {
+      refetch();
       navigate('.', { replace: true, state: {} });
     }
   }, [location.state]);
@@ -171,7 +142,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium transaction-amount">
+        <span className="font-mono text-xs font-medium text-zinc-900">
           {formatAmount(row.quantity, 0, 3)}
         </span>
       )
@@ -182,7 +153,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium transaction-amount">
+        <span className="font-mono text-xs font-medium text-zinc-600">
           {formatAmount(row.reservedQuantity, 0, 3)}
         </span>
       )
@@ -193,7 +164,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-bold transaction-amount">
+        <span className="font-mono text-xs font-bold text-zinc-900">
           {formatAmount(row.availableQuantity, 0, 3)}
         </span>
       )
@@ -204,7 +175,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium transaction-amount">
+        <span className="font-mono text-xs font-medium text-zinc-800">
           {formatCurrency(row.averageCost)}
         </span>
       )
@@ -215,7 +186,7 @@ export default function StockTracking() {
       sortable: true,
       align: 'right',
       render: (val, row) => (
-        <span className="font-medium transaction-amount">
+        <span className="font-mono text-xs font-semibold text-zinc-900">
           {formatCurrency(row.stockValue)}
         </span>
       )
@@ -340,7 +311,7 @@ export default function StockTracking() {
   );
 
   return (
-    <div className="transaction-view flex flex-col h-full bg-[var(--color-bg-base)] min-w-0 min-h-0">
+    <div className="flex flex-col h-full bg-zinc-50/50 dark:bg-[#0F1117] min-w-0 min-h-0">
       <PageHeader
         title="Current Stock"
         description="Manage products, warehouse locations, quantities, costs, and stock values"
@@ -353,6 +324,8 @@ export default function StockTracking() {
           </button>
         </RequirePermission>
       </PageHeader>
+
+      <ModuleTabs tabs={inventoryTabs} />
 
       {/* Main Content Area */}
  <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
@@ -382,7 +355,7 @@ export default function StockTracking() {
 
           // Reset & Refresh & Export
           onReset={handleReset}
-          onRefresh={refetch}
+          onRefresh={() => refetch().catch(() => {})}
           onExport={() => setIsExportModalOpen(true)}
 
           // Column Visibility
@@ -425,6 +398,7 @@ export default function StockTracking() {
           onClose={() => setAdjustment(null)}
           onSuccess={saved => {
             setAdjustment(null);
+            refetch();
             const status = saved?.status || 'Awaiting status';
             dispatch(addAlert({ type: 'success', message: 'Adjustment created · ' + status }));
             const id = saved?.id || saved?.stockAdjustmentId;
@@ -432,20 +406,6 @@ export default function StockTracking() {
           }}
         />
       )}
-
-      <Modal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        title="Add Stock"
-        maxWidth="max-w-2xl"
-      >
-        <InventoryStockForm
-          initialData={selectedStock}
-          onSubmit={handleFormSubmit}
-          onCancel={() => setIsFormOpen(false)}
-          isLoading={createMutation.isLoading}
-        />
-      </Modal>
 
       <ExportModal
         isOpen={isExportModalOpen}
