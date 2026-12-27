@@ -95,6 +95,11 @@ public class QuotationServiceImpl implements QuotationService {
             request.setQuotationNumber(
                     voucherSequenceService.generateNextQuotationNumber(resolvedCompanyId, request.getQuotationDate()));
         }
+        if (request.getReferenceNumber() == null || request.getReferenceNumber().trim().isEmpty()) {
+            request.setReferenceNumber(
+                    voucherSequenceService.generateNextSalesReferenceNumber(resolvedCompanyId, "QUOTATION_REF", "QT",
+                            request.getQuotationDate()));
+        }
 
         if (quotationRepository.existsByQuotationNumberAndCompanyIdAndIsDeletedFalse(request.getQuotationNumber(),
                 resolvedCompanyId)) {

@@ -156,7 +156,12 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         so.setBankAccountId(pi.getBankAccountId());
         so.setBankDetailsSnapshot(pi.getBankDetailsSnapshot());
 
-        so.setReferenceNumber(pi.getReferenceNumber());
+        String soRefNo = pi.getReferenceNumber();
+        if (soRefNo == null || soRefNo.trim().isEmpty()) {
+            soRefNo = voucherSequenceService.generateNextSalesReferenceNumber(
+                    resolvedCompanyId, "SALES_ORDER_REF", "SO", request.getSoDate());
+        }
+        so.setReferenceNumber(soRefNo);
         so.setCurrency(pi.getCurrency());
         so.setExchangeRate(pi.getExchangeRate());
         so.setPlaceOfSupplyStateId(pi.getPlaceOfSupplyStateId());
@@ -350,7 +355,12 @@ public class SalesOrderServiceImpl implements SalesOrderService {
         so.setBankAccountId(null); // Quotation does not have bank account ID
         so.setBankDetailsSnapshot(null); // Quotation does not have snapshot
 
-        so.setReferenceNumber(quotation.getReferenceNumber());
+        String soRefNo = quotation.getReferenceNumber();
+        if (soRefNo == null || soRefNo.trim().isEmpty()) {
+            soRefNo = voucherSequenceService.generateNextSalesReferenceNumber(
+                    resolvedCompanyId, "SALES_ORDER_REF", "SO", so.getSoDate());
+        }
+        so.setReferenceNumber(soRefNo);
         so.setCurrency(quotation.getQuotationCurrency());
         so.setExchangeRate(quotation.getExchangeRate());
         so.setPlaceOfSupplyStateId(quotation.getPlaceOfSupplyStateId());

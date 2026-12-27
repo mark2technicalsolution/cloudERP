@@ -130,6 +130,10 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
         // ---- Build PI entity using MapStruct ----
         ProformaInvoice pi = proformaInvoiceMapper.toProformaInvoiceEntity(quotation, request, piNumber, company,
                 TenantUtils.getCurrentUserId());
+        if (pi.getReferenceNumber() == null || pi.getReferenceNumber().trim().isEmpty()) {
+            pi.setReferenceNumber(voucherSequenceService.generateNextSalesReferenceNumber(
+                    resolvedCompanyId, "PROFORMA_INVOICE_REF", "PI", request.getPiDate()));
+        }
 
         if (pi.getAdvanceRequired() != null && pi.getAdvanceRequired()) {
             if (pi.getAdvanceAmount() == null || pi.getAdvanceAmount().compareTo(BigDecimal.ZERO) <= 0) {
@@ -255,6 +259,8 @@ public class ProformaInvoiceServiceImpl implements ProformaInvoiceService {
         pi.setPiNumber(piNumber);
         pi.setPiDate(request.getPiDate());
         pi.setPiValidTill(request.getPiValidTill());
+        pi.setReferenceNumber(voucherSequenceService.generateNextSalesReferenceNumber(
+                resolvedCompanyId, "PROFORMA_INVOICE_REF", "PI", request.getPiDate()));
         pi.setCustomerId(customer.getId());
         pi.setCustomer(customer);
         pi.setSourceQuotationId(null);

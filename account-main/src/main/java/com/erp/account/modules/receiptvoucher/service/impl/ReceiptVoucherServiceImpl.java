@@ -97,6 +97,11 @@ public class ReceiptVoucherServiceImpl implements ReceiptVoucherService {
             voucher.setReceiptNo(request.getReceiptNo());
         }
 
+        if (voucher.getReferenceNo() == null || voucher.getReferenceNo().trim().isEmpty()) {
+            voucher.setReferenceNo(voucherSequenceService.generateNextSalesReferenceNumber(
+                    effectiveCompanyId, "RECEIPT_REF", "RV", request.getReceiptDate()));
+        }
+
         voucher.setCompany(initCompany(effectiveCompanyId));
         voucher.setCustomer(validationService.validateCustomer(request.getCustomerId(), effectiveCompanyId));
         voucher.setBankAccount(validationService.validateBank(request.getBankAccountId(), effectiveCompanyId));

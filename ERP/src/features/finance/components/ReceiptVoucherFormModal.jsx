@@ -495,8 +495,10 @@ export default function ReceiptVoucherFormModal({ isOpen, onClose, initialData, 
                     <textarea name="remarks" value={formData.remarks} onChange={handleInputChange} rows={2} className="w-full py-2 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors resize-none" placeholder="Optional notes..."></textarea>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">Reference Number</label>
-                    <input type="text" name="referenceNo" value={formData.referenceNo} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors" placeholder="e.g. TRN-12345" />
+                    <label className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">
+                      Reference Number {!isEdit && <span className="text-[10px] font-normal text-zinc-400">(Auto-generated if blank)</span>}
+                    </label>
+                    <input type="text" name="referenceNo" value={formData.referenceNo} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-[#4C8DFF] outline-none transition-colors" placeholder={isEdit ? "e.g. TRN-12345" : "Auto-generated if blank"} />
                   </div>
                 </div>
               </div>

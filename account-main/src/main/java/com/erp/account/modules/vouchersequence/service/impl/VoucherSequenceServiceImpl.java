@@ -157,7 +157,40 @@ public class VoucherSequenceServiceImpl implements VoucherSequenceService {
 
         return sequence.getPrefix() + String.format("%0" + sequence.getPaddingLength() + "d", currentNumber);
     }
-    
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public String generateNextSalesReferenceNumber(UUID companyId, String voucherType, String docPrefix, LocalDate docDate) {
+        LocalDate effectiveDate = docDate != null ? docDate : LocalDate.now();
+        String cleanPrefix = (docPrefix == null || docPrefix.isBlank()) ? "DOC" : docPrefix.trim().toUpperCase();
+        String prefix = String.format("REF-%s-%04d-%02d-", cleanPrefix, effectiveDate.getYear(), effectiveDate.getMonthValue());
+
+        VoucherSequence sequence = voucherSequenceRepository.findLockedByCompanyIdAndVoucherType(companyId, voucherType)
+                .orElseGet(() -> {
+                    Company company = companyRepository.findById(companyId)
+                            .orElseThrow(() -> new RuntimeException("Company not found"));
+                    return VoucherSequence.builder()
+                            .company(company)
+                            .voucherType(voucherType)
+                            .prefix(prefix)
+                            .nextNumber(1L)
+                            .paddingLength(6)
+                            .isActive(true)
+                            .build();
+                });
+
+        if (!prefix.equals(sequence.getPrefix())) {
+            sequence.setPrefix(prefix);
+            sequence.setNextNumber(1L);
+        }
+
+        Long currentNumber = sequence.getNextNumber();
+        sequence.setNextNumber(currentNumber + 1);
+        voucherSequenceRepository.save(sequence);
+
+        return sequence.getPrefix() + String.format("%0" + sequence.getPaddingLength() + "d", currentNumber);
+    }
+
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public String generateNextProformaInvoiceNumber(UUID companyId, LocalDate piDate) {

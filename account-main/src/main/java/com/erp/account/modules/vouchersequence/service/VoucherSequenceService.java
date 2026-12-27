@@ -16,6 +16,8 @@ public interface VoucherSequenceService {
     String generateNextSalesOrderNumber(UUID companyId, LocalDate soDate);
     
     String generateNextDeliveryChallanNumber(UUID companyId, LocalDate dcDate);
+
+    String generateNextSalesReferenceNumber(UUID companyId, String voucherType, String docPrefix, LocalDate docDate);
     
     String generateNextExpenseRequestNumber(UUID companyId, LocalDate requestDate);
 

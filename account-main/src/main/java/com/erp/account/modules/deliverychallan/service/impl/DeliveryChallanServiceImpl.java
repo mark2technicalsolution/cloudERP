@@ -299,7 +299,10 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                 .billingStateCode(so.getBillingStateCode())
                 .deliveryAddressId(so.getDeliveryAddressId())
                 .deliveryAddressSnapshot(so.getDeliveryAddressSnapshot())
-                .referenceNumber(so.getReferenceNumber())
+                .referenceNumber((so.getReferenceNumber() != null && !so.getReferenceNumber().trim().isEmpty())
+                        ? so.getReferenceNumber()
+                        : voucherSequenceService.generateNextSalesReferenceNumber(
+                                resolvedCompanyId, "DELIVERY_CHALLAN_REF", "DC", dcDate))
                 .notes(so.getNotes())
                 .status(DeliveryChallanStatus.DRAFT)
                 .build();
@@ -570,7 +573,10 @@ public class DeliveryChallanServiceImpl implements DeliveryChallanService {
                 .billingStateCode(invoice.getBillingStateCode())
                 .deliveryAddressId(invoice.getDeliveryAddressId())
                 .deliveryAddressSnapshot(deliverySnapshot)
-                .referenceNumber(invoice.getInvoiceNumber())
+                .referenceNumber((invoice.getInvoiceNumber() != null && !invoice.getInvoiceNumber().trim().isEmpty())
+                        ? invoice.getInvoiceNumber()
+                        : voucherSequenceService.generateNextSalesReferenceNumber(
+                                resolvedCompanyId, "DELIVERY_CHALLAN_REF", "DC", dcDate))
                 .notes(invoice.getNotes())
                 .status(DeliveryChallanStatus.DRAFT)
                 .build();
