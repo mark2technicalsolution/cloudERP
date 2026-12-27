@@ -291,7 +291,7 @@ export default function InventoryDashboard() {
               </div>
 
               {/* Table Body */}
-              <div className="overflow-x-auto relative">
+              <div className="flex-1 min-h-0 overflow-auto relative">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="bg-zinc-50 dark:bg-[#1D212C] border-b border-zinc-200 dark:border-[#2A2F3D] text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-[#A0A6B5] select-none">
@@ -395,21 +395,23 @@ export default function InventoryDashboard() {
 
               {/* Pagination footer matching Account Groups */}
               {totalElements > 0 && (
-                <DataTablePagination
-                  pagination={{
-                    page,
-                    pageSize,
-                    totalPages,
-                    totalElements: totalElements
-                  }}
-                  pageIndexBase={0}
-                  onPageChange={setPage}
-                  onPageSizeChange={(newSize) => {
-                    setPageSize(newSize);
-                    setPage(0);
-                  }}
-                  itemName="stock items"
-                />
+                <div className="mt-auto shrink-0 border-t border-zinc-200/80 dark:border-[#2A2F3D]">
+                  <DataTablePagination
+                    pagination={{
+                      page,
+                      pageSize,
+                      totalPages,
+                      totalElements: totalElements
+                    }}
+                    pageIndexBase={0}
+                    onPageChange={setPage}
+                    onPageSizeChange={(newSize) => {
+                      setPageSize(newSize);
+                      setPage(0);
+                    }}
+                    itemName="stock items"
+                  />
+                </div>
               )}
             </div>
 
