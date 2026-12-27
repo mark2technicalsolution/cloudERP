@@ -1,4 +1,5 @@
-import React, { useRef, useState, useEffect, useMemo } from 'react';
+import React, { useRef, useState, useEffect, useMemo, useLayoutEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, Plus, X, Check, Loader2 } from 'lucide-react';
 import useDebounce from '../../hooks/useDebounce';
 
@@ -21,26 +22,44 @@ export default function ComboBox({
 }) {
   const [isFocused, setIsFocused] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [openUpward, setOpenUpward] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, bottom: 0, left: 0, width: 0, openUpward: false });
   const [activeIndex, setActiveIndex] = useState(-1);
   const containerRef = useRef(null);
+  const inputWrapperRef = useRef(null);
+  const dropdownRef = useRef(null);
   const onSearchChangeRef = useRef(onSearchChange);
 
   useEffect(() => {
     onSearchChangeRef.current = onSearchChange;
   }, [onSearchChange]);
 
-  useEffect(() => {
-    if (isFocused && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      if (spaceBelow < 240 && rect.top > spaceBelow) {
-        setOpenUpward(true);
-      } else {
-        setOpenUpward(false);
-      }
-    }
-  }, [isFocused]);
+  const updatePosition = useCallback(() => {
+    const el = inputWrapperRef.current || containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpward = spaceBelow < 240 && rect.top > spaceBelow;
+    const width = Math.max(rect.width, 220);
+    const maxLeft = Math.max(8, window.innerWidth - width - 8);
+    setCoords({
+      top: rect.bottom + 4,
+      bottom: window.innerHeight - rect.top + 4,
+      left: Math.min(rect.left, maxLeft),
+      width: Math.min(width, window.innerWidth - 16),
+      openUpward,
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isFocused) return;
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [isFocused, updatePosition]);
 
   // Initialize search term from selected value
   // Do NOT overwrite if focused, so we don't erase user's active typing when API options return
@@ -60,7 +79,9 @@ export default function ComboBox({
   // Close dropdown on click outside
   useEffect(() => {
     function handleClickOutside(event) {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      const inContainer = containerRef.current && containerRef.current.contains(event.target);
+      const inDropdown = dropdownRef.current && dropdownRef.current.contains(event.target);
+      if (!inContainer && !inDropdown) {
         setIsFocused(false);
         setActiveIndex(-1);
         // On blur, if they typed something but didn't select, reset to current value
@@ -173,7 +194,7 @@ export default function ComboBox({
           {label} {required && <span className="text-rose-500">*</span>}
         </label>
       )}
-      <div className="relative">
+      <div className="relative" ref={inputWrapperRef}>
         <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-[#6B7184] pointer-events-none" />
         <input
           type="text"
@@ -220,12 +241,20 @@ export default function ComboBox({
         )}
       </div>
 
-      {/* Autocomplete Dropdown */}
-      {isFocused && !disabled && (filteredOptions.length > 0 || showCreateOption || isLoading) && (
+      {/* Autocomplete Dropdown (Portal — never clipped by overflow containers) */}
+      {isFocused && !disabled && (filteredOptions.length > 0 || showCreateOption || isLoading) && createPortal(
         <div
-          className={`absolute left-0 w-full min-w-full sm:min-w-[220px] max-w-[calc(100vw-2rem)] bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg shadow-xl dark:shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-100 max-h-56 overflow-y-auto z-50 ${
-            openUpward ? 'bottom-full mb-1.5' : 'top-full mt-1'
-          }`}
+          ref={dropdownRef}
+          style={{
+            position: 'fixed',
+            left: `${coords.left}px`,
+            width: `${coords.width}px`,
+            ...(coords.openUpward
+              ? { bottom: `${coords.bottom}px` }
+              : { top: `${coords.top}px` }),
+            zIndex: 9999,
+          }}
+          className="bg-white dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-lg shadow-xl dark:shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-100 max-h-56 overflow-y-auto"
         >
           <div className="py-1">
             {isLoading && filteredOptions.length === 0 && (
@@ -305,7 +334,8 @@ export default function ComboBox({
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
