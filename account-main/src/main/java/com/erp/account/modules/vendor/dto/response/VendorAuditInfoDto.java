@@ -15,11 +15,13 @@ import java.util.UUID;
 public class VendorAuditInfoDto implements Serializable {
     private static final long serialVersionUID = 1L;
     private UUID createdBy;
+    private String createdByUsername;
     
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
     
     private UUID updatedBy;
+    private String updatedByUsername;
     
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;

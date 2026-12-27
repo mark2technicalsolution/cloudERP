@@ -109,10 +109,16 @@ export default function AuditLogHover({ audit, className = '' }) {
     }
   };
 
+  const isUuid = (val) => typeof val === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val.trim());
+
   const getActor = (actor, fallback) => {
-    if (!actor) return fallback || '—';
-    if (typeof actor === 'string') return actor;
-    return actor.username || actor.name || actor.email || fallback || '—';
+    if (actor && typeof actor === 'object') {
+      const candidate = actor.username || actor.name || actor.email;
+      if (candidate && !isUuid(candidate)) return candidate;
+    }
+    if (typeof actor === 'string' && actor.trim() && !isUuid(actor)) return actor;
+    if (typeof fallback === 'string' && fallback.trim() && !isUuid(fallback)) return fallback;
+    return '—';
   };
 
   const createdBy = getActor(audit.created?.by, audit.createdBy);

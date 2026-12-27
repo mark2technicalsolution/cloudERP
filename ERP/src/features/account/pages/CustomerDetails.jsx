@@ -21,6 +21,7 @@ import PageContainer from '../../../components/layout/PageContainer';
 import InfoCard, { InfoField } from '../../../components/common/InfoCard';
 import QuickActionsCard from '../../../components/common/QuickActionsCard';
 import CustomerFormModal from '../components/CustomerFormModal';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 import { useAppDispatch } from '../../../app/hooks';
 import { addAlert } from '../../notifications/notificationSlice';
 import { confirmDialog } from '../../../utils/confirmDialog';
@@ -696,14 +697,14 @@ export default function CustomerDetails() {
                         <div className="space-y-2.5">
                           <div>
                             <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-0.5">Created By</p>
-                            <p className="text-xs font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] inline-block px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
-                              {customer.auditInformation?.createdBy || customer.createdBy || 'System'}
+                            <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] inline-block px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
+                              {resolveAuditActor(customer, 'created', 'System')}
                             </p>
                           </div>
                           <div>
                             <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-0.5">Created At</p>
                             <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">
-                              {customer.auditInformation?.createdAt || customer.createdAt || 'N/A'}
+                              {resolveAuditTimestamp(customer, 'created', 'N/A')}
                             </p>
                           </div>
                         </div>
@@ -715,14 +716,14 @@ export default function CustomerDetails() {
                         <div className="space-y-2.5">
                           <div>
                             <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-0.5">Updated By</p>
-                            <p className="text-xs font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] inline-block px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
-                              {customer.auditInformation?.updatedBy || customer.updatedBy || 'System'}
+                            <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE] bg-white dark:bg-[#161922] inline-block px-2 py-0.5 rounded border border-zinc-200 dark:border-[#2A2F3D]">
+                              {resolveAuditActor(customer, 'updated', 'System')}
                             </p>
                           </div>
                           <div>
                             <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] font-semibold mb-0.5">Updated At</p>
                             <p className="text-xs font-semibold text-zinc-900 dark:text-[#E6E8EE]">
-                              {customer.auditInformation?.updatedAt || customer.updatedAt || 'N/A'}
+                              {resolveAuditTimestamp(customer, 'updated', 'N/A')}
                             </p>
                           </div>
                         </div>

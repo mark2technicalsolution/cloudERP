@@ -501,8 +501,10 @@ public class VendorServiceImpl implements VendorService {
         // 9. Audit Info
         VendorAuditInfoDto auditInfo = VendorAuditInfoDto.builder()
                 .createdBy(vendor.getCreatedBy())
+                .createdByUsername(vendor.getCreatedByUsername())
                 .createdAt(vendor.getCreatedAt())
                 .updatedBy(vendor.getUpdatedBy())
+                .updatedByUsername(vendor.getUpdatedByUsername())
                 .updatedAt(vendor.getUpdatedAt())
                 .build();
         profile.setAuditInformation(auditInfo);

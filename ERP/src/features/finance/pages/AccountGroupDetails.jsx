@@ -20,6 +20,7 @@ import KeyValueGrid from '../../../components/common/KeyValueGrid';
 import DetailsTabs from '../../../components/common/DetailsTabs';
 import StatusBadge from '../../../components/common/StatusBadge';
 import PageContainer from '../../../components/layout/PageContainer';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 
 export default function AccountGroupDetails() {
   const { id } = useParams();
@@ -433,10 +434,10 @@ export default function AccountGroupDetails() {
           <DetailsSection title="Audit Trail" icon={ArrowRightLeft} className="flex-1">
             <KeyValueGrid
               items={[
-                { label: 'Created By', value: group.createdBy || 'System', mono: true },
-                { label: 'Created At', value: group.createdAt ? new Date(group.createdAt).toLocaleString() : '-' },
-                { label: 'Updated By', value: group.updatedBy || 'System', mono: true },
-                { label: 'Updated At', value: group.updatedAt ? new Date(group.updatedAt).toLocaleString() : '-' },
+                { label: 'Created By', value: resolveAuditActor(group, 'created', 'System'), mono: false },
+                { label: 'Created At', value: resolveAuditTimestamp(group, 'created', '-') },
+                { label: 'Updated By', value: resolveAuditActor(group, 'updated', 'System'), mono: false },
+                { label: 'Updated At', value: resolveAuditTimestamp(group, 'updated', '-') },
               ]}
             />
           </DetailsSection>

@@ -19,6 +19,7 @@ import EntityHeader from '../../../components/common/EntityHeader';
 import InfoCard, { InfoField } from '../../../components/common/InfoCard';
 import QuickActionsCard from '../../../components/common/QuickActionsCard';
 import DetailsTabs from '../../../components/common/DetailsTabs';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 
 export default function AccountCategoryDetails() {
   const { id } = useParams();
@@ -494,11 +495,11 @@ export default function AccountCategoryDetails() {
                           <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Created By</p>
-                               <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{category.createdBy || 'System'}</p>
+                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{resolveAuditActor(category, 'created', 'System')}</p>
                              </div>
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Created At</p>
-                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{category.createdAt ? new Date(category.createdAt).toLocaleString() : '-'}</p>
+                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{resolveAuditTimestamp(category, 'created', '-')}</p>
                              </div>
                           </div>
                        </div>
@@ -507,11 +508,11 @@ export default function AccountCategoryDetails() {
                           <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Updated By</p>
-                               <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{category.updatedBy || 'System'}</p>
+                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{resolveAuditActor(category, 'updated', 'System')}</p>
                              </div>
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Updated At</p>
-                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{category.updatedAt ? new Date(category.updatedAt).toLocaleString() : '-'}</p>
+                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{resolveAuditTimestamp(category, 'updated', '-')}</p>
                              </div>
                           </div>
                        </div>

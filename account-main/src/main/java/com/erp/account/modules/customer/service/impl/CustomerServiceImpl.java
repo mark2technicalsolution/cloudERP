@@ -468,8 +468,10 @@ public class CustomerServiceImpl implements CustomerService {
         // 8. Audit Info
         CustomerAuditInfoDto auditInfo = CustomerAuditInfoDto.builder()
                 .createdBy(customer.getCreatedBy())
+                .createdByUsername(customer.getCreatedByUsername())
                 .createdAt(customer.getCreatedAt())
                 .updatedBy(customer.getUpdatedBy())
+                .updatedByUsername(customer.getUpdatedByUsername())
                 .updatedAt(customer.getUpdatedAt())
                 .build();
         profile.setAuditInformation(auditInfo);

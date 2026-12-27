@@ -21,6 +21,7 @@ import EntityHeader from '../../../components/common/EntityHeader';
 import InfoCard, { InfoField } from '../../../components/common/InfoCard';
 import QuickActionsCard from '../../../components/common/QuickActionsCard';
 import DetailsTabs from '../../../components/common/DetailsTabs';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 
 const fmt = (n) => (n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
 
@@ -106,10 +107,10 @@ export default function AccountingPeriodDetails() {
   const totalReceipts = stats.totalReceipts ?? period.totalReceipts ?? 0;
   const totalPayments = stats.totalPayments ?? period.totalPayments ?? 0;
 
-  const createdBy = auditInfo.createdBy || period.createdBy || 'System';
-  const createdAt = auditInfo.createdAt || period.createdAt;
-  const updatedBy = auditInfo.updatedBy || period.updatedBy || 'System';
-  const updatedAt = auditInfo.updatedAt || period.updatedAt;
+  const createdBy = resolveAuditActor(period, 'created', 'System');
+  const createdAt = resolveAuditTimestamp(period, 'created', '-');
+  const updatedBy = resolveAuditActor(period, 'updated', 'System');
+  const updatedAt = resolveAuditTimestamp(period, 'updated', '-');
 
   const journalEntries = period.journalEntries || [];
   const salesInvoices = period.salesTransactions || period.salesInvoices || [];
@@ -597,11 +598,11 @@ export default function AccountingPeriodDetails() {
                           <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Created By</p>
-                               <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{createdBy}</p>
+                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{createdBy}</p>
                              </div>
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Created At</p>
-                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{createdAt ? new Date(createdAt).toLocaleString() : '-'}</p>
+                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{createdAt}</p>
                              </div>
                           </div>
                        </div>
@@ -610,11 +611,11 @@ export default function AccountingPeriodDetails() {
                           <div className="space-y-0">
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Updated By</p>
-                               <p className="text-sm font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{updatedBy}</p>
+                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-[#161922] inline-block px-2 py-1 rounded-md border border-zinc-200 dark:border-[#2A2F3D]">{updatedBy}</p>
                              </div>
                              <div>
                                <p className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold mb-1">Updated At</p>
-                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{updatedAt ? new Date(updatedAt).toLocaleString() : '-'}</p>
+                               <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">{updatedAt}</p>
                              </div>
                           </div>
                        </div>
