@@ -1,5 +1,7 @@
 package com.erp.inventory.modules.batch.mapper;
 
+import com.erp.inventory.common.dto.AuditMapper;
+
 import com.erp.inventory.modules.batch.dto.request.ProductBatchRequest;
 import com.erp.inventory.modules.batch.dto.response.ProductBatchResponse;
 import com.erp.inventory.modules.batch.entity.ProductBatch;
@@ -9,7 +11,7 @@ import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ProductBatchMapper {
 
     ProductBatchResponse toResponse(ProductBatch entity);

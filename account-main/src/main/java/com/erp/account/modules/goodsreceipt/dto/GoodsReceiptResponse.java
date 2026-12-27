@@ -1,5 +1,6 @@
 package com.erp.account.modules.goodsreceipt.dto;
 
+import com.erp.account.modules.common.dto.BaseResponseDto;
 import com.erp.account.modules.goodsreceipt.entity.GoodsReceiptStatus;
 import lombok.*;
 
@@ -13,7 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class GoodsReceiptResponse {
+public class GoodsReceiptResponse extends BaseResponseDto {
 
     private UUID id;
     private UUID companyId;

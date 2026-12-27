@@ -16,6 +16,7 @@ import { confirmDialog } from '../../../utils/confirmDialog';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import WarehouseFormModal from '../components/WarehouseFormModal';
 import WarehouseLocationConfirmModal from '../components/WarehouseLocationConfirmModal';
 import WarehouseLocationFormModal from '../components/WarehouseLocationFormModal';
@@ -284,6 +285,10 @@ export default function WarehouseManagement() {
       onClick: (row) => navigate(buildPath(`/inventory/warehouse/${row.id}`)),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
+    },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
     {
       key: 'edit',

@@ -1,5 +1,6 @@
 package com.erp.account.modules.goodsreceipt.mapper;
 
+import com.erp.account.modules.auditlog.dto.AuditMapper;
 import com.erp.account.modules.goodsreceipt.dto.GoodsReceiptItemResponse;
 import com.erp.account.modules.goodsreceipt.dto.GoodsReceiptResponse;
 import com.erp.account.modules.goodsreceipt.entity.GoodsReceipt;
@@ -37,7 +38,7 @@ public class GoodsReceiptMapper {
             whName = warehouseLookupService.resolveWarehouseName(grn.getWarehouseId());
         }
 
-        return GoodsReceiptResponse.builder()
+        GoodsReceiptResponse response = GoodsReceiptResponse.builder()
                 .id(grn.getId())
                 .companyId(grn.getCompanyId())
                 .vendorId(grn.getVendorId())
@@ -69,6 +70,8 @@ public class GoodsReceiptMapper {
                 .updatedBy(grn.getUpdatedBy())
                 .items(itemResponses)
                 .build();
+        AuditMapper.attachAudit(grn, response);
+        return response;
     }
 
     public GoodsReceiptItemResponse toItemResponse(GoodsReceiptItem item) {

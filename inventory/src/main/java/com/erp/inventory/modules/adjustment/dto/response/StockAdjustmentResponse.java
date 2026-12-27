@@ -1,5 +1,8 @@
 package com.erp.inventory.modules.adjustment.dto.response;
 
+import com.erp.inventory.common.dto.BaseAuditResponse;
+import lombok.EqualsAndHashCode;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -9,10 +12,11 @@ import java.util.List;
 import java.util.UUID;
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class StockAdjustmentResponse {
+public class StockAdjustmentResponse extends BaseAuditResponse {
     private UUID id;
     private UUID companyId;
     private LocalDateTime createdAt;

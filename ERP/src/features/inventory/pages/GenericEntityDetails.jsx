@@ -910,10 +910,10 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Created Record</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
-                        {data.createdBy || data.audit?.createdBy || data.metadata?.createdBy || 'System'}
+                        {data.audit?.created?.by?.username || data.createdByUsername || data.createdBy || data.audit?.createdBy || data.metadata?.createdBy || 'System'}
                       </p>
                       <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
-                        {(data.createdAt || data.audit?.createdAt || data.metadata?.createdAt) ? formatValue('createdAt', data.createdAt || data.audit?.createdAt || data.metadata?.createdAt) : 'Initial System Setup'}
+                        {(data.audit?.created?.at || data.createdAt || data.audit?.createdAt || data.metadata?.createdAt) ? formatValue('createdAt', data.audit?.created?.at || data.createdAt || data.audit?.createdAt || data.metadata?.createdAt) : 'Initial System Setup'}
                       </p>
                     </div>
                   </div>
@@ -925,10 +925,10 @@ export default function GenericEntityDetails({ endpoint, entityName }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">Last Modification</p>
                       <p className="text-sm font-semibold text-zinc-900 dark:text-[#E6E8EE] mt-0.5">
-                        {data.updatedBy || data.audit?.updatedBy || data.metadata?.updatedBy || 'System'}
+                        {data.audit?.updated?.by?.username || data.updatedByUsername || data.updatedBy || data.audit?.updatedBy || data.metadata?.updatedBy || 'System'}
                       </p>
                       <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-0.5">
-                        {(data.updatedAt || data.audit?.updatedAt || data.metadata?.updatedAt) ? formatValue('updatedAt', data.updatedAt || data.audit?.updatedAt || data.metadata?.updatedAt) : 'No subsequent modifications'}
+                        {(data.audit?.updated?.at || data.updatedAt || data.audit?.updatedAt || data.metadata?.updatedAt) ? formatValue('updatedAt', data.audit?.updated?.at || data.updatedAt || data.audit?.updatedAt || data.metadata?.updatedAt) : 'No subsequent modifications'}
                       </p>
                     </div>
                   </div>

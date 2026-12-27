@@ -179,10 +179,10 @@ export default function WarehouseDetails() {
           <DetailsSection title="System Information" icon={FileText}>
             <KeyValueGrid
               items={[
-                { label: 'Created At', value: warehouse.createdAt ? new Date(warehouse.createdAt).toLocaleString() : '-' },
-                { label: 'Created By', value: warehouse.createdBy || 'System', mono: true },
-                { label: 'Last Updated', value: warehouse.updatedAt ? new Date(warehouse.updatedAt).toLocaleString() : '-' },
-                { label: 'Last Updated By', value: warehouse.updatedBy || 'System', mono: true },
+                { label: 'Created At', value: (warehouse.audit?.created?.at || warehouse.createdAt) ? new Date(warehouse.audit?.created?.at || warehouse.createdAt).toLocaleString() : '-' },
+                { label: 'Created By', value: warehouse.audit?.created?.by?.username || warehouse.createdByUsername || warehouse.createdBy || 'System', mono: false },
+                { label: 'Last Updated', value: (warehouse.audit?.updated?.at || warehouse.updatedAt) ? new Date(warehouse.audit?.updated?.at || warehouse.updatedAt).toLocaleString() : '-' },
+                { label: 'Last Updated By', value: warehouse.audit?.updated?.by?.username || warehouse.updatedByUsername || warehouse.updatedBy || 'System', mono: false },
                 { label: 'Record ID', value: warehouse.id, mono: true },
                 { label: 'Version', value: warehouse.version },
               ]}

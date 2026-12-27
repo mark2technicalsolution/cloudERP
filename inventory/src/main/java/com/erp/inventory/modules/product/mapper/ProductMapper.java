@@ -1,5 +1,7 @@
 package com.erp.inventory.modules.product.mapper;
 
+import com.erp.inventory.common.dto.AuditMapper;
+
 import com.erp.inventory.modules.product.dto.request.ProductRequest;
 import com.erp.inventory.modules.product.dto.response.ProductResponse;
 import com.erp.inventory.modules.product.entity.Product;
@@ -9,7 +11,7 @@ import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface ProductMapper {
 
     ProductResponse toResponse(Product entity);

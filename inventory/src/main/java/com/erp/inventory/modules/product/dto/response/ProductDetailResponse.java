@@ -1,5 +1,8 @@
 package com.erp.inventory.modules.product.dto.response;
 
+import com.erp.inventory.common.dto.BaseAuditResponse;
+import lombok.EqualsAndHashCode;
+
 import lombok.Builder;
 import lombok.Data;
 import java.math.BigDecimal;
@@ -8,8 +11,9 @@ import java.util.List;
 import java.util.UUID;
 
 @Data
+@EqualsAndHashCode(callSuper = false)
 @Builder
-public class ProductDetailResponse {
+public class ProductDetailResponse extends BaseAuditResponse {
     private UUID id;
     private String productId;
     private UUID companyId;
@@ -28,6 +32,7 @@ public class ProductDetailResponse {
     private Metadata metadata;
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class ProductInfo {
         private String productId;
@@ -42,6 +47,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class CategoryInfo {
         private UUID id;
@@ -50,6 +56,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class UomInfo {
         private UUID id;
@@ -59,6 +66,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class HsnSacInfo {
         private UUID id;
@@ -68,6 +76,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class PricingInfo {
         private BigDecimal standardCost;
@@ -76,6 +85,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class InventorySettings {
         private String trackingType;
@@ -87,6 +97,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class StockSummary {
         private BigDecimal totalQuantity;
@@ -98,6 +109,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class WarehouseInventory {
         private UUID warehouseId;
@@ -108,6 +120,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class LocationInfo {
         private UUID id;
@@ -123,6 +136,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class InventoryDetail {
         private BigDecimal quantity;
@@ -137,6 +151,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class AccountingInfo {
         private AccountInfo inventoryAccount;
@@ -146,6 +161,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class AccountInfo {
         private UUID id;
@@ -154,6 +170,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class SupplierInfo {
         private UUID id;
@@ -161,6 +178,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class TransactionSummary {
         private UUID transactionId;
@@ -175,6 +193,7 @@ public class ProductDetailResponse {
     }
 
     @Data
+@EqualsAndHashCode(callSuper = false)
     @Builder
     public static class Metadata {
         private LocalDateTime createdAt;

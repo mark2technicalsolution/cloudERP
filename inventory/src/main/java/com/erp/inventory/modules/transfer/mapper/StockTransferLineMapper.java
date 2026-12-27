@@ -1,5 +1,7 @@
 package com.erp.inventory.modules.transfer.mapper;
 
+import com.erp.inventory.common.dto.AuditMapper;
+
 import com.erp.inventory.modules.transfer.dto.request.StockTransferLineRequest;
 import com.erp.inventory.modules.transfer.dto.response.StockTransferLineResponse;
 import com.erp.inventory.modules.transfer.entity.StockTransferLine;
@@ -9,7 +11,7 @@ import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface StockTransferLineMapper {
 
     StockTransferLineResponse toResponse(StockTransferLine entity);

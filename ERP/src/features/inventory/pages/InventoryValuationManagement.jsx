@@ -21,6 +21,7 @@ import useUrlFilters from '../../../hooks/useUrlFilters';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 
 /**
  * Checks whether a given value is formatted as a raw UUID string.
@@ -349,6 +350,10 @@ export default function InventoryValuationManagement() {
       onClick: (row) => navigate(buildPath(`/inventory/valuations/${row.id}`), { state: { prefetchedEntity: row } }),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
+    },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />
     }
   ], [navigate, buildPath]);
 

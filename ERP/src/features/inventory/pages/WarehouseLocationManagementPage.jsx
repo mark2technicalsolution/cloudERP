@@ -12,6 +12,7 @@ import { confirmDialog } from '../../../utils/confirmDialog';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import GlobalWarehouseLocationFormModal from '../components/GlobalWarehouseLocationFormModal';
 import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import { useRoutePath } from '../../../hooks/useRoutePath';
@@ -225,6 +226,10 @@ export default function WarehouseLocationManagementPage() {
       onClick: (row) => navigate(buildPath(`/inventory/warehouse-locations/${row.id}`), { state: { prefetchedEntity: row } }),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
+    },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
     {
       key: 'edit',

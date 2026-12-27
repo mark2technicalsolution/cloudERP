@@ -16,6 +16,7 @@ import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
 import ExpandedRowDetails from '../components/ExpandedRowDetails';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import StockAdjustmentFormModal from '../components/StockAdjustmentFormModal';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { useRoutePath } from '../../../hooks/useRoutePath';
@@ -166,6 +167,10 @@ export default function StockAdjustmentManagement() {
       onClick: (row) => navigate(buildPath(`/inventory/stock-adjustments/${row.id}`)),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
+    },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
   ], [navigate, buildPath]);
 

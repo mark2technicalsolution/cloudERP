@@ -1,5 +1,7 @@
 package com.erp.inventory.modules.valuation.mapper;
 
+import com.erp.inventory.common.dto.AuditMapper;
+
 import com.erp.inventory.modules.valuation.dto.request.InventoryCostLayerRequest;
 import com.erp.inventory.modules.valuation.dto.response.InventoryCostLayerResponse;
 import com.erp.inventory.modules.valuation.entity.InventoryCostLayer;
@@ -9,7 +11,7 @@ import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface InventoryCostLayerMapper {
 
     InventoryCostLayerResponse toResponse(InventoryCostLayer entity);

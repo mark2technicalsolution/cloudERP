@@ -21,6 +21,7 @@ import RequirePermission from '../../../components/common/RequirePermission';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import Modal from '../../../components/common/Modal';
 import InventorySnapshotForm from '../components/InventorySnapshotForm';
 import useUrlFilters from '../../../hooks/useUrlFilters';
@@ -398,6 +399,10 @@ export default function InventorySnapshotManagement() {
       onClick: (row) => navigate(buildPath(`/inventory/snapshots/${row?.id}`), { state: { prefetchedEntity: row } }),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
+    },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
     {
       key: 'edit',

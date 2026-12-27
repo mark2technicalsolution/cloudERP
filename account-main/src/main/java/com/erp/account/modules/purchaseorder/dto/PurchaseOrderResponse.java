@@ -1,5 +1,6 @@
 package com.erp.account.modules.purchaseorder.dto;
 
+import com.erp.account.modules.common.dto.BaseResponseDto;
 import com.erp.account.modules.purchaseorder.entity.PurchaseOrderStatus;
 import lombok.*;
 
@@ -14,7 +15,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PurchaseOrderResponse {
+public class PurchaseOrderResponse extends BaseResponseDto {
 
     private UUID id;
     private UUID companyId;

@@ -15,6 +15,7 @@ import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { inventoryTabs } from '../../../components/module-tabs';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
 import ExportModal from '../../../components/common/ExportModal';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import ExpandedRowDetails from '../components/ExpandedRowDetails';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
@@ -204,6 +205,10 @@ export default function StockMovementManagement() {
       onClick: (row) => navigate(buildPath(`/inventory/stock-movements/${row.id}`)),
       tooltip: 'View Details',
       className: 'hover:text-blue-600 hover:bg-blue-50'
+    },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />
     },
   ], [navigate, buildPath]);
 

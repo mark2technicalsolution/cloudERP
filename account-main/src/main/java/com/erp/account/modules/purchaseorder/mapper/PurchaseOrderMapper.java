@@ -1,5 +1,6 @@
 package com.erp.account.modules.purchaseorder.mapper;
 
+import com.erp.account.modules.auditlog.dto.AuditMapper;
 import com.erp.account.modules.purchaseorder.dto.PurchaseOrderItemResponse;
 import com.erp.account.modules.purchaseorder.dto.PurchaseOrderResponse;
 import com.erp.account.modules.purchaseorder.entity.PurchaseOrder;
@@ -12,7 +13,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {AuditMapper.class})
 public interface PurchaseOrderMapper {
 
     @Mapping(target = "vendorName", source = "vendor.vendorName")
