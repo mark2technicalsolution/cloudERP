@@ -259,7 +259,9 @@ export default function ChartOfAccountsModal({
               <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider mb-3 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">Basic Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1.5 max-w-md">
-            <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Account Code</label>
+            <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              Account Code{mode === 'create' ? ' (Auto-generated if blank)' : ''}
+            </label>
             <input
               type="text"
               name="accountCode"
@@ -267,11 +269,14 @@ export default function ChartOfAccountsModal({
               onChange={handleInputChange}
               className={`input-field w-full font-mono ${isReadOnly ? 'bg-zinc-50 dark:bg-[#1D212C] opacity-80 cursor-not-allowed' : ''}`}
               readOnly={isReadOnly}
-              placeholder="e.g. 1000"
+              placeholder={mode === 'create' ? 'Auto-generated if left blank' : 'e.g. 1000'}
               pattern="^[a-zA-Z0-9\-]+$"
               title="Account code can only contain letters, numbers, and dashes"
               maxLength={20}
             />
+            {mode === 'create' && (
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Leave empty to auto-generate</p>
+            )}
           </div>
           <div className="space-y-1.5 max-w-md">
             <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Account Name *</label>

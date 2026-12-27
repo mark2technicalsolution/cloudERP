@@ -165,6 +165,11 @@ export default function AccountingPeriodForm({ initialData, onSubmit, onCancel, 
             } disabled:bg-zinc-50 dark:disabled:bg-[#1D212C] disabled:text-zinc-500 dark:disabled:text-zinc-400`}
             placeholder="e.g. Jan 2026"
           />
+          {!isEditing && (
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Period number is auto-assigned sequentially; enter a manual period name.
+            </p>
+          )}
           {errors.periodName && <p className="text-red-500 text-xs mt-0.5">{errors.periodName}</p>}
         </div>
 

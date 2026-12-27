@@ -256,7 +256,9 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
 
         {/* Group Code */}
         <div className="space-y-1 w-full">
-          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Group Code</label>
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+            Group Code{!isEditing ? ' (Auto-generated if blank)' : ''}
+          </label>
           <input
             type="text"
             name="code"
@@ -265,8 +267,11 @@ export default function AccountGroupForm({ initialData, onSubmit, onSuccess, onC
             className={`w-full h-9 px-3 bg-white dark:bg-[#161922] border rounded-lg text-xs font-medium text-zinc-800 dark:text-[#E6E8EE] outline-none transition-colors ${
               errors.code ? 'border-red-500 focus:border-red-500' : 'border-zinc-200 dark:border-[#2A2F3D] focus:border-zinc-400 dark:focus:border-zinc-500'
             }`}
-            placeholder="e.g. 1000"
+            placeholder={!isEditing ? 'Auto-generated if left blank' : 'e.g. 1000'}
           />
+          {!isEditing && (
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Leave empty to auto-generate</p>
+          )}
           {errors.code && <p className="text-red-500 text-xs mt-0.5">{errors.code}</p>}
         </div>
         

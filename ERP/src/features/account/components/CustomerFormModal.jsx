@@ -114,23 +114,37 @@ export default function CustomerFormModal({ isOpen, onClose, onSubmit, initialDa
   }, [initialData]);
 
   const sections = useMemo(() => {
-    if (!isSystemAdmin) return customerFormSections;
-    return customerFormSections.map((section, index) => index === 0 ? {
-      ...section,
-      fields: [{
-        key: 'companyId',
-        label: 'Company',
-        type: 'select',
-        required: true,
-        options: companies
-          .filter((company) => company?.id || company?.companyId)
-          .map((company) => ({
-            value: company.id || company.companyId,
-            label: company.name || company.companyName || company.code || company.companyCode,
-          })),
-      }, ...section.fields],
-    } : section);
-  }, [companies, isSystemAdmin]);
+    return customerFormSections.map((section, index) => {
+      if (index !== 0) return section;
+      const updatedFields = section.fields.map((field) => (
+        field.key === 'customerCode' && !isEditMode
+          ? {
+              ...field,
+              label: 'Customer Code (Auto-generated if blank)',
+              placeholder: 'Auto-generated if left blank',
+            }
+          : field
+      ));
+      if (!isSystemAdmin) {
+        return { ...section, fields: updatedFields };
+      }
+      return {
+        ...section,
+        fields: [{
+          key: 'companyId',
+          label: 'Company',
+          type: 'select',
+          required: true,
+          options: companies
+            .filter((company) => company?.id || company?.companyId)
+            .map((company) => ({
+              value: company.id || company.companyId,
+              label: company.name || company.companyName || company.code || company.companyCode,
+            })),
+        }, ...updatedFields],
+      };
+    });
+  }, [companies, isSystemAdmin, isEditMode]);
 
   const validate = (formData) => {
     const errors = {};

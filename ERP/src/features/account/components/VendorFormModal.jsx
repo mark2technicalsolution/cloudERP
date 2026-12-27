@@ -689,8 +689,20 @@ export default function VendorFormModal({ isOpen, onClose, initialData, onSucces
               <h3 className="text-xs font-bold text-zinc-800 dark:text-[#E6E8EE] uppercase tracking-wider mb-3 pb-2 border-b border-zinc-100 dark:border-[#2A2F3D]">Basic Information</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
                 <div className="space-y-1.5 max-w-md">
-                  <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Vendor Code</label>
-                  <input type="text" name="vendorCode" value={formData.vendorCode} onChange={handleInputChange} className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors uppercase placeholder:normal-case placeholder:text-zinc-400" />
+                  <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">
+                    Vendor Code{!initialData?.id ? ' (Auto-generated if blank)' : ''}
+                  </label>
+                  <input
+                    type="text"
+                    name="vendorCode"
+                    value={formData.vendorCode}
+                    onChange={handleInputChange}
+                    placeholder={!initialData?.id ? 'Auto-generated if left blank' : ''}
+                    className="w-full h-9 px-3 bg-zinc-50 dark:bg-[#1D212C] border border-zinc-200 dark:border-[#2A2F3D] rounded-md text-xs font-medium text-zinc-900 dark:text-[#E6E8EE] focus:bg-white dark:focus:bg-[#161922] focus:border-zinc-900 dark:focus:border-blue-500 focus:ring-0 outline-none transition-colors uppercase placeholder:normal-case placeholder:text-zinc-400"
+                  />
+                  {!initialData?.id && (
+                    <p className="text-[10px] text-zinc-500 dark:text-[#6B7184]">Leave empty to auto-generate</p>
+                  )}
                 </div>
                 <div className="space-y-1.5 max-w-md">
                   <label className="text-[11px] font-semibold text-zinc-700 dark:text-[#A0A6B5]">Vendor Name <span className="text-red-500">*</span></label>
