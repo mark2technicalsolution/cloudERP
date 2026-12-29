@@ -25,7 +25,7 @@ import java.util.UUID;
 @RequestMapping("/api/communication/v1/notifications")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "User In-App Notifications", description = "Real-time and persistent notification management for Mark2 ERP users")
+@Tag(name = "User In-App Notifications", description = "Real-time and persistent notification management for Nexmool ERP users")
 public class NotificationRestController {
 
     private final NotificationService notificationService;

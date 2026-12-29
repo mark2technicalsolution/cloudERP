@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/communication/v1/messages/email")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Email Communication", description = "Centralized Email Dispatch API for Mark2 ERP")
+@Tag(name = "Email Communication", description = "Centralized Email Dispatch API for Nexmool ERP")
 public class EmailMessageController {
 
     private final CommunicationDispatchService dispatchService;

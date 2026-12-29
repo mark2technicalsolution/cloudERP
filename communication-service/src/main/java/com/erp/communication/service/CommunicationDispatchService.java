@@ -196,7 +196,7 @@ public class CommunicationDispatchService {
         } else if (request.getSubject() != null && !request.getSubject().isBlank()) {
             messageText = request.getSubject().trim();
         } else {
-            messageText = "Notification from Mark2 ERP";
+            messageText = "Notification from Nexmool ERP";
         }
 
         // 3. Persist NotificationRequest

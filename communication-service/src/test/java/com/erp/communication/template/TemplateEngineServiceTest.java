@@ -90,7 +90,7 @@ class TemplateEngineServiceTest {
         Map<String, Object> rfqData = Map.of(
                 "vendorName", "Steel Supplies Ltd",
                 "rfqNumber", "RFQ-2026-0042",
-                "companyName", "Mark2 Manufacturing",
+                "companyName", "Nexmool Manufacturing",
                 "quotationDeadline", "20-10-2026"
         );
         RenderedEmail rfq = templateEngineService.render(TemplateCode.RFQ_VENDOR_INVITATION, null, rfqData);
@@ -101,7 +101,7 @@ class TemplateEngineServiceTest {
         Map<String, Object> quoteData = Map.of(
                 "customerName", "Global Tech Inc",
                 "quotationNumber", "QT-9901",
-                "companyName", "Mark2 ERP",
+                "companyName", "Nexmool ERP",
                 "totalAmount", "INR 1,45,000"
         );
         RenderedEmail quote = templateEngineService.render(TemplateCode.QUOTATION_EMAIL, null, quoteData);

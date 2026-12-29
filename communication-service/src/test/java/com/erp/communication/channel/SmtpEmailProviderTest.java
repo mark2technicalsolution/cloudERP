@@ -78,7 +78,7 @@ class SmtpEmailProviderTest {
         mailSender = new TestJavaMailSender();
         properties = new SmtpProperties();
         properties.setFromAddress("custom-sender@mark2.in");
-        properties.setFromName("Mark2 Verification");
+        properties.setFromName("Nexmool Verification");
         properties.setHost("smtp.example.com");
         properties.setPort(587);
 
@@ -92,7 +92,7 @@ class SmtpEmailProviderTest {
                 .notificationId(UUID.randomUUID())
                 .companyId(UUID.randomUUID())
                 .recipient("employee@example.com")
-                .subject("Welcome to Mark2 ERP")
+                .subject("Welcome to Nexmool ERP")
                 .htmlBody("<p>Hello</p>")
                 .textBody("Hello")
                 .attachments(List.of(
@@ -114,7 +114,7 @@ class SmtpEmailProviderTest {
         MimeMessage sentMessage = mailSender.sentMessages.get(0);
         assertNotNull(sentMessage.getFrom());
         assertEquals("custom-sender@mark2.in", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getAddress());
-        assertEquals("Mark2 Verification", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getPersonal());
+        assertEquals("Nexmool Verification", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getPersonal());
     }
 
     @Test
@@ -185,8 +185,8 @@ class SmtpEmailProviderTest {
                 .companyId(UUID.randomUUID())
                 .recipient("employee@example.com")
                 .subject("Alternative Text and HTML Test")
-                .textBody("Hello Employee, Welcome to Mark2 ERP! Please visit https://www.mark2.in/erp to login.")
-                .htmlBody("<p>Hello Employee,</p><p>Welcome to <strong>Mark2 ERP</strong>!</p><p><a href='https://www.mark2.in/erp'>Login</a></p>")
+                .textBody("Hello Employee, Welcome to Nexmool ERP! Please visit https://www.mark2.in/erp to login.")
+                .htmlBody("<p>Hello Employee,</p><p>Welcome to <strong>Nexmool ERP</strong>!</p><p><a href='https://www.mark2.in/erp'>Login</a></p>")
                 .attachments(null)
                 .build();
 
@@ -236,7 +236,7 @@ class SmtpEmailProviderTest {
                 .notificationId(UUID.randomUUID())
                 .companyId(UUID.randomUUID())
                 .recipient("newhire@acme.com")
-                .subject("Your Mark2 ERP Account Is Ready — Set Your Password")
+                .subject("Your Nexmool ERP Account Is Ready — Set Your Password")
                 .textBody("Hello New Hire,\n\nYour account has been provisioned in Acme Corp.\nUsername: newhire\nSet Password: " + setupUrl + "\nLogin: " + loginUrl)
                 .htmlBody("<div style='font-family:sans-serif;'><h1>Welcome to Acme Corp</h1><p>Username: <strong>newhire</strong></p><a href='" + setupUrl + "'>Set Your Password</a></div>")
                 .build();
@@ -247,9 +247,9 @@ class SmtpEmailProviderTest {
         assertEquals(1, mailSender.sentMessages.size());
         MimeMessage sentMessage = mailSender.sentMessages.get(0);
         assertEquals("newhire@acme.com", ((jakarta.mail.internet.InternetAddress) sentMessage.getAllRecipients()[0]).getAddress());
-        assertEquals("Your Mark2 ERP Account Is Ready — Set Your Password", sentMessage.getSubject());
+        assertEquals("Your Nexmool ERP Account Is Ready — Set Your Password", sentMessage.getSubject());
         assertEquals("custom-sender@mark2.in", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getAddress());
-        assertEquals("Mark2 Verification", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getPersonal());
+        assertEquals("Nexmool Verification", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getPersonal());
     }
 
     @Test
@@ -275,7 +275,7 @@ class SmtpEmailProviderTest {
         properties.setHost("smtp.gmail.com");
         properties.setUsername("authenticated-account@gmail.com");
         properties.setFromAddress("different-sender@gmail.com");
-        properties.setFromName("Mark2 Alerts");
+        properties.setFromName("Nexmool Alerts");
         properties.setReplyTo(null);
 
         EmailMessage message = EmailMessage.builder()
@@ -292,7 +292,7 @@ class SmtpEmailProviderTest {
         assertEquals(1, mailSender.sentMessages.size());
         MimeMessage sentMessage = mailSender.sentMessages.get(0);
         assertEquals("authenticated-account@gmail.com", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getAddress());
-        assertEquals("Mark2 Alerts", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getPersonal());
+        assertEquals("Nexmool Alerts", ((jakarta.mail.internet.InternetAddress) sentMessage.getFrom()[0]).getPersonal());
 
         assertNotNull(sentMessage.getReplyTo());
         assertEquals("different-sender@gmail.com", ((jakarta.mail.internet.InternetAddress) sentMessage.getReplyTo()[0]).getAddress());

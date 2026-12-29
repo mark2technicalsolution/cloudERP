@@ -19,7 +19,7 @@ public class SmtpProperties {
     private boolean starttlsEnable = true;
     private boolean starttlsRequired = true;
     private String fromAddress = "noreply@mark2.in";
-    private String fromName = "Mark2 ERP";
+    private String fromName = "Nexmool ERP";
     private String replyTo = "";
     private int connectionTimeoutMs = 10000;
     private int timeoutMs = 10000;

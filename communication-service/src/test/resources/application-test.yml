@@ -52,7 +52,7 @@ app:
     starttls-enable: false
     starttls-required: false
     from-address: test-noreply@mark2.in
-    from-name: "Mark2 ERP Test"
+    from-name: "Nexmool ERP Test"
   outbox:
     enabled: false
     poll-interval-ms: 60000

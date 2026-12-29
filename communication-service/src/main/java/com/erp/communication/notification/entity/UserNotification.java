@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * Persistent in-app user notification entity for Mark2 ERP.
+ * Persistent in-app user notification entity for Nexmool ERP.
  * Supports chat messages, group invites, and multi-module notifications.
  */
 @Entity

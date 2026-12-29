@@ -63,7 +63,7 @@ class OutboxRetryWorkerTest {
                 .recipient("john@example.com")
                 .recipientMasked("j***@example.com")
                 .eventCode("EMPLOYEE_PROVISIONING")
-                .subject("Welcome to Mark2 ERP")
+                .subject("Welcome to Nexmool ERP")
                 .payloadJson("{\"fullName\":\"John Doe\"}")
                 .status(NotificationStatus.PENDING)
                 .retryCount(1)
@@ -72,12 +72,12 @@ class OutboxRetryWorkerTest {
                 .build();
 
         RenderedEmail rendered = RenderedEmail.builder()
-                .subject("Welcome to Mark2 ERP")
+                .subject("Welcome to Nexmool ERP")
                 .htmlContent("<p>Welcome John Doe</p>")
                 .plainTextContent("Welcome John Doe")
                 .build();
 
-        when(templateEngineService.render(eq(TemplateCode.EMPLOYEE_PROVISIONING), eq("Welcome to Mark2 ERP"), anyMap()))
+        when(templateEngineService.render(eq(TemplateCode.EMPLOYEE_PROVISIONING), eq("Welcome to Nexmool ERP"), anyMap()))
                 .thenReturn(rendered);
 
         worker.processSingleNotification(request);

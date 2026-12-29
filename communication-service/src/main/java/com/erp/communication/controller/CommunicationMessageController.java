@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/communication/v1/messages")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "Channel Communication", description = "Generic multi-channel dispatch API for Mark2 ERP")
+@Tag(name = "Channel Communication", description = "Generic multi-channel dispatch API for Nexmool ERP")
 public class CommunicationMessageController {
 
     private final CommunicationDispatchService dispatchService;

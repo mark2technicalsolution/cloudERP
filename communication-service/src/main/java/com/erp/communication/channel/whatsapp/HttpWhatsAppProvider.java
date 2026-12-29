@@ -305,7 +305,7 @@ public class HttpWhatsAppProvider implements WhatsAppProvider {
         if (body == null || body.isBlank()) {
             if (data.containsKey("messageText")) body = String.valueOf(data.get("messageText"));
             else if (data.containsKey("body")) body = String.valueOf(data.get("body"));
-            else body = "Notification from Mark2 ERP";
+            else body = "Notification from Nexmool ERP";
         }
         return Map.of("body", body);
     }

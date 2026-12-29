@@ -51,9 +51,9 @@ class EmailNotificationConsumerTest {
         EmailNotificationEvent event = EmailNotificationEvent.builder()
                 .companyId(companyId)
                 .recipient("test.user@mark2.in")
-                .subject("Welcome to Mark2 ERP")
+                .subject("Welcome to Nexmool ERP")
                 .templateCode(TemplateCode.EMPLOYEE_PROVISIONING)
-                .templateData(Map.of("fullName", "Bob Hope", "companyName", "Mark2 Inc"))
+                .templateData(Map.of("fullName", "Bob Hope", "companyName", "Nexmool Inc"))
                 .idempotencyKey(idempotencyKey)
                 .build();
 

@@ -149,9 +149,9 @@ class CommunicationDispatchServiceTest {
                 .companyId(companyId)
                 .channel(CommunicationChannel.WHATSAPP)
                 .recipient("+919876543210")
-                .subject("Welcome to Mark2 ERP")
+                .subject("Welcome to Nexmool ERP")
                 .templateCode("WELCOME_USER")
-                .templateData(Map.of("messageText", "Hello from Mark2 ERP", "userId", "user-123"))
+                .templateData(Map.of("messageText", "Hello from Nexmool ERP", "userId", "user-123"))
                 .async(false)
                 .build();
 

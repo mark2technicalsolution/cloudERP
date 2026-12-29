@@ -90,7 +90,7 @@ app:
     starttls-enable: ${COMM_SMTP_STARTTLS_ENABLE:true}
     starttls-required: ${COMM_SMTP_STARTTLS_REQUIRED:true}
     from-address: ${COMM_EMAIL_FROM_ADDRESS:noreply@mark2.in}
-    from-name: ${COMM_EMAIL_FROM_NAME:Mark2 ERP}
+    from-name: ${COMM_EMAIL_FROM_NAME:Nexmool ERP}
     reply-to: ${COMM_EMAIL_REPLY_TO:}
     connection-timeout-ms: ${COMM_SMTP_CONNECTION_TIMEOUT_MS:10000}
     timeout-ms: ${COMM_SMTP_TIMEOUT_MS:10000}

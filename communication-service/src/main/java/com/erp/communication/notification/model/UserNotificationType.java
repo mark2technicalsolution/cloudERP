@@ -1,7 +1,7 @@
 package com.erp.communication.notification.model;
 
 /**
- * Types of user notifications supported across Mark2 ERP.
+ * Types of user notifications supported across Nexmool ERP.
  */
 public enum UserNotificationType {
     CHAT_MESSAGE,

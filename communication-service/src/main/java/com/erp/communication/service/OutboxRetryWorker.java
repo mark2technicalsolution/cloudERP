@@ -122,7 +122,7 @@ public class OutboxRetryWorker {
             rendered = templateEngineService.render(templateCode, request.getSubject(), templateData);
         } catch (Exception e) {
             rendered = RenderedEmail.builder()
-                    .subject(request.getSubject() != null ? request.getSubject() : "Mark2 Notification")
+                    .subject(request.getSubject() != null ? request.getSubject() : "Nexmool Notification")
                     .htmlContent("<p>Notification: " + (request.getSubject() != null ? request.getSubject() : "") + "</p>")
                     .plainTextContent(request.getSubject() != null ? request.getSubject() : "Notification")
                     .build();
@@ -147,7 +147,7 @@ public class OutboxRetryWorker {
             if (request.getSubject() != null && !request.getSubject().isBlank()) {
                 messageText = request.getSubject().trim();
             } else {
-                messageText = "Notification from Mark2 ERP";
+                messageText = "Notification from Nexmool ERP";
             }
         }
 

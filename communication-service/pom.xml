@@ -15,7 +15,7 @@
     <artifactId>communication-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>communication-service</name>
-    <description>Centralized Communication Service for Mark2 ERP (Email, Outbox, and Future Channels)</description>
+    <description>Centralized Communication Service for Nexmool ERP (Email, Outbox, and Future Channels)</description>
 
     <properties>
         <java.version>17</java.version>
