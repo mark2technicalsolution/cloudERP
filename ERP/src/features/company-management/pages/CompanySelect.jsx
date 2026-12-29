@@ -329,7 +329,7 @@ export default function CompanySelect() {
 
         {/* Bottom Footer */}
         <div className="relative z-10 text-xs text-zinc-500 font-medium pt-2 pb-6">
-          © {new Date().getFullYear()} Mark2. All rights reserved.
+          © {new Date().getFullYear()} Nexmool. All rights reserved.
         </div>
       </div>
 

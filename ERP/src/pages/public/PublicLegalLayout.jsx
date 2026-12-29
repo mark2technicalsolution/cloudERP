@@ -25,7 +25,7 @@ export default function PublicLegalLayout({ title, subtitle, lastUpdated = 'Dece
               M2
             </div>
             <div className="truncate">
-              <span className="font-bold text-slate-900 text-sm sm:text-base">Mark2 CRM</span>
+              <span className="font-bold text-slate-900 text-sm sm:text-base">Nexmool CRM</span>
               <span className="hidden sm:inline text-xs text-slate-500 ml-2">cloudERP Legal &amp; Compliance</span>
             </div>
           </div>
@@ -65,7 +65,7 @@ export default function PublicLegalLayout({ title, subtitle, lastUpdated = 'Dece
         <article className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-10 space-y-6">
           <div className="border-b border-slate-200 pb-5 space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
-              Mark2 CRM / cloudERP • Last Updated: {lastUpdated}
+              Nexmool CRM / cloudERP • Last Updated: {lastUpdated}
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{title}</h1>
             {subtitle && <p className="text-sm text-slate-600">{subtitle}</p>}
@@ -80,7 +80,7 @@ export default function PublicLegalLayout({ title, subtitle, lastUpdated = 'Dece
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
           <div className="space-y-1">
             <p className="font-semibold text-slate-700">
-              Mark2 (operated by Mohit Kumar) • Patna, Bihar 800008, India
+              Nexmool (operated by Mohit Kumar) • Patna, Bihar 800008, India
             </p>
             <p>
               Product: <a href="https://www.mark2.in" className="text-[var(--color-primary)] hover:underline">https://www.mark2.in</a>

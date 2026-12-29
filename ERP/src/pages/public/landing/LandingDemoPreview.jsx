@@ -167,7 +167,7 @@ export default function LandingDemoPreview() {
             <div className="w-2.5 h-2.5 rounded-full bg-[#FFB74D]" />
             <div className="w-2.5 h-2.5 rounded-full bg-[#81C784]" />
             <span className="ml-2 font-mono text-[11px] text-[#475768] dark:text-[#8B9BB4]">
-              Mark2 ERP Cloud Workspace
+              Nexmool ERP Cloud Workspace
             </span>
             <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#E2E7EC] dark:bg-[#292E35] text-[#475768] dark:text-[#8B9BB4] border border-[#CBD3DC] dark:border-[#343A43]">
               Live Interactive Preview

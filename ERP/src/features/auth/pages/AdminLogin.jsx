@@ -143,7 +143,7 @@ export default function AdminLogin() {
           Super Admin Sign In
         </h2>
         <p className="text-xs sm:text-sm text-[#475768] dark:text-[#9CA3AF] leading-relaxed">
-          For Mark2 ERP platform administrators managing tenant organizations and subscriptions.
+          For Nexmool ERP platform administrators managing tenant organizations and subscriptions.
         </p>
       </div>
 
@@ -206,7 +206,7 @@ export default function AdminLogin() {
 
         <div className="mt-5 pt-5 border-t border-[#CBD3DC] dark:border-[#2E343D] text-center">
           <Link to={buildPath('/')} className="text-xs font-medium text-[#475768] dark:text-[#9CA3AF] hover:text-[#344454] dark:hover:text-[#F3F4F6] transition-colors">
-            &larr; Return to Mark2 ERP Home
+            &larr; Return to Nexmool ERP Home
           </Link>
         </div>
       </form>

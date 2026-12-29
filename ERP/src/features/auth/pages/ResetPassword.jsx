@@ -96,8 +96,8 @@ export default function ResetPassword() {
         </h2>
         <p className="text-xs sm:text-sm text-[#475768] dark:text-[#9CA3AF] leading-relaxed">
           {isSetPassword 
-            ? "Create a strong password (at least 8 characters) to access your Mark2 ERP workspace." 
-            : "Choose a new password for your Mark2 ERP account."}
+            ? "Create a strong password (at least 8 characters) to access your Nexmool ERP workspace." 
+            : "Choose a new password for your Nexmool ERP account."}
         </p>
       </div>
 

@@ -624,7 +624,7 @@ export default function Login() {
             </div>
           )}
           <div className="flex items-center justify-between text-[11px] text-[#6D7E8F] dark:text-[#9CA3AF] pt-1">
-            <span>New to Mark2 ERP?</span>
+            <span>New to Nexmool ERP?</span>
             <Link to="/try-free" className="font-semibold text-[#344454] dark:text-[#34B68A] hover:underline">
               Start 30-day free trial &rarr;
             </Link>

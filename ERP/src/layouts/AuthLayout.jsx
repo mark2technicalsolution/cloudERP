@@ -79,7 +79,7 @@ export default function AuthLayout() {
           <MarkLogo variant="auto" className="h-9 w-auto object-contain object-left" />
           <div className="leading-none">
             <span className="font-display font-bold text-base tracking-tight text-[#344454] dark:text-[#F3F4F6] block">
-              Mark2 ERP
+              Nexmool ERP
             </span>
             <span className="text-[11px] font-medium text-[#475768] dark:text-[#9CA3AF]">
               Enterprise Cloud
@@ -94,7 +94,7 @@ export default function AuthLayout() {
               Workspace Access
             </span>
             <h1 className="text-3xl xl:text-4xl font-display font-bold leading-snug tracking-tight text-[#344454] dark:text-[#F3F4F6]">
-              Sign in to your Mark2 ERP workspace
+              Sign in to your Nexmool ERP workspace
             </h1>
             <p className="text-sm text-[#475768] dark:text-[#9CA3AF] leading-relaxed">
               Manage your company&apos;s accounting, GST filings, sales, inventory, and team operations from one clean dashboard.
@@ -142,7 +142,7 @@ export default function AuthLayout() {
 
         {/* Bottom Footer */}
         <div className="flex items-center justify-between text-xs text-[#475768] dark:text-[#9CA3AF] pt-5 border-t border-[#CBD3DC] dark:border-[#2E343D]">
-          <span>&copy; {new Date().getFullYear()} Mark2 ERP</span>
+          <span>&copy; {new Date().getFullYear()} Nexmool ERP</span>
           <Link
             to="/try-free"
             className="inline-flex items-center gap-1 font-semibold text-[#344454] dark:text-[#34B68A] hover:underline"
@@ -165,7 +165,7 @@ export default function AuthLayout() {
           <Link to="/" className="lg:hidden mb-6 flex items-center gap-2.5">
             <MarkLogo variant="auto" className="h-9 w-auto object-contain" />
             <span className="font-display font-bold text-base text-[#344454] dark:text-[#F3F4F6]">
-              Mark2 ERP
+              Nexmool ERP
             </span>
           </Link>
 
@@ -174,7 +174,7 @@ export default function AuthLayout() {
           </div>
 
           <p className="lg:hidden mt-10 text-xs text-[#475768] dark:text-[#9CA3AF] text-center px-4">
-            &copy; {new Date().getFullYear()} Mark2 ERP &bull;{' '}
+            &copy; {new Date().getFullYear()} Nexmool ERP &bull;{' '}
             <Link to="/try-free" className="font-semibold text-[#344454] dark:text-[#34B68A] hover:underline">
               Start free trial
             </Link>

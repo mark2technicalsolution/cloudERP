@@ -29,12 +29,12 @@ describe('Application-Wide Footer Branding and Bottom Position Test Suite', () =
   const commonWorkspaceContent = fs.readFileSync(commonWorkspaceViewPath, 'utf8');
 
   describe('1. Shared AppFooter Component & Exact Branding', () => {
-    it('AppFooter component exists and renders exact Mark2 branding: © 2026 Mark2', () => {
+    it('AppFooter component exists and renders exact Nexmool branding: © 2026 Nexmool', () => {
       assert.ok(fs.existsSync(appFooterPath), 'AppFooter.jsx must exist');
       assert.match(
         appFooterContent,
-        /(&copy;|©)\s*2026\s*Mark2/,
-        'AppFooter must contain exact brand string "© 2026 Mark2" or "&copy; 2026 Mark2"'
+        /(&copy;|©)\s*2026\s*Nexmool/,
+        'AppFooter must contain exact brand string "© 2026 Nexmool" or "&copy; 2026 Nexmool"'
       );
     });
 
@@ -180,11 +180,11 @@ describe('Application-Wide Footer Branding and Bottom Position Test Suite', () =
       );
     });
 
-    it('CommonWorkspaceView uses updated Mark2 copyright branding', () => {
+    it('CommonWorkspaceView uses updated Nexmool copyright branding', () => {
       assert.match(
         commonWorkspaceContent,
-        /©\s*2026\s*Mark2/,
-        'CommonWorkspaceView must use "© 2026 Mark2"'
+        /©\s*2026\s*Nexmool/,
+        'CommonWorkspaceView must use "© 2026 Nexmool"'
       );
       assert.ok(
         commonWorkspaceContent.includes('mt-auto'),

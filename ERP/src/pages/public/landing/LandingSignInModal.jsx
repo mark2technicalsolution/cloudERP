@@ -4,7 +4,7 @@ import { Building2, ArrowRight, X } from 'lucide-react';
 
 /**
  * Accessible Organization & Company Portal Finder Modal
- * Allows existing Mark2 ERP customers to seamlessly navigate to their dedicated login portal:
+ * Allows existing Nexmool ERP customers to seamlessly navigate to their dedicated login portal:
  * - /o/:organizationCode/login (Organization Portal)
  * - /c/:companyCode/login (Company Subsidiary Portal)
  * - /admin-login (Platform Administrator)

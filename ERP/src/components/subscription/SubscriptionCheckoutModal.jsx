@@ -187,7 +187,7 @@ export default function SubscriptionCheckoutModal({
         key: keyId.trim(),
         order_id: checkoutData.orderId || (orderId?.startsWith('order_') ? orderId : undefined),
         subscription_id: !checkoutData.orderId && orderId?.startsWith('sub_') ? orderId : undefined,
-        name: 'Mark2 ERP',
+        name: 'Nexmool ERP',
         description: `${selectedPlan.name || 'ERP'} Plan Purchase`,
         currency: checkoutData.currency || selectedPlan.currency || 'INR',
         amount: amountPaise,

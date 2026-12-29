@@ -706,8 +706,8 @@ export const FAQ_ITEMS = [
     answer: 'No credit card, debit card, or payment commitment is required to start your 30-day evaluation. You can provision your dedicated organization tenant and create your initial subsidiary company in less than 60 seconds.'
   },
   {
-    question: 'How does Mark2 ERP support multiple companies under one tenant?',
-    answer: 'Mark2 ERP is architected natively for holding groups and multi-branch companies. A single parent Organization holds multiple independent Company subsidiaries. Each subsidiary maintains its own Chart of Accounts, GSTIN, currency, fiscal year, and warehouses, while sharing common executive logins and permissions.'
+    question: 'How does Nexmool ERP support multiple companies under one tenant?',
+    answer: 'Nexmool ERP is architected natively for holding groups and multi-branch companies. A single parent Organization holds multiple independent Company subsidiaries. Each subsidiary maintains its own Chart of Accounts, GSTIN, currency, fiscal year, and warehouses, while sharing common executive logins and permissions.'
   },
   {
     question: 'How does the statutory GST engine calculate taxes on invoices?',

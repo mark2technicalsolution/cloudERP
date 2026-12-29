@@ -29,7 +29,7 @@ export default function LandingRoiCalculator() {
   // Faster cash collection estimate (Days Sales Outstanding reduction): 9 to 14 days
   const dsoReductionDays = Math.min(14, Math.max(7, Math.round(7 + (companiesCount * 1.5))));
 
-  // ROI vs Mark2 Pro Plan (₹2,999/mo = ₹35,988/yr)
+  // ROI vs Nexmool Pro Plan (₹2,999/mo = ₹35,988/yr)
   const annualErpCost = companiesCount <= 1 ? 11988 : (companiesCount <= 5 ? 35988 : 199990);
   const netRoiMultiplier = Math.max(4, Math.round(annualCostSaved / Math.max(annualErpCost, 1)));
 
@@ -50,7 +50,7 @@ export default function LandingRoiCalculator() {
           </h2>
           <p className="text-sm sm:text-base text-[#475768] dark:text-[#8B9BB4] mt-4 leading-relaxed">
             Eliminate double data-entry, manual invoice reconciliations, and month-end closing chaos.
-            See how much time and operational expenditure your business can reclaim with Mark2 ERP.
+            See how much time and operational expenditure your business can reclaim with Nexmool ERP.
           </p>
         </div>
 

@@ -157,7 +157,7 @@ export function PageLoader({ message = 'Loading…', className = '' }) {
       role="status"
       aria-live="polite"
     >
-      {/* Center Orbital Spinner + Mark2 Logo */}
+      {/* Center Orbital Spinner + Nexmool Logo */}
       <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
         {/* Soft Ambient Halo (Theme Primary) */}
         <div

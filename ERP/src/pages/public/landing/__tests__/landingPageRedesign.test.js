@@ -15,7 +15,7 @@ import {
   checkPrefersReducedMotion
 } from '../landingData.js';
 
-describe('Mark2 ERP Premium Landing Page Component & Data Verification Suite', () => {
+describe('Nexmool ERP Premium Landing Page Component & Data Verification Suite', () => {
 
   describe('1. ERP Core Modules Catalog Data', () => {
     it('contains all 11 enterprise modules covering the full ERP suite', () => {

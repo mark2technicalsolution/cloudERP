@@ -23,7 +23,7 @@ import {
 } from './landing';
 
 /**
- * Enterprise Mark2 ERP Public Landing Page
+ * Enterprise Nexmool ERP Public Landing Page
  * Permanently locked to the approved Sage Nature brand identity:
  * - 60% Dominant Canvas: #ECEFF2
  * - 30% Secondary Surfaces & Accents: #8B9BB4
@@ -50,12 +50,12 @@ export default function LandingPage() {
 
   // Set document title & meta tags for SEO
   useEffect(() => {
-    document.title = 'Mark2 ERP — Complete CRM, Sales, Inventory, Manufacturing, Accounting & Automation Suite';
+    document.title = 'Nexmool ERP — Complete CRM, Sales, Inventory, Manufacturing, Accounting & Automation Suite';
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         'content',
-        'Mark2 ERP unifies Sales & CRM, Quotation-to-Invoice, Procurement, Multi-Warehouse Inventory, Manufacturing, Double-Entry Accounting & GST, Visual Workflow Automation, Team Chat, and Multi-Tenant SSO.'
+        'Nexmool ERP unifies Sales & CRM, Quotation-to-Invoice, Procurement, Multi-Warehouse Inventory, Manufacturing, Double-Entry Accounting & GST, Visual Workflow Automation, Team Chat, and Multi-Tenant SSO.'
       );
     }
   }, []);

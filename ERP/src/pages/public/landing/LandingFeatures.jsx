@@ -48,7 +48,7 @@ export default function LandingFeatures() {
                   Engineered for Modern Enterprise Scale
                 </h2>
                 <p className="text-xs sm:text-sm text-[#475768] dark:text-[#8B9BB4] mt-2 leading-relaxed">
-                  Eliminate fragile third-party connectors and manual reconciliations. Mark2 ERP delivers instant financial consensus across all business branches.
+                  Eliminate fragile third-party connectors and manual reconciliations. Nexmool ERP delivers instant financial consensus across all business branches.
                 </p>
               </div>
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-[#F6F8FA] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-xs font-mono font-bold text-[#344454] dark:text-[#34B68A] shrink-0 self-start lg:self-auto">

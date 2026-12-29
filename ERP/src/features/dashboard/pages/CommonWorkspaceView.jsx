@@ -432,7 +432,7 @@ export default function CommonWorkspaceView() {
       {/* ── Footer ── */}
         <footer className="border-t border-zinc-200/80 dark:border-border-dark bg-white dark:bg-card-dark py-6 mt-auto">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400">
-            <p>© 2026 Mark2. All rights reserved.</p>
+            <p>© 2026 Nexmool. All rights reserved.</p>
             <div className="flex items-center gap-4">
               <span>Organization: <strong className="text-zinc-600 font-mono">{orgCode}</strong></span>
               <span>•</span>

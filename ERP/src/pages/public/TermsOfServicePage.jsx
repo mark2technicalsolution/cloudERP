@@ -6,13 +6,13 @@ export default function TermsOfServicePage() {
   return (
     <PublicLegalLayout
       title="Terms of Service"
-      subtitle="B2B SaaS terms governing the use of Mark2 CRM and cloudERP services."
+      subtitle="B2B SaaS terms governing the use of Nexmool CRM and cloudERP services."
     >
       <section className="space-y-2">
         <h2 className="text-base font-bold text-slate-900">1. Acceptance of Terms</h2>
         <p>
-          By accessing or using <strong>Mark2 CRM / cloudERP</strong> (<a href="https://www.mark2.in" className="text-[var(--color-primary)] hover:underline">https://www.mark2.in</a>),
-          operated by <strong>Mark2 (Mohit Kumar)</strong>, Patna, Bihar 800008, India, you agree to these B2B SaaS Terms of Service on behalf of your organization.
+          By accessing or using <strong>Nexmool CRM / cloudERP</strong> (<a href="https://www.mark2.in" className="text-[var(--color-primary)] hover:underline">https://www.mark2.in</a>),
+          operated by <strong>Nexmool (Mohit Kumar)</strong>, Patna, Bihar 800008, India, you agree to these B2B SaaS Terms of Service on behalf of your organization.
         </p>
       </section>
 
@@ -20,7 +20,7 @@ export default function TermsOfServicePage() {
         <h2 className="text-base font-bold text-slate-900">2. Authorized Meta / Facebook Integration Use</h2>
         <ul className="list-disc pl-5 space-y-1">
           <li>You represent and warrant that you may only connect Facebook Pages, Business Portfolios, Lead Generation Forms, and Ad Accounts that you own or are explicitly authorized to manage.</li>
-          <li>Your use of Meta Lead Ads synchronization within Mark2 CRM must comply at all times with Meta Platform Terms, Developer Policies, and applicable data-protection laws.</li>
+          <li>Your use of Meta Lead Ads synchronization within Nexmool CRM must comply at all times with Meta Platform Terms, Developer Policies, and applicable data-protection laws.</li>
           <li>You are responsible for obtaining any required end-user consents and providing accurate privacy disclosures on your Facebook Lead Generation Forms.</li>
         </ul>
       </section>

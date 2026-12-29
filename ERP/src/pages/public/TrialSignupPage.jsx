@@ -243,7 +243,7 @@ export default function TrialSignupPage() {
           key: orderData.keyId,
           amount: orderData.amountInPaise,
           currency: orderData.currency || 'INR',
-          name: 'Mark2 ERP',
+          name: 'Nexmool ERP',
           description: `${orderData.planName} (${orderData.billingCycle})`,
           order_id: orderData.orderId,
           prefill: {
@@ -312,12 +312,12 @@ export default function TrialSignupPage() {
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group">
             <MarkLogo
               variant="auto"
-              alt="Mark2 ERP"
+              alt="Nexmool ERP"
               className="h-8 w-auto object-contain"
             />
             <div className="flex items-center gap-2.5">
               <span className="font-display font-bold text-sm sm:text-base text-[#344454] dark:text-[#F3F4F6] tracking-tight leading-none">
-                Mark2 ERP
+                Nexmool ERP
               </span>
               <span className="hidden sm:inline-block h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />
               <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-[#E2E7EC] dark:bg-[#22262C] border border-[#CBD3DC] dark:border-[#343A43] text-[11px] font-semibold text-[#344454] dark:text-[#34B68A]">
@@ -489,7 +489,7 @@ export default function TrialSignupPage() {
                       {isPaidPlan ? `${requestedPlan} Plan` : '30-Day Free Trial'}
                     </span>
                     <h1 className="text-2xl font-display font-bold text-[#344454] dark:text-[#F3F4F6] tracking-tight leading-snug">
-                      Create your Mark2 ERP workspace
+                      Create your Nexmool ERP workspace
                     </h1>
                     <p className="text-xs sm:text-sm text-[#475768] dark:text-[#9CA3AF] leading-relaxed">
                       Set up your administrator account, organization umbrella, and first company in one quick step.
@@ -1012,7 +1012,7 @@ export default function TrialSignupPage() {
 
       {/* Footer */}
       <footer className="relative z-10 w-full border-t border-[#CBD3DC] dark:border-[#2E343D] bg-[#F6F8FA] dark:bg-[#1C1F24] py-4 text-center text-xs text-[#475768] dark:text-[#9CA3AF]">
-        &copy; {new Date().getFullYear()} Mark2 ERP Platform. All rights reserved.
+        &copy; {new Date().getFullYear()} Nexmool ERP Platform. All rights reserved.
       </footer>
 
       <LandingSignInModal

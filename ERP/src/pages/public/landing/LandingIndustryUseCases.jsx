@@ -38,7 +38,7 @@ export default function LandingIndustryUseCases({ onSelectModule }) {
           </h2>
           <p className="text-sm sm:text-base text-[#475768] dark:text-[#8B9BB4] mt-4 leading-relaxed">
             Whether managing multi-state distribution centers, factory procurement, or conglomerate holding structures,
-            Mark2 ERP delivers pre-configured operational workflows.
+            Nexmool ERP delivers pre-configured operational workflows.
           </p>
         </div>
 

@@ -145,8 +145,8 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
         {/* Main Architectural Command Bar */}
         <header
           className={`relative w-full transition-colors duration-300 border-b ${isScrolled
-              ? 'bg-[#F6F8FA]/95 dark:bg-[#17191D]/95 border-[#CBD3DC] dark:border-[#343A43] shadow-[0_8px_28px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]'
-              : 'bg-[#F6F8FA]/80 dark:bg-[#17191D]/80 border-[#CBD3DC]/75 dark:border-[#343A43]/70'
+            ? 'bg-[#F6F8FA]/95 dark:bg-[#17191D]/95 border-[#CBD3DC] dark:border-[#343A43] shadow-[0_8px_28px_-12px_rgba(15,23,42,0.12)] dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]'
+            : 'bg-[#F6F8FA]/80 dark:bg-[#17191D]/80 border-[#CBD3DC]/75 dark:border-[#343A43]/70'
             }`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
@@ -154,12 +154,12 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
             <Link to="/" className="flex items-center gap-3 shrink-0 group">
               <MarkLogo
                 variant="auto"
-                alt="Mark2 ERP Logo"
-                className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+                alt="Nexmool Logo"
+                className="h-5 sm:h-6 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
               />
               <div className="flex items-center gap-2.5">
-                <span className="font-display font-bold text-sm sm:text-[15px] text-[#344454] dark:text-[#E5E7EB] tracking-tight leading-none">
-                  MARK2 ERP
+                <span className="font-display font-bold text-lg sm:text-xl text-[#083828] dark:text-[#f6ead5] tracking-wider leading-none">
+                  NEXMOOL ERP
                 </span>
                 <span className="hidden sm:inline-block h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />
                 <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#6D7E8F] dark:text-[#8B9BB4]">
@@ -199,14 +199,14 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
                     aria-current={isActive ? 'page' : undefined}
                     onClick={(e) => handleNavClick(e, item.id)}
                     className={`group relative inline-flex items-center gap-1.5 px-3 h-full text-xs tracking-tight transition-colors duration-150 cursor-pointer ${isActive
-                        ? 'text-[#344454] dark:text-white font-bold'
-                        : 'text-[#475768] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] font-medium'
+                      ? 'text-[#344454] dark:text-white font-bold'
+                      : 'text-[#475768] dark:text-[#8B9BB4] hover:text-[#344454] dark:hover:text-[#E5E7EB] font-medium'
                       }`}
                   >
                     <span
                       className={`font-mono text-[10px] transition-colors ${isActive
-                          ? 'text-[#34B68A] font-bold'
-                          : 'text-[#8B9BB4] dark:text-[#6D7E8F] group-hover:text-[#34B68A]'
+                        ? 'text-[#34B68A] font-bold'
+                        : 'text-[#8B9BB4] dark:text-[#6D7E8F] group-hover:text-[#34B68A]'
                         }`}
                     >
                       {item.num}
@@ -303,8 +303,8 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
                         href={`#${item.id}`}
                         onClick={(e) => handleNavClick(e, item.id)}
                         className={`flex items-center justify-between py-2.5 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${isActive
-                            ? 'bg-[#E2E7EC] dark:bg-[#22262C] text-[#344454] dark:text-white font-bold border-l-2 border-[#34B68A]'
-                            : 'text-[#344454] dark:text-[#D8DFE6] hover:bg-[#E2E7EC] dark:hover:bg-[#22262C]'
+                          ? 'bg-[#E2E7EC] dark:bg-[#22262C] text-[#344454] dark:text-white font-bold border-l-2 border-[#34B68A]'
+                          : 'text-[#344454] dark:text-[#D8DFE6] hover:bg-[#E2E7EC] dark:hover:bg-[#22262C]'
                           }`}
                       >
                         <span className="flex items-center gap-2.5">
