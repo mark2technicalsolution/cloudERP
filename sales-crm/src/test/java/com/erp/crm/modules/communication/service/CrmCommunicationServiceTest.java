@@ -103,7 +103,7 @@ class CrmCommunicationServiceTest {
                 .direction(MessageDirection.OUTBOUND)
                 .channel(CommunicationChannel.WHATSAPP)
                 .recipientIdentifier("+919876543210")
-                .bodyText("Hello from Mark2 CRM")
+                .bodyText("Hello from Nexmool CRM")
                 .build();
         msg.setCompanyId(companyId);
 
@@ -118,7 +118,7 @@ class CrmCommunicationServiceTest {
 
         assertNotNull(messages);
         assertEquals(1, messages.size());
-        assertEquals("Hello from Mark2 CRM", messages.get(0).getBodyText());
+        assertEquals("Hello from Nexmool CRM", messages.get(0).getBodyText());
     }
 }
 

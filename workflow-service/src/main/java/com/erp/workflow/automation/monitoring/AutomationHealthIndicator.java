@@ -58,7 +58,7 @@ public class AutomationHealthIndicator implements HealthIndicator {
             }
 
             return builder
-                    .withDetail("engine", "Mark2 CloudERP Automation Engine")
+                    .withDetail("engine", "Nexmool CloudERP Automation Engine")
                     .withDetail("registeredNodeTypesCount", registeredNodes)
                     .withDetail("activeRunningExecutions", activeRunningCount)
                     .withDetail("stalledExecutionsCount", stuckCount)
@@ -68,7 +68,7 @@ public class AutomationHealthIndicator implements HealthIndicator {
         } catch (Exception ex) {
             log.error("Error inspecting automation engine health: {}", ex.getMessage());
             return Health.down(ex)
-                    .withDetail("engine", "Mark2 CloudERP Automation Engine")
+                    .withDetail("engine", "Nexmool CloudERP Automation Engine")
                     .withDetail("error", ex.getMessage())
                     .build();
         }

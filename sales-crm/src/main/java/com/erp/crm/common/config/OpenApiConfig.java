@@ -18,10 +18,10 @@ public class OpenApiConfig {
     public OpenAPI salesCrmOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Mark2 Cloud ERP - Sales & CRM Microservice")
+                        .title("Nexmool Cloud ERP - Sales & CRM Microservice")
                         .description("Comprehensive REST API for Enterprise Sales & CRM, Lead Ingestion, Pipeline & Opportunity Management, Quotations with Workflow Approvals, and Omnichannel Communications.")
                         .version("1.0.0")
-                        .contact(new Contact().name("Mark2 Development Team").email("dev@mark2.in")))
+                        .contact(new Contact().name("Nexmool Development Team").email("dev@mark2.in")))
                 .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
                 .components(new Components()
                         .addSecuritySchemes(SECURITY_SCHEME_NAME,

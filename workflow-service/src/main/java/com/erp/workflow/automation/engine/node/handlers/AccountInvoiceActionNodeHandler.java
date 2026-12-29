@@ -28,7 +28,7 @@ import java.util.UUID;
 
 /**
  * Enterprise Automation Studio Node Handler for Account Service: Create Sales Invoice.
- * Connects to Mark2 CloudERP Account service (account-main) to generate draft sales invoices,
+ * Connects to Nexmool CloudERP Account service (account-main) to generate draft sales invoices,
  * respecting multi-tenant boundaries (companyId), parameter interpolation, and idempotency.
  */
 @Component

@@ -54,8 +54,8 @@ class EInvoicePdfAndProdProfileTest {
 
         Company company = new Company();
         company.setId(companyId);
-        company.setCompanyName("Mark2 Test Pvt Ltd");
-        company.setLegalName("Mark2 Test Pvt Ltd");
+        company.setCompanyName("Nexmool Test Pvt Ltd");
+        company.setLegalName("Nexmool Test Pvt Ltd");
         company.setAddressLine1("101 Tech Park");
         company.setCity("Mumbai");
         company.setPostalCode("400001");

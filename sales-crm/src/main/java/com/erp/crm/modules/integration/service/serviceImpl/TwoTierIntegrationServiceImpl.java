@@ -121,7 +121,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(timeoutSeconds * 1000);
             conn.setReadTimeout(timeoutSeconds * 1000);
-            conn.setRequestProperty("User-Agent", "Mark2-CRM-Connector/1.0");
+            conn.setRequestProperty("User-Agent", "Nexmool-CRM-Connector/1.0");
             conn.setRequestProperty("Accept", "application/json, text/plain, */*");
             conn.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
             conn.connect();
@@ -167,7 +167,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             conn.setRequestMethod("POST");
             conn.setConnectTimeout(timeoutSeconds * 1000);
             conn.setReadTimeout(timeoutSeconds * 1000);
-            conn.setRequestProperty("User-Agent", "Mark2-CRM-Connector/1.0");
+            conn.setRequestProperty("User-Agent", "Nexmool-CRM-Connector/1.0");
             conn.setDoOutput(true);
 
             if (formData != null && !formData.isEmpty()) {
@@ -228,7 +228,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             conn.setRequestMethod("DELETE");
             conn.setConnectTimeout(timeoutSeconds * 1000);
             conn.setReadTimeout(timeoutSeconds * 1000);
-            conn.setRequestProperty("User-Agent", "Mark2-CRM-Connector/1.0");
+            conn.setRequestProperty("User-Agent", "Nexmool-CRM-Connector/1.0");
             conn.connect();
             int status = conn.getResponseCode();
             String body = null;
@@ -668,7 +668,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
             pages = List.of(
                     OAuthCallbackResponse.FacebookPageDto.builder()
                             .pageId("fb_page_101")
-                            .pageName("Mark2 Enterprise Page")
+                            .pageName("Nexmool Enterprise Page")
                             .pageAccessToken("mock_page_token_101")
                             .forms(List.of(
                                     OAuthCallbackResponse.FacebookFormDto.builder()
@@ -751,7 +751,7 @@ public class TwoTierIntegrationServiceImpl implements TwoTierIntegrationService 
         List<OAuthCallbackResponse.FacebookPageDto> mockPages = List.of(
                 OAuthCallbackResponse.FacebookPageDto.builder()
                         .pageId("fb_page_101")
-                        .pageName("Mark2 Enterprise Page")
+                        .pageName("Nexmool Enterprise Page")
                         .pageAccessToken("mock_page_token_101")
                         .forms(List.of(
                                 OAuthCallbackResponse.FacebookFormDto.builder()

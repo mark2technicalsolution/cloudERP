@@ -128,7 +128,7 @@ public class SsrfSafeHttpClient {
 
         writer.write(request.getMethod().toUpperCase() + " " + path + " HTTP/1.1\r\n");
         writer.write("Host: " + host + (port == 80 || port == 443 ? "" : ":" + port) + "\r\n");
-        writer.write("User-Agent: Mark2-CloudERP-Automation-Connector/1.0\r\n");
+        writer.write("User-Agent: Nexmool-CloudERP-Automation-Connector/1.0\r\n");
         writer.write("Connection: close\r\n");
 
         if (request.getHeaders() != null) {

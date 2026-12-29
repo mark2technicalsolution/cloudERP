@@ -727,7 +727,7 @@ public class CrmIntegrationServiceImpl implements CrmIntegrationService {
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(timeoutSeconds * 1000);
             conn.setReadTimeout(timeoutSeconds * 1000);
-            conn.setRequestProperty("User-Agent", "Mark2-CRM-Connector/1.0");
+            conn.setRequestProperty("User-Agent", "Nexmool-CRM-Connector/1.0");
             conn.connect();
             int status = conn.getResponseCode();
             if (status >= 200 && status < 300) {

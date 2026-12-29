@@ -14,7 +14,7 @@
     <artifactId>hrms-service</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>hrms-service</name>
-    <description>Mark2 Cloud ERP Independent HR &amp; Payroll Microservice</description>
+    <description>Nexmool Cloud ERP Independent HR &amp; Payroll Microservice</description>
 
     <properties>
         <java.version>21</java.version>

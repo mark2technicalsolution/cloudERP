@@ -58,14 +58,14 @@ public class CrmCommunicationServiceImpl implements CrmCommunicationService {
             return conversationRepository.save(conv);
         });
 
-        String body = request.getBodyText() != null ? request.getBodyText() : "Notification dispatched from Mark2 CRM";
+        String body = request.getBodyText() != null ? request.getBodyText() : "Notification dispatched from Nexmool CRM";
 
         CrmMessage message = CrmMessage.builder()
                 .companyId(companyId)
                 .conversationId(conversation.getId())
                 .direction(MessageDirection.OUTBOUND)
                 .channel(request.getChannel())
-                .senderIdentifier("Mark2 Cloud ERP")
+                .senderIdentifier("Nexmool Cloud ERP")
                 .recipientIdentifier(request.getRecipientIdentifier())
                 .subject(request.getSubject())
                 .bodyText(body)
