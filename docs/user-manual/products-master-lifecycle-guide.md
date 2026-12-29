@@ -1,6 +1,6 @@
 # Products Master Lifecycle & Automation Guide
 
-A complete, client-ready user manual covering all **6 items** under **Products** in Mark2 ERP (`cloudERP` / `mark2.in`):
+A complete, client-ready user manual covering all **6 items** under **Products** in Nexmool ERP (`cloudERP` / `mark2.in`):
 
 1. **Products**
 2. **Categories**
