@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Upload, X, Loader2, AlertCircle, Tag } from 'lucide-react';
 
 /**
- * Mark2-themed modal replacing native window.prompt for publishing workflows.
+ * Nexmool-themed modal replacing native window.prompt for publishing workflows.
  */
 export function PublishWorkflowModal({
   isOpen,

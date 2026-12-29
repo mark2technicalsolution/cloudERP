@@ -213,7 +213,7 @@ function CustomAutomationNode({ id, data, selected }) {
      4. Delay D-Shape           -> Delay / Wait
      5. Document (Wavy Bottom)  -> Send Email Notification
      6. Connector Hexagon       -> HTTP Request
-     7. Process Rectangle       -> Mark2 ERP Actions
+     7. Process Rectangle       -> Nexmool ERP Actions
      ───────────────────────────────────────────────────────────── */
 
   // 1. TERMINATOR / START TRIGGER (Stadium / Pill Oval)

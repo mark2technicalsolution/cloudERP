@@ -1,5 +1,5 @@
 /**
- * @fileoverview Central Node Registry for Mark2 CloudERP Automation Builder.
+ * @fileoverview Central Node Registry for Nexmool CloudERP Automation Builder.
  * Defines metadata, input/output port schemas, default configurations,
  * and form field specifications for the node inspector.
  */
@@ -437,7 +437,7 @@ export const NODE_REGISTRY = {
     type: NODE_TYPES.COMMUNICATION_EMAIL,
     category: NODE_CATEGORIES.CONNECTOR,
     label: 'Send Email Notification',
-    description: 'Dispatch an email via Mark2 Communication Service.',
+    description: 'Dispatch an email via Nexmool Communication Service.',
     icon: Mail,
     isTrigger: false,
     ports: {
@@ -456,7 +456,7 @@ export const NODE_REGISTRY = {
         label: 'Company Chat Channel',
         type: 'text',
         placeholder: 'Quotations & Sales',
-        helpText: 'Channel name in Mark2 Company Chat to post message and trigger bell notifications.',
+        helpText: 'Channel name in Nexmool Company Chat to post message and trigger bell notifications.',
       },
       {
         name: 'recipient',
@@ -482,7 +482,7 @@ export const NODE_REGISTRY = {
     ],
   },
 
-  // ─── Mark2 ERP Actions ────────────────────────────────────────────────────
+  // ─── Nexmool ERP Actions ────────────────────────────────────────────────────
   [NODE_TYPES.ERP_CRM_LEAD]: {
     type: NODE_TYPES.ERP_CRM_LEAD,
     category: NODE_CATEGORIES.ERP,

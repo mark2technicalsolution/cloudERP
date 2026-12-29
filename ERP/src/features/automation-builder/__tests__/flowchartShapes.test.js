@@ -38,7 +38,7 @@ describe('Classic Flowchart Node Shapes Mapping Test Suite', () => {
     assert.equal(getFlowchartShapeLabel(FLOWCHART_SHAPES.CONNECTOR), 'CONNECTOR');
   });
 
-  it('5. Maps all Mark2 ERP Actions to crisp Process Rectangle shape', () => {
+  it('5. Maps all Nexmool ERP Actions to crisp Process Rectangle shape', () => {
     assert.equal(getFlowchartShapeForNode(NODE_TYPES.ERP_CRM_LEAD), FLOWCHART_SHAPES.PROCESS);
     assert.equal(getFlowchartShapeForNode(NODE_TYPES.ERP_INVENTORY_STOCK), FLOWCHART_SHAPES.PROCESS);
     assert.equal(getFlowchartShapeForNode(NODE_TYPES.ERP_MANUFACTURING_ORDER), FLOWCHART_SHAPES.PROCESS);

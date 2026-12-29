@@ -37,7 +37,7 @@ export const CATEGORY_METADATA = Object.freeze({
     badgeClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
   },
   [NODE_CATEGORIES.ERP]: {
-    label: 'Mark2 ERP Actions',
+    label: 'Nexmool ERP Actions',
     description: 'Direct actions on Sales, Inventory, Manufacturing, and Communications.',
     color: 'indigo',
     badgeClass: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',

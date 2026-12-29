@@ -1,5 +1,5 @@
 /**
- * Global Theme Presets & Appearance Architecture for Mark2 ERP.
+ * Global Theme Presets & Appearance Architecture for Nexmool ERP.
  * Implements strict 60-30-10 color balance with light and dark mode variants.
  */
 
@@ -500,7 +500,7 @@ export function isPublicLandingPath(pathname = typeof window !== 'undefined' ? w
 }
 
 /**
- * Applies the official Mark2 ERP Sage Nature palette for the public Landing Page,
+ * Applies the official Nexmool ERP Sage Nature palette for the public Landing Page,
  * supporting both Light Mode (warm cream, forest green) and Dark Mode (near-black, emerald).
  */
 export function applyLandingSageTheme(overrideMode = 'light') {

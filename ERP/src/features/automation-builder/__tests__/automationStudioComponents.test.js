@@ -9,7 +9,7 @@ const studioDir = path.resolve(__dirname, '../components/studio');
 const pagePath = path.resolve(__dirname, '../pages/AutomationListPage.jsx');
 const emptyStatePath = path.resolve(__dirname, '../components/common/EmptyState.jsx');
 
-describe('Automation Studio Component Refactor & Mark2 Theme Compliance Suite', () => {
+describe('Automation Studio Component Refactor & Nexmool Theme Compliance Suite', () => {
   it('1. Exports standard status filter list and trigger icons cleanly', () => {
     const toolbarSrc = fs.readFileSync(path.join(studioDir, 'AutomationFilterToolbar.jsx'), 'utf8');
     assert.ok(
@@ -22,7 +22,7 @@ describe('Automation Studio Component Refactor & Mark2 Theme Compliance Suite', 
     });
   });
 
-  it('2. Uses shared Mark2 ERP theme tokens and removes off-theme indigo-600 accents', () => {
+  it('2. Uses shared Nexmool ERP theme tokens and removes off-theme indigo-600 accents', () => {
     const filesToCheck = [
       path.join(studioDir, 'AutomationStudioHeader.jsx'),
       path.join(studioDir, 'AutomationFilterToolbar.jsx'),

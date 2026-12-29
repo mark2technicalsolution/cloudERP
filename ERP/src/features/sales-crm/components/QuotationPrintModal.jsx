@@ -30,7 +30,7 @@ export default function QuotationPrintModal({
               <p className="text-zinc-500">Date: {new Date(quotation.createdAt || Date.now()).toLocaleDateString('en-IN')}</p>
             </div>
             <div className="text-right">
-              <h2 className="text-base font-bold text-zinc-900 dark:text-white">Mark2 Cloud ERP</h2>
+              <h2 className="text-base font-bold text-zinc-900 dark:text-white">Nexmool Cloud ERP</h2>
               <p className="text-zinc-500 text-[11px]">GSTIN: 27AABCM8293Q1Z5</p>
               <p className="text-zinc-500 text-[11px]">Valid Until: {quotation.validUntil ? new Date(quotation.validUntil).toLocaleDateString('en-IN') : '30 Days'}</p>
             </div>

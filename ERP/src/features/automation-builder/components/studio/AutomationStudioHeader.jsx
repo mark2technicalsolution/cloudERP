@@ -7,7 +7,7 @@ export function AutomationStudioHeader({ onOpenExecutions, onCreateNew }) {
   return (
     <PageHeader
       title="Automation Studio"
-      description="Build, publish, and inspect automated workflows across Mark2 CloudERP modules and external APIs."
+      description="Build, publish, and inspect automated workflows across Nexmool CloudERP modules and external APIs."
       icon={Zap}
     >
       <Button

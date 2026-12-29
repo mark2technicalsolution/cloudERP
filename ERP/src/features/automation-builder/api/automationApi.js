@@ -1,5 +1,5 @@
 /**
- * @fileoverview API Client for Mark2 CloudERP Automation Builder.
+ * @fileoverview API Client for Nexmool CloudERP Automation Builder.
  * Wraps backend endpoints for workflow CRUD, drafts, validations, versioning,
  * rollbacks, and test executions.
  */

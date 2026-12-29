@@ -1,5 +1,5 @@
 /**
- * Pure RBAC & prerequisite eligibility helpers for the Mark2 Sales pipeline:
+ * Pure RBAC & prerequisite eligibility helpers for the Nexmool Sales pipeline:
  * Quotation -> Proforma Invoice (PI) -> Sales Order -> Delivery Challan -> Sales Invoice -> Receipt Voucher.
  * Keep framework-free so both React components and Node unit tests can import it directly.
  */

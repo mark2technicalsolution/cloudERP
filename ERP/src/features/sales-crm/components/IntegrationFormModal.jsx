@@ -871,7 +871,7 @@ const handleConnectAndSync = async (e) => {
                         Authenticate with {displayName}
                       </h4>
                       <p className="text-[11px] text-zinc-500 max-w-sm mx-auto mt-0.5">
-                        No API keys or secrets required. Click below to authorize Mark2 to receive leads directly from your campaigns.
+                        No API keys or secrets required. Click below to authorize Nexmool to receive leads directly from your campaigns.
                       </p>
                     </div>
                     <button

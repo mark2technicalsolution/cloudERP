@@ -642,7 +642,7 @@ export function AutomationEditorPage({ templateMode = false }) {
     }
   };
 
-  // Open Mark2-themed Publish Modal after client graph pre-check
+  // Open Nexmool-themed Publish Modal after client graph pre-check
   const handleOpenPublishModal = () => {
     const clientValidation = validateClientGraph(nodes, edges);
     if (!clientValidation.isValid) {

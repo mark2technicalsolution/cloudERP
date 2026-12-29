@@ -27,7 +27,7 @@ describe('Automation Builder Routing & Authorization Test Suite', () => {
     const authContext = {
       user: { role: 'system_admin', email: 'admin@mark2.in' },
       activeCompanyId: 'comp-101',
-      currentCompany: { id: 'comp-101', name: 'Mark2 Corp' },
+      currentCompany: { id: 'comp-101', name: 'Nexmool Corp' },
       modules: [{ name: 'WORKFLOW', active: true }],
       permissions: ['WORKFLOW_DEFINITIONS:READ', 'WORKFLOW:READ', 'WORKFLOW_DEFINITIONS:CREATE'],
     };

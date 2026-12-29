@@ -508,7 +508,7 @@ export default function QuotationAcceptancePage() {
 
       {/* Footer */}
       <div className="mt-8 text-center text-[11px] text-zinc-400 dark:text-[#6B7184]">
-        © {new Date().getFullYear()} {quotation.companyName || 'Mark2 ERP'}. All rights reserved.
+        © {new Date().getFullYear()} {quotation.companyName || 'Nexmool ERP'}. All rights reserved.
       </div>
     </div>
   );
