@@ -1337,7 +1337,7 @@ public class OrganizationAdministrationServiceImpl implements OrganizationAdmini
 
         String orgDisplayName = (org != null && org.getDisplayName() != null && !org.getDisplayName().isBlank())
                 ? org.getDisplayName()
-                : (org != null && org.getLegalName() != null ? org.getLegalName() : "Mark2 ERP");
+                : (org != null && org.getLegalName() != null ? org.getLegalName() : "Nexmool ERP");
 
         // 6. Token-derived idempotency key ensures retries for the same token are
         // de-duplicated by Communication Service

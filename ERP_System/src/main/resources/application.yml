@@ -92,7 +92,7 @@ info:
     description: ${DESCRIPTION:Cloud ERP Authentication and SSO Service}
     version: ${VERSION:1.0.0}
     developer: ${DEVELOPER:CloudERP Team}
-    organization: ${ORGANIZATION:Mark2}
+    organization: ${ORGANIZATION:Nexmool}
 
 logging:
   level:

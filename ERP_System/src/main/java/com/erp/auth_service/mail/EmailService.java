@@ -538,7 +538,7 @@ public class EmailService {
         try {
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setTo(to);
-            helper.setSubject("Your Mark2 ERP Account Is Ready — Set Your Password");
+            helper.setSubject("Your Nexmool ERP Account Is Ready — Set Your Password");
 
             String content = buildProvisioningEmailHtml(
                     escapeHtml(fullName),
@@ -575,7 +575,7 @@ public class EmailService {
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <title>Your Mark2 ERP Account Is Ready — Set Your Password</title>
+                <title>Your Nexmool ERP Account Is Ready — Set Your Password</title>
             </head>
             <body style="margin:0;padding:0;background-color:#f4f6f9;font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#1e293b;">
 
@@ -594,7 +594,7 @@ public class EmailService {
                                         style="background:linear-gradient(135deg,#0f172a 0%%,#1e293b 100%%);
                                                padding:36px 32px 30px;color:#ffffff;">
                                         <div style="font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#38bdf8;margin-bottom:8px;">
-                                            Mark2 Cloud ERP
+                                            Nexmool Cloud ERP
                                         </div>
                                         <h1 style="margin:0;color:#ffffff;font-size:24px;font-weight:700;letter-spacing:-0.5px;">
                                             Your Account Is Ready
@@ -614,7 +614,7 @@ public class EmailService {
                                         </p>
 
                                         <p style="margin:0 0 20px;">
-                                            Your user account has been created for <strong>%s</strong> in Mark2 ERP.
+                                            Your user account has been created for <strong>%s</strong> in Nexmool ERP.
                                         </p>
 
                                         <!-- ACCOUNT DETAILS SUMMARY -->
@@ -712,7 +712,7 @@ public class EmailService {
 
                                         <p style="margin:0;color:#475569;font-size:14px;">
                                             Regards,<br>
-                                            <strong style="color:#0f172a;">Mark2 ERP Team</strong>
+                                            <strong style="color:#0f172a;">Nexmool ERP Team</strong>
                                         </p>
 
                                     </td>
@@ -722,7 +722,7 @@ public class EmailService {
                                 <tr>
                                     <td align="center"
                                         style="background:#f8fafc;padding:20px 32px;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:12px;">
-                                        &copy; 2026 Mark2 Cloud ERP. All rights reserved.<br>
+                                        &copy; 2026 Nexmool Cloud ERP. All rights reserved.<br>
                                         <span style="font-size:11px;">This is an automated notification. Please do not reply directly to this email.</span>
                                     </td>
                                 </tr>
