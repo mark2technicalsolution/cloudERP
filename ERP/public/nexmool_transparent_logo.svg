@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404 264" width="404" height="264" role="img" aria-label="Nexmool">
+  <defs>
+    <!-- Left upward leg: emerald shadow at top crease fading to warm cream -->
+    <linearGradient id="nm-d-left" x1="58%" y1="0%" x2="28%" y2="75%">
+      <stop offset="0%" stop-color="#0a523c"/>
+      <stop offset="32%" stop-color="#5d7d6e"/>
+      <stop offset="68%" stop-color="#efe3cd"/>
+      <stop offset="100%" stop-color="#f6ead5"/>
+    </linearGradient>
+    <!-- Inner deep emerald triangle -->
+    <linearGradient id="nm-d-tri" x1="45%" y1="0%" x2="40%" y2="100%">
+      <stop offset="0%" stop-color="#0c5c42"/>
+      <stop offset="100%" stop-color="#032b1f"/>
+    </linearGradient>
+    <!-- Sweeping center diagonal: warm cream transitioning cleanly to violet -->
+    <linearGradient id="nm-d-diag" x1="28%" y1="22%" x2="86%" y2="96%">
+      <stop offset="0%" stop-color="#f6ead5"/>
+      <stop offset="44%" stop-color="#f6ead5"/>
+      <stop offset="68%" stop-color="#a283e8"/>
+      <stop offset="100%" stop-color="#7644e1"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(10, 10)">
+    <!-- Inner deep emerald triangle -->
+    <polygon points="94,244 139,106 184,162 114,244" fill="url(#nm-d-tri)"/>
+
+    <!-- Left slanted leg -->
+    <polygon points="0,244 74,0 132,54 74,244" fill="url(#nm-d-left)"/>
+
+    <!-- Right folded arm + vertical pillar -->
+    <path d="M236,80 L306,8 Q313,0 324,0 L383,0 L383,244 L328,244 L328,70 L273,124 Z" fill="#f6ead5"/>
+
+    <!-- Center sweeping diagonal ribbon -->
+    <path d="M74,0 L146,0 Q158,0 166,10 L355,244 L276,244 Q264,244 256,234 L74,0 Z" fill="url(#nm-d-diag)"/>
+  </g>
+</svg>
