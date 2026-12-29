@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import TasksActivitiesHeader from '../components/TasksActivitiesHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import {
   useGetCrmTasksQuery,
@@ -280,7 +281,12 @@ export default function TasksPage() {
   const { activities: actPerms } = useCrmPermissions();
 
   const rowActions = useMemo(() => {
-    const actions = [];
+    const actions = [
+      {
+        key: 'audit',
+        component: ({ row }) => <AuditLogHover audit={row.audit} />,
+      },
+    ];
     if (actPerms.canComplete) {
       actions.push({
         key: 'complete',

@@ -1,5 +1,7 @@
 package com.mark2.hrms.org.mapper;
 
+import com.mark2.hrms.common.dto.AuditMapper;
+
 import com.mark2.hrms.org.dto.request.ShiftRequest;
 import com.mark2.hrms.org.dto.response.ShiftResponse;
 import com.mark2.hrms.org.entity.Shift;
@@ -9,7 +11,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Builder;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
 public interface ShiftMapper {
 
     @Mapping(target = "id", ignore = true)

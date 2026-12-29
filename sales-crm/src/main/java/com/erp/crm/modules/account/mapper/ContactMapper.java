@@ -1,11 +1,12 @@
 package com.erp.crm.modules.account.mapper;
 
+import com.erp.crm.common.dto.AuditMapper;
 import com.erp.crm.modules.account.dto.request.ContactCreateRequest;
 import com.erp.crm.modules.account.dto.response.ContactResponse;
 import com.erp.crm.modules.account.entity.CrmContact;
 import org.mapstruct.*;
 
-@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE, uses = {AuditMapper.class})
 public interface ContactMapper {
 
     @Mapping(target = "id", ignore = true)

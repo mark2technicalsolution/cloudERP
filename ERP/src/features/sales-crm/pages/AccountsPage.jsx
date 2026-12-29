@@ -19,6 +19,7 @@ import { addAlert } from '../../notifications/notificationSlice';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import ConfirmModal from '../../../components/common/ConfirmModal';
@@ -235,6 +236,10 @@ export default function AccountsPage() {
         onClick: (row) => navigate(`${crmBase}/accounts/${row.id}`),
         tooltip: 'View Account Dossier',
         className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
+      });
+      actions.push({
+        key: 'audit',
+        component: ({ row }) => <AuditLogHover audit={row.audit} />,
       });
     }
     if (accountPerms.canOnboard) {

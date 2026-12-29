@@ -20,6 +20,7 @@ import Button from '../../../components/common/Button';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import { Select } from '../../../components/common';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import CrmKanbanBoard from '../components/CrmKanbanBoard';
 import OpportunityFormModal from '../components/OpportunityFormModal';
 import OpportunityDetailDrawer from '../components/OpportunityDetailDrawer';
@@ -318,6 +319,10 @@ const rowActions = useMemo(() => {
       tooltip: 'View Deal Details',
       className: 'hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40',
       onClick: (row) => setSelectedOpportunity(row),
+    },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />,
     },
     {
       key: 'create-quotation',

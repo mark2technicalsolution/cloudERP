@@ -14,6 +14,7 @@ import {
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { crmCoreTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
 import {
@@ -193,7 +194,12 @@ export default function ContactsPage() {
   };
 
   const rowActions = useMemo(() => {
-    const actions = [];
+    const actions = [
+      {
+        key: 'audit',
+        component: ({ row }) => <AuditLogHover audit={row.audit} />,
+      },
+    ];
     if (contactPerms.canUpdate) {
       actions.push({
         key: 'edit',

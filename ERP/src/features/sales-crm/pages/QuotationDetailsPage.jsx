@@ -21,6 +21,7 @@ import {
 } from '../../../api/sales-crm/crm.api';
 import QuotationApprovalModal from '../components/QuotationApprovalModal';
 import QuotationPrintModal from '../components/QuotationPrintModal';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 
 export default function QuotationDetailsPage() {
   const { id, companyId } = useParams();
@@ -231,6 +232,25 @@ export default function QuotationDetailsPage() {
               <span>Grand Total:</span>
               <span className="font-mono text-primary">₹{(quotation.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-zinc-200 dark:border-[#2A2F3D] grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Created By</p>
+            <p className="font-semibold text-zinc-800 dark:text-[#E6E8EE] mt-0.5">{resolveAuditActor(quotation, 'created', 'System')}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Created At</p>
+            <p className="text-zinc-600 dark:text-[#A0A6B5] mt-0.5">{resolveAuditTimestamp(quotation, 'created', '—')}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Updated By</p>
+            <p className="font-semibold text-zinc-800 dark:text-[#E6E8EE] mt-0.5">{resolveAuditActor(quotation, 'updated', 'System')}</p>
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Updated At</p>
+            <p className="text-zinc-600 dark:text-[#A0A6B5] mt-0.5">{resolveAuditTimestamp(quotation, 'updated', '—')}</p>
           </div>
         </div>
       </div>

@@ -1,5 +1,7 @@
 package com.mark2.hrms.employee.mapper;
 
+import com.mark2.hrms.common.dto.AuditMapper;
+
 import com.mark2.hrms.employee.dto.request.EmployeeEmergencyContactRequest;
 import com.mark2.hrms.employee.dto.response.EmployeeEmergencyContactResponse;
 import com.mark2.hrms.employee.entity.EmployeeEmergencyContact;
@@ -9,7 +11,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Builder;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
 public interface EmployeeEmergencyContactMapper {
 
     @Mapping(target = "id", ignore = true)

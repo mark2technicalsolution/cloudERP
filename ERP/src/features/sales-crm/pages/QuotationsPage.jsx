@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import PageHeader from '../../../components/common/PageHeader';
 import DataTable, { DataTableStatusBadge } from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import ConfirmModal from '../../../components/common/ConfirmModal';
 import useUrlFilters from '../../../hooks/useUrlFilters';
 import { extractPaginationMeta } from '../../../utils/paginationHelper';
@@ -212,7 +213,12 @@ export default function QuotationsPage() {
   const { quotations: quotePerms } = useCrmPermissions();
 
   const rowActions = useMemo(() => {
-    const actions = [];
+    const actions = [
+      {
+        key: 'audit',
+        component: ({ row }) => <AuditLogHover audit={row.audit} />,
+      },
+    ];
     if (quotePerms.canSubmitApproval) {
       actions.push({
         key: 'submit',

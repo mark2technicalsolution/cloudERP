@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import CrmTabCard from '../CrmTabCard';
 import InfoCard, { InfoField } from '../../../../../components/common/InfoCard';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../../../utils/auditDisplay';
 
 /**
  * Overview section for Lead Details.
@@ -177,6 +178,16 @@ export default function LeadOverviewSection({ lead, onEditInquiry }) {
             label="Compliance Status"
             value={lead.gstin ? 'GST Registered' : lead.pan ? 'PAN Recorded' : 'Not Provided'}
           />
+        </div>
+      </CrmTabCard>
+
+      {/* 4. Audit Log */}
+      <CrmTabCard title="Audit Log">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <InfoField label="Created By" value={resolveAuditActor(lead, 'created', 'System')} />
+          <InfoField label="Created At" value={resolveAuditTimestamp(lead, 'created', '—')} />
+          <InfoField label="Updated By" value={resolveAuditActor(lead, 'updated', 'System')} />
+          <InfoField label="Updated At" value={resolveAuditTimestamp(lead, 'updated', '—')} />
         </div>
       </CrmTabCard>
     </div>

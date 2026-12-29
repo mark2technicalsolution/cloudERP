@@ -5,6 +5,7 @@ import { useGetBatchesQuery } from '../../../api/inventory';
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
 import useApiFilters from '../../../hooks/useApiFilters';
 import FILTER_CONFIGS from '../../../constants/filterConfigs';
 import { exportRowsToCsv } from '../utils/manufacturingExport';
@@ -209,6 +210,12 @@ export default function BatchesPage() {
           pageIndexBase={0}
           onPageChange={paginationProps.onPageChange}
           onPageSizeChange={paginationProps.onPageSizeChange}
+          rowActions={(row) => [
+            {
+              key: 'audit',
+              component: ({ row: item }) => <AuditLogHover audit={item.audit} />,
+            },
+          ]}
           itemName="batches"
           emptyMessage="No batches found"
           emptyDescription="No batches recorded for this company in inventory."

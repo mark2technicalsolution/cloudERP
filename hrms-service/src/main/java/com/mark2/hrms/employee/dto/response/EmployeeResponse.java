@@ -1,5 +1,8 @@
 package com.mark2.hrms.employee.dto.response;
 
+import com.mark2.hrms.common.dto.AuditResponseDto;
+import com.mark2.hrms.common.dto.HasAudit;
+
 import com.mark2.hrms.common.enums.EmployeeStatus;
 import com.mark2.hrms.common.enums.EmploymentType;
 import lombok.*;
@@ -9,7 +12,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class EmployeeResponse {
+public class EmployeeResponse implements HasAudit {
     private UUID id;
     private UUID companyId;
     private UUID organizationId;
@@ -46,4 +49,8 @@ public class EmployeeResponse {
     private Boolean geofenceExempt;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
+
+    private UUID createdBy;
+    private UUID updatedBy;
+    private AuditResponseDto audit;
 }

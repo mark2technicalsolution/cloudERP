@@ -190,7 +190,7 @@ public class CrmCampaignServiceImpl implements CrmCampaignService {
     }
 
     private CampaignResponse mapToResponse(CrmCampaign c) {
-        return CampaignResponse.builder()
+        return com.erp.crm.common.dto.AuditMapper.applyAudit(c, CampaignResponse.builder()
                 .id(c.getId())
                 .companyId(c.getCompanyId())
                 .campaignCode(c.getCampaignCode())
@@ -210,7 +210,7 @@ public class CrmCampaignServiceImpl implements CrmCampaignService {
                 .ownerUserId(c.getOwnerUserId())
                 .createdAt(c.getCreatedAt())
                 .updatedAt(c.getUpdatedAt())
-                .build();
+                .build());
     }
 }
 

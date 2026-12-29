@@ -1,5 +1,7 @@
 package com.mark2.hrms.attendance.mapper;
 
+import com.mark2.hrms.common.dto.AuditMapper;
+
 import com.mark2.hrms.attendance.dto.request.BiometricDeviceRequest;
 import com.mark2.hrms.attendance.dto.response.BiometricDeviceResponse;
 import com.mark2.hrms.attendance.entity.BiometricDevice;
@@ -9,7 +11,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Builder;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
+@Mapper(uses = {AuditMapper.class}, componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE, builder = @Builder(disableBuilder = true))
 public interface BiometricDeviceMapper {
 
     @Mapping(target = "id", ignore = true)

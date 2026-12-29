@@ -1,5 +1,7 @@
 package com.erp.crm.modules.account.dto.response;
 
+import com.erp.crm.common.dto.AuditResponseDto;
+import com.erp.crm.common.dto.HasAudit;
 import com.erp.crm.modules.account.enums.AccountTier;
 import com.erp.crm.modules.account.enums.AccountType;
 import com.erp.crm.modules.account.enums.BusinessType;
@@ -14,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AccountResponse {
+public class AccountResponse implements HasAudit {
 
     private UUID id;
     private UUID companyId;
@@ -36,7 +38,10 @@ public class AccountResponse {
     private UUID ownerUserId;
     private Boolean isActive;
     private UUID accountMainCustomerId;
+    private UUID createdBy;
+    private UUID updatedBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private AuditResponseDto audit;
 }
 

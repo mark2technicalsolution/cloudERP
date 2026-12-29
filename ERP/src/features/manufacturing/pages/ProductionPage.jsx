@@ -26,6 +26,8 @@ import WorkflowActionButtons from '../../workflows/components/WorkflowActionButt
 import PageHeader from '../../../components/common/PageHeader';
 import ModuleTabs, { manufacturingTabs } from '../../../components/module-tabs';
 import DataTable from '../../../components/data-table';
+import AuditLogHover from '../../../components/common/AuditLogHover';
+import { resolveAuditActor, resolveAuditTimestamp } from '../../../utils/auditDisplay';
 import useApiFilters from '../../../hooks/useApiFilters';
 import FILTER_CONFIGS from '../../../constants/filterConfigs';
 import { useAppDispatch } from '../../../app/hooks';
@@ -331,6 +333,10 @@ export default function ProductionPage() {
       onClick: () => setViewingOrder(o),
       className: 'text-zinc-700 dark:text-zinc-300',
     },
+    {
+      key: 'audit',
+      component: ({ row }) => <AuditLogHover audit={row.audit} />,
+    },
   ];
 
   const handleExport = () => {
@@ -454,6 +460,10 @@ export default function ProductionPage() {
                 'End Date': viewingOrder.plannedEndDate || viewingOrder.estCompletion || '-',
                 Priority: viewingOrder.priority || 'MEDIUM',
                 Notes: viewingOrder.notes || 'None',
+                'Created By': resolveAuditActor(viewingOrder, 'created', 'System'),
+                'Created At': resolveAuditTimestamp(viewingOrder, 'created', '—'),
+                'Updated By': resolveAuditActor(viewingOrder, 'updated', 'System'),
+                'Updated At': resolveAuditTimestamp(viewingOrder, 'updated', '—'),
               }
             : {}
         }

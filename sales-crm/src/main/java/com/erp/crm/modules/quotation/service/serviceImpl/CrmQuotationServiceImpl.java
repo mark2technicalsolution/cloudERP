@@ -620,7 +620,7 @@ public class CrmQuotationServiceImpl implements CrmQuotationService {
                                                 .build())
                                 .toList();
 
-                return QuotationResponse.builder()
+                return com.erp.crm.common.dto.AuditMapper.applyAudit(quotation, QuotationResponse.builder()
                                 .id(quotation.getId())
                                 .companyId(quotation.getCompanyId())
                                 .quotationNumber(quotation.getQuotationNumber())
@@ -650,7 +650,7 @@ public class CrmQuotationServiceImpl implements CrmQuotationService {
                                 .items(itemResponses)
                                 .createdAt(quotation.getCreatedAt())
                                 .updatedAt(quotation.getUpdatedAt())
-                                .build();
+                                .build());
         }
 
         private void assertCanApproveCrmQuotation() {

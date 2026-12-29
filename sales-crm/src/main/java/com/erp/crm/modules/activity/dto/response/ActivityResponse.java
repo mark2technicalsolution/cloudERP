@@ -1,5 +1,7 @@
 package com.erp.crm.modules.activity.dto.response;
 
+import com.erp.crm.common.dto.AuditResponseDto;
+import com.erp.crm.common.dto.HasAudit;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -10,7 +12,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ActivityResponse {
+public class ActivityResponse implements HasAudit {
 
     private UUID id;
     private UUID companyId;
@@ -32,6 +34,10 @@ public class ActivityResponse {
     private Integer durationSeconds;
     private String outcome;
     private String callOutcome;
+    private UUID createdBy;
+    private UUID updatedBy;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    private AuditResponseDto audit;
 }
 

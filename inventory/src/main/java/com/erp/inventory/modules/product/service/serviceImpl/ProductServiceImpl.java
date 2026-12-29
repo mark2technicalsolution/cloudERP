@@ -52,6 +52,9 @@ public class ProductServiceImpl implements ProductService {
     private final StockMovementLineRepository stockMovementLineRepository;
     private final ProductBatchRepository productBatchRepository;
     private final ProductSerialRepository productSerialRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private AccountLookupService accountLookupService;
     private final ProductPriceRepository productPriceRepository;
     private final ProductIdGeneratorService productIdGeneratorService;
 
@@ -144,7 +147,7 @@ public class ProductServiceImpl implements ProductService {
         if (product.getBaseUomId() != null) {
             uomRepository.findByIdAndCompanyId(product.getBaseUomId(), companyId)
                     .ifPresent(uom -> uomInfoBuilder.id(uom.getId()).name(uom.getName()).code(uom.getCode())
-                            .symbol(uom.getCode()));
+                            .symbol(resolveUomSymbol(uom)));
         }
 
         var hsnSacBuilder = HsnSacInfo.builder();
@@ -268,22 +271,10 @@ public class ProductServiceImpl implements ProductService {
 
         var accountingInfo = com.erp.inventory.modules.product.dto.response.ProductDetailResponse.AccountingInfo
                 .builder()
-                .inventoryAccount(product.getInventoryAccountId() != null
-                        ? com.erp.inventory.modules.product.dto.response.ProductDetailResponse.AccountInfo.builder()
-                                .id(product.getInventoryAccountId()).build()
-                        : null)
-                .cogsAccount(product.getCogsAccountId() != null
-                        ? com.erp.inventory.modules.product.dto.response.ProductDetailResponse.AccountInfo.builder()
-                                .id(product.getCogsAccountId()).build()
-                        : null)
-                .salesAccount(product.getSalesAccountId() != null
-                        ? com.erp.inventory.modules.product.dto.response.ProductDetailResponse.AccountInfo.builder()
-                                .id(product.getSalesAccountId()).build()
-                        : null)
-                .purchaseAccount(product.getPurchaseAccountId() != null
-                        ? com.erp.inventory.modules.product.dto.response.ProductDetailResponse.AccountInfo.builder()
-                                .id(product.getPurchaseAccountId()).build()
-                        : null)
+                .inventoryAccount(buildAccountInfo(product.getInventoryAccountId(), companyId))
+                .cogsAccount(buildAccountInfo(product.getCogsAccountId(), companyId))
+                .salesAccount(buildAccountInfo(product.getSalesAccountId(), companyId))
+                .purchaseAccount(buildAccountInfo(product.getPurchaseAccountId(), companyId))
                 .build();
 
         var metadata = com.erp.inventory.modules.product.dto.response.ProductDetailResponse.Metadata.builder()
@@ -479,9 +470,50 @@ public class ProductServiceImpl implements ProductService {
         UUID company = TenantUtils.resolveCompanyId(companyId);
         if (response.getBaseUomId() != null) {
             uomRepository.findByIdAndCompanyId(response.getBaseUomId(), company)
-                    .ifPresent(uom -> response.setBaseUomCode(uom.getCode()));
+                    .ifPresent(uom -> {
+                        response.setBaseUomCode(uom.getCode());
+                        response.setBaseUomName(uom.getName());
+                        response.setBaseUomSymbol(resolveUomSymbol(uom));
+                    });
         }
 
         return response;
+    }
+
+    private com.erp.inventory.modules.product.dto.response.ProductDetailResponse.AccountInfo buildAccountInfo(
+            UUID accountId, UUID companyId) {
+        if (accountId == null) {
+            return null;
+        }
+        var builder = com.erp.inventory.modules.product.dto.response.ProductDetailResponse.AccountInfo.builder()
+                .id(accountId);
+        if (accountLookupService != null) {
+            AccountLookupService.AccountSummary summary = accountLookupService.resolveAccount(accountId, companyId);
+            if (summary != null) {
+                builder.code(summary.code()).name(summary.name());
+            }
+        }
+        return builder.build();
+    }
+
+    private String resolveUomSymbol(com.erp.inventory.modules.product.entity.UnitOfMeasure uom) {
+        if (uom == null) {
+            return null;
+        }
+        String name = uom.getName() != null ? uom.getName().trim().toLowerCase() : "";
+        return switch (name) {
+            case "pieces", "piece", "pcs" -> "PCS";
+            case "kilogram", "kilograms", "kg" -> "KG";
+            case "gram", "grams", "gm" -> "GM";
+            case "litre", "litres", "liter", "liters", "ltr" -> "LTR";
+            case "millilitre", "millilitres", "ml" -> "ML";
+            case "meter", "meters", "metre", "metres", "mtr" -> "MTR";
+            case "box", "boxes" -> "BOX";
+            case "dozen", "dozens", "doz" -> "DOZ";
+            case "unit", "units" -> "UNIT";
+            case "set", "sets" -> "SET";
+            case "pack", "packs" -> "PACK";
+            default -> uom.getCode();
+        };
     }
 }

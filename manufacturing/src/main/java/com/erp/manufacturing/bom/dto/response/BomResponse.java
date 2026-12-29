@@ -1,5 +1,6 @@
 package com.erp.manufacturing.bom.dto.response;
 
+import com.erp.manufacturing.common.dto.AuditResponseDto;
 import com.erp.manufacturing.common.enums.BomStatus;
 import com.erp.manufacturing.common.enums.BomType;
 import lombok.Builder;
@@ -31,4 +32,5 @@ public class BomResponse {
     private final UUID createdBy;
     private final UUID updatedBy;
     private final Boolean isDeleted;
+    private final AuditResponseDto audit;
 }

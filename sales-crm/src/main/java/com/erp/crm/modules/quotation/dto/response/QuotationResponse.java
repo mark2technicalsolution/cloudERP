@@ -1,5 +1,7 @@
 package com.erp.crm.modules.quotation.dto.response;
 
+import com.erp.crm.common.dto.AuditResponseDto;
+import com.erp.crm.common.dto.HasAudit;
 import com.erp.crm.modules.quotation.enums.DiscountType;
 import com.erp.crm.modules.quotation.enums.QuotationApprovalStatus;
 import com.erp.crm.modules.quotation.enums.QuotationStatus;
@@ -16,7 +18,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class QuotationResponse {
+public class QuotationResponse implements HasAudit {
 
     private UUID id;
     private UUID companyId;
@@ -45,8 +47,11 @@ public class QuotationResponse {
     private UUID workflowTransactionId;
     private UUID accountMainSalesOrderId;
     private List<ItemResponse> items;
+    private UUID createdBy;
+    private UUID updatedBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private AuditResponseDto audit;
 
     @Getter
     @Setter
