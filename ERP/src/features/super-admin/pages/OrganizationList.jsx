@@ -202,7 +202,7 @@ export default function OrganizationList() {
         </div>
       )}
 
-      <div className="flex-1 overflow-hidden flex flex-col min-w-0 min-h-0">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
         <DataTable
           showIndex
           selectable

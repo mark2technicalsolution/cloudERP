@@ -40,6 +40,16 @@ export default function DataTableBody({
 }) {
   const selectAllRef = React.useRef(null);
   const mobileSelectAllRef = React.useRef(null);
+  const [localExpandedMobileIds, setLocalExpandedMobileIds] = React.useState(() => new Set());
+
+  const toggleLocalMobileExpand = (key) => {
+    setLocalExpandedMobileIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
 
   const getRowKey = (row, index) => {
     if (typeof rowKey === 'function') return rowKey(row, index);
@@ -131,7 +141,7 @@ export default function DataTableBody({
     return (
       <div className={`flex-1 min-h-0 min-w-0 flex flex-col ${tableClassName}`}>
         {/* ── DESKTOP & TABLET TABLE (>= 640px, EXACT ORIGINAL PRESERVED) ── */}
-        <div className="hidden sm:block flex-1 overflow-auto min-h-0 min-w-0 custom-scrollbar">
+        <div className="hidden sm:block flex-1 overflow-auto touch-scroll min-h-0 min-w-0 custom-scrollbar">
           <table className="w-full text-left text-sm whitespace-nowrap" aria-label="Data table">
             <thead className="bg-[var(--color-table-header)] dark:bg-[#161922] border-b border-[var(--color-border)] dark:border-[#2A2F3D] text-[var(--color-text-primary)] dark:text-[#A0A6B5] font-semibold sticky top-0 z-20">
               <tr>
@@ -253,7 +263,7 @@ export default function DataTableBody({
         </div>
 
         {/* ── MOBILE CARD-BASED VIEW (< 640px screens) ── */}
-        <div className="sm:hidden flex-1 overflow-y-auto touch-scroll p-3 space-y-2.5 min-h-0 bg-[var(--color-bg-base)] dark:bg-[#0F1117]/30">
+        <div className="sm:hidden flex-1 overflow-y-visible md:overflow-y-auto p-3 space-y-2.5 min-h-0 bg-[var(--color-bg-base)] dark:bg-[#0F1117]/30">
           {/* Mobile Select All Header Strip */}
           {selectable && data && data.length > 0 && !loading && (
                 <div className="flex items-center justify-between px-3 py-2 bg-white dark:bg-[#161922] border border-zinc-200/80 dark:border-[#2A2F3D] rounded-xl text-xs shadow-2xs">
@@ -324,9 +334,12 @@ export default function DataTableBody({
                   /* Mobile Card List */
                   data.map((row, index) => {
                     const key = typeof rowKey === 'function' ? rowKey(row, index) : row[rowKey] || index;
-                    const isExpanded = expandedRowId !== undefined && expandedRowId !== null
+                    const isControlledExpanded = expandedRowId !== undefined && expandedRowId !== null
                       ? expandedRowId === key || expandedRowId === row.id
                       : false;
+                    const isExpanded = renderExpandedRow && onToggleExpand
+                      ? isControlledExpanded
+                      : localExpandedMobileIds.has(key);
                     const isSelected = selectedRows.includes(key);
 
                     // Determine Code / Identifier
@@ -358,6 +371,10 @@ export default function DataTableBody({
                       });
 
                       const rowTitle = typeof rawNameVal === 'string' ? rawNameVal : (typeof rawCodeVal === 'string' ? rawCodeVal : `Row #${index + 1}`);
+                      // Split remaining columns: first 4 in compact 2x2 preview grid, rest inside expandable drawer
+                      const primaryMobileCols = bodyColumns.slice(0, 4);
+                      const extraMobileCols = bodyColumns.slice(4);
+                      const hasMobileDetails = Boolean(renderExpandedRow || extraMobileCols.length > 0);
 
                       return (
                         <div
@@ -403,14 +420,14 @@ export default function DataTableBody({
 
                                   {/* Code Badge */}
                                   {codeRendered && (
-                                    <div className="shrink-0 truncate font-mono text-xs">
+                                    <div className="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap font-mono text-xs [&>*]:max-w-full [&>*]:truncate [&>*]:inline-block [&>*]:align-middle">
                                       {codeRendered}
                                     </div>
                                   )}
 
                                   {/* Status Badge */}
                                   {statusRendered && (
-                                    <div className="shrink-0 ml-auto mr-1">
+                                    <div className="shrink-0 ml-auto">
                                       {statusRendered}
                                     </div>
                                   )}
@@ -441,10 +458,10 @@ export default function DataTableBody({
                                 </div>
                               )}
 
-                              {/* 3. Card Data Fields (Clean 2-Column Grid) */}
-                              {bodyColumns.length > 0 && (
+                              {/* 3. Card Data Fields (Clean 2-Column Preview Grid) */}
+                              {primaryMobileCols.length > 0 && (
                                   <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 text-xs pt-0.5">
-                                    {bodyColumns.map((col) => {
+                                    {primaryMobileCols.map((col) => {
                                       const colKey = col.key || col.id;
                                       const rawVal = row[colKey];
                                       const rendered = col.render
@@ -456,7 +473,7 @@ export default function DataTableBody({
                                           <span className="text-[11px] uppercase font-bold text-zinc-400 dark:text-[#6B7184] tracking-wider block truncate">
                                             {col.label || col.header || colKey}
                                           </span>
-                                            <div className="text-zinc-800 dark:text-[#E6E8EE] font-medium text-xs">
+                                            <div className="text-zinc-800 dark:text-[#E6E8EE] font-medium text-xs break-words">
                                               {rendered}
                                             </div>
                                           </div>
@@ -466,14 +483,18 @@ export default function DataTableBody({
                                       )
                                     }
 
-                {/* 4. Expandable Details Drawer Toggle */ }
-                { renderExpandedRow && (
+                {/* 4. Expandable Details Drawer Toggle (Auto for extra columns or custom renderExpandedRow) */ }
+                { hasMobileDetails && (
                                         <div className="pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]/60 flex items-center justify-between">
                                           <button
                                             type="button"
                                             onClick={(e) => {
                                               e.stopPropagation();
-                                              onToggleExpand && onToggleExpand(key, row);
+                                              if (renderExpandedRow && onToggleExpand) {
+                                                onToggleExpand(key, row);
+                                              } else {
+                                                toggleLocalMobileExpand(key);
+                                              }
                                             }}
                                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary dark:text-[#4C8DFF] hover:underline cursor-pointer py-0.5"
                                           >
@@ -484,9 +505,33 @@ export default function DataTableBody({
                                       )}
 
                                     {/* Expanded content slot */}
-                                    {isExpanded && renderExpandedRow && (
-                                      <div className="pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]/60 text-xs animate-fade-in">
-                                        {renderExpandedRow(row)}
+                                    {isExpanded && hasMobileDetails && (
+                                      <div className="pt-2.5 border-t border-zinc-100 dark:border-[#2A2F3D]/60 text-xs space-y-2.5 animate-fade-in">
+                                        {extraMobileCols.length > 0 && (
+                                          <div className="rounded-xl border border-zinc-200/70 dark:border-[#2A2F3D] p-2.5 space-y-2 bg-zinc-50/40 dark:bg-[#10131A]/40">
+                                            {extraMobileCols.map((col) => {
+                                              const colKey = col.key || col.id;
+                                              const rawVal = row[colKey];
+                                              const rendered = col.render
+                                                ? col.render(rawVal, row, index)
+                                                : (rawVal !== undefined && rawVal !== null && rawVal !== '' ? String(rawVal) : '—');
+                                              return (
+                                                <div
+                                                  key={colKey}
+                                                  className="rounded-lg bg-white dark:bg-[#1D212C] border border-zinc-200/60 dark:border-[#2A2F3D] px-3 py-2.5 space-y-0.5"
+                                                >
+                                                  <span className="text-[10px] uppercase font-bold text-zinc-400 dark:text-[#6B7184] tracking-wider block">
+                                                    {col.label || col.header || colKey}
+                                                  </span>
+                                                  <div className="text-zinc-800 dark:text-[#E6E8EE] font-semibold text-xs break-words">
+                                                    {rendered}
+                                                  </div>
+                                                </div>
+                                              );
+                                            })}
+                                          </div>
+                                        )}
+                                        {renderExpandedRow && renderExpandedRow(row)}
                                       </div>
                                     )}
                                   </div>

@@ -321,8 +321,8 @@ export default function HrAuditLogsPage() {
               </div>
 
               {viewMode === 'formatted' && (oldObj || newObj) ? (
-                <div className="border border-[var(--color-border)] rounded-lg overflow-hidden max-h-[55vh] overflow-y-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="w-full max-w-full min-w-0 border border-[var(--color-border)] rounded-lg overflow-auto touch-scroll max-h-[55vh]">
+                  <table className="w-full min-w-[560px] text-left border-collapse text-xs">
                     <thead className="bg-[var(--color-surface-2)] sticky top-0 z-10 border-b border-[var(--color-border)]">
                       <tr className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                         <th className="px-3.5 py-2.5 w-1/3">Field</th>

@@ -355,20 +355,21 @@ export default function DataTableHeader({
             )}
 
                 {/* 2. Compact Mobile Controls Bar */}
-                <div className="flex items-center justify-between gap-1.5 pt-0.5">
-                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                     {/* Selection Count Pill */}
                     {selectable && selectedCount > 0 && (
-                        <div className="flex items-center gap-1 px-2.5 h-9 bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] rounded-lg text-xs font-semibold shadow-2xs shrink-0">
-                          <span>{selectedCount} sel</span>
+                        <div className="flex items-center gap-1 px-2.5 h-9 bg-[var(--color-primary)] text-white dark:bg-[#4C8DFF] rounded-lg text-xs font-semibold shadow-2xs shrink-0 whitespace-nowrap">
+                          <span>{selectedCount} selected</span>
                           {onClearSelection && (
                             <button
                               type="button"
                               onClick={onClearSelection}
-                              className="p-0.5 text-white/80 hover:text-white rounded ml-0.5"
+                              className="p-0.5 text-white hover:bg-white/20 rounded ml-0.5 transition-colors cursor-pointer inline-flex items-center justify-center"
+                              style={{ color: '#FFFFFF' }}
                               aria-label="Clear selection"
                             >
-                              <X size={12} strokeWidth={2.5} />
+                              <X size={13} strokeWidth={2.5} color="#FFFFFF" />
                             </button>
                           )}
                         </div>

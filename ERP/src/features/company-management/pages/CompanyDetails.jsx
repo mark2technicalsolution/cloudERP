@@ -626,7 +626,7 @@ export default function CompanyDetails() {
 
             <div className="w-full overflow-hidden border border-zinc-200 dark:border-[#2A2F3D] rounded-none bg-[var(--color-surface)]">
               <div className="w-full overflow-x-auto">
-                <table className="w-full table-fixed text-left text-xs divide-y divide-zinc-200 dark:divide-[#2A2F3D]">
+                <table className="w-full min-w-[680px] table-fixed text-left text-xs divide-y divide-zinc-200 dark:divide-[#2A2F3D]">
                   <colgroup>
                     <col style={{ width: '7%' }} />
                     <col style={{ width: '23%' }} />

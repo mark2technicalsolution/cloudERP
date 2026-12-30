@@ -36,8 +36,8 @@ export default function GrnLineItemsTable({
           No items found for this Purchase Order.
         </div>
       ) : (
-        <div className="w-full max-w-full overflow-hidden border border-zinc-200/80 rounded-xl shadow-2xs">
-          <table className="table-fixed w-full text-left border-collapse">
+        <div className="w-full max-w-full min-w-0 overflow-x-auto touch-scroll border border-zinc-200/80 rounded-xl shadow-2xs">
+          <table className="table-fixed w-full min-w-[1080px] text-left border-collapse">
             <colgroup>
               <col className="w-[30px]" />
               <col className="min-w-[140px]" />
