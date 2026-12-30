@@ -151,23 +151,41 @@ export default function LandingNavbar({ isAuthenticated, onOpenSignIn }) {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
             {/* LEFT: Brand Lockup + Monospace Edition Tag */}
-            <Link to="/" className="flex items-center gap-3 shrink-0 group">
-              <MarkLogo
-                variant="auto"
-                alt="Nexmool Logo"
-                className="h-5 sm:h-6 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
-              />
+            <div className="flex items-center gap-3 shrink-0 group">
+              <Link to="/" className="shrink-0">
+                <MarkLogo
+                  variant="auto"
+                  alt="Nexmool Logo"
+                  className="h-5 sm:h-6 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+                />
+              </Link>
               <div className="flex items-center gap-2.5">
-                <span className="font-display font-bold text-lg sm:text-xl text-[#083828] dark:text-[#f6ead5] tracking-wider leading-none">
-                  NEXMOOL ERP
-                </span>
+                <div className="flex flex-col leading-none">
+                  <Link
+                    to="/"
+                    className="font-display font-bold text-lg sm:text-xl text-[#083828] dark:text-[#f6ead5] tracking-wider leading-none"
+                  >
+                    NEXMOOL ERP
+                  </Link>
+                  <span className="mt-0.5 text-[9px] font-medium tracking-wide text-[#6D7E8F] dark:text-[#8B9BB4] leading-none">
+                    Powered by{' '}
+                    <a
+                      href="https://nexmool.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-[#083828] dark:hover:text-[#f6ead5] hover:underline transition-colors"
+                    >
+                      Nexmool
+                    </a>
+                  </span>
+                </div>
                 <span className="hidden sm:inline-block h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />
                 <span className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#6D7E8F] dark:text-[#8B9BB4]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#34B68A]" />
                   <span>v2.4 Cloud</span>
                 </span>
               </div>
-            </Link>
+            </div>
 
             {/* CENTER: Numbered Editorial Navigation with Hairline Sliding Underline */}
             <nav

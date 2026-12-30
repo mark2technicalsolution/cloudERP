@@ -75,17 +75,30 @@ export default function AuthLayout() {
       {/* ── Left Side: Calm, Easy-to-Understand Guide Panel (Hidden on Mobile) ── */}
       <div className="hidden lg:flex lg:w-[44%] xl:w-[45%] relative bg-[#F6F8FA] dark:bg-[#1C1F24] text-[#344454] dark:text-[#E5E7EB] flex-col justify-between p-10 xl:p-14 border-r border-[#CBD3DC] dark:border-[#2E343D] transition-colors duration-300">
         {/* Top Brand Lockup */}
-        <Link to="/" className="flex items-center gap-3 w-fit group">
-          <MarkLogo variant="auto" className="h-9 w-auto object-contain object-left" />
+        <div className="flex items-center gap-3 w-fit group">
+          <Link to="/" className="shrink-0">
+            <MarkLogo variant="auto" className="h-7 w-auto object-contain object-left" />
+          </Link>
           <div className="leading-none">
-            <span className="font-display font-bold text-base tracking-tight text-[#344454] dark:text-[#F3F4F6] block">
-              Nexmool ERP
-            </span>
-            <span className="text-[11px] font-medium text-[#475768] dark:text-[#9CA3AF]">
-              Enterprise Cloud
+            <Link
+              to="/"
+              className="font-display font-bold text-lg tracking-wider text-[#083828] dark:text-[#f6ead5] block leading-none"
+            >
+              NEXMOOL ERP
+            </Link>
+            <span className="mt-1 block text-[10px] font-medium tracking-wide text-[#475768] dark:text-[#9CA3AF]">
+              Powered by{' '}
+              <a
+                href="https://nexmool.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#083828] dark:hover:text-[#f6ead5] hover:underline transition-colors"
+              >
+                Nexmool
+              </a>
             </span>
           </div>
-        </Link>
+        </div>
 
         {/* Middle: Clear, Plain-English Orientation */}
         <div className="max-w-md my-auto py-8 space-y-7">
@@ -142,7 +155,17 @@ export default function AuthLayout() {
 
         {/* Bottom Footer */}
         <div className="flex items-center justify-between text-xs text-[#475768] dark:text-[#9CA3AF] pt-5 border-t border-[#CBD3DC] dark:border-[#2E343D]">
-          <span>&copy; {new Date().getFullYear()} Nexmool ERP</span>
+          <span>
+            &copy; {new Date().getFullYear()} Nexmool ERP &middot; Powered by{' '}
+            <a
+              href="https://nexmool.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#344454] dark:text-[#E5E7EB] hover:text-[#34B68A] hover:underline transition-colors"
+            >
+              Nexmool
+            </a>
+          </span>
           <Link
             to="/try-free"
             className="inline-flex items-center gap-1 font-semibold text-[#344454] dark:text-[#34B68A] hover:underline"
@@ -162,19 +185,46 @@ export default function AuthLayout() {
 
         <div className="flex-1 flex flex-col items-center justify-center p-5 sm:p-8 lg:p-12 w-full min-h-full">
           {/* Mobile Logo */}
-          <Link to="/" className="lg:hidden mb-6 flex items-center gap-2.5">
-            <MarkLogo variant="auto" className="h-9 w-auto object-contain" />
-            <span className="font-display font-bold text-base text-[#344454] dark:text-[#F3F4F6]">
-              Nexmool ERP
-            </span>
-          </Link>
+          <div className="lg:hidden mb-6 flex items-center gap-2.5">
+            <Link to="/" className="shrink-0">
+              <MarkLogo variant="auto" className="h-6 w-auto object-contain" />
+            </Link>
+            <div className="leading-none">
+              <Link
+                to="/"
+                className="font-display font-bold text-lg tracking-wider text-[#083828] dark:text-[#f6ead5] block leading-none"
+              >
+                NEXMOOL ERP
+              </Link>
+              <span className="mt-0.5 block text-[10px] font-medium tracking-wide text-[#475768] dark:text-[#9CA3AF]">
+                Powered by{' '}
+                <a
+                  href="https://nexmool.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#083828] dark:hover:text-[#f6ead5] hover:underline transition-colors"
+                >
+                  Nexmool
+                </a>
+              </span>
+            </div>
+          </div>
 
           <div className="w-full flex justify-center mx-auto">
             <Outlet />
           </div>
 
           <p className="lg:hidden mt-10 text-xs text-[#475768] dark:text-[#9CA3AF] text-center px-4">
-            &copy; {new Date().getFullYear()} Nexmool ERP &bull;{' '}
+            &copy; {new Date().getFullYear()} Nexmool ERP &middot; Powered by{' '}
+            <a
+              href="https://nexmool.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#344454] dark:text-[#E5E7EB] hover:text-[#34B68A] hover:underline transition-colors"
+            >
+              Nexmool
+            </a>{' '}
+            &bull;{' '}
             <Link to="/try-free" className="font-semibold text-[#344454] dark:text-[#34B68A] hover:underline">
               Start free trial
             </Link>

@@ -33,23 +33,41 @@ export default function LandingFooter({ onOpenSignIn, onSelectModule }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Architectural Strip */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 mb-10 border-b border-[#CBD3DC] dark:border-[#343A43]">
-          <Link to="/" className="flex items-center gap-3 group">
-            <MarkLogo
-              variant="auto"
-              alt="Nexmool Logo"
-              className="h-5 sm:h-6 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
-            />
+          <div className="flex items-center gap-3 group">
+            <Link to="/" className="shrink-0">
+              <MarkLogo
+                variant="auto"
+                alt="Nexmool Logo"
+                className="h-5 sm:h-6 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+              />
+            </Link>
             <div className="flex items-center gap-2.5">
-              <span className="font-display font-bold text-lg sm:text-xl text-[#083828] dark:text-[#f6ead5] tracking-wider leading-none">
-                NEXMOOL ERP
-              </span>
+              <div className="flex flex-col leading-none">
+                <Link
+                  to="/"
+                  className="font-display font-bold text-lg sm:text-xl text-[#083828] dark:text-[#f6ead5] tracking-wider leading-none"
+                >
+                  NEXMOOL ERP
+                </Link>
+                <span className="mt-1 text-[10px] font-medium tracking-wide text-[#6D7E8F] dark:text-[#8B9BB4] leading-none">
+                  Powered by{' '}
+                  <a
+                    href="https://nexmool.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#083828] dark:hover:text-[#f6ead5] hover:underline transition-colors"
+                  >
+                    Nexmool
+                  </a>
+                </span>
+              </div>
               <span className="h-4 w-px bg-[#CBD3DC] dark:bg-[#343A43]" />
               <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[#6D7E8F] dark:text-[#8B9BB4]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#34B68A]" />
                 <span>v2.4 Enterprise Cloud</span>
               </span>
             </div>
-          </Link>
+          </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
             {onOpenSignIn && (
@@ -190,8 +208,18 @@ export default function LandingFooter({ onOpenSignIn, onSelectModule }) {
 
         {/* Bottom Copyright, Stack & Back-to-Top */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
-          <div className="text-[#475768] dark:text-[#8B9BB4]">
+          <div className="text-[#475768] dark:text-[#8B9BB4] text-center sm:text-left">
             &copy; {new Date().getFullYear()} Nexmool ERP Enterprise Platform. All rights reserved.
+            <span className="mx-2 text-[#CBD3DC] dark:text-[#343A43]">&middot;</span>
+            Powered by{' '}
+            <a
+              href="https://nexmool.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#344454] dark:text-[#E5E7EB] hover:text-[#34B68A] dark:hover:text-[#34B68A] hover:underline transition-colors"
+            >
+              Nexmool
+            </a>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 text-[#475768] dark:text-[#8B9BB4]">
             <span className="font-mono">PostgreSQL 16 &bull; Spring Boot 3 &bull; React 18</span>
