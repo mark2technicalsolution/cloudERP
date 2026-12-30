@@ -447,7 +447,7 @@ export default function AccountantLayout() {
                 onClick={openHelp}
                 aria-label="Keyboard Shortcuts"
                 title="Keyboard Shortcuts (Shift + ?)"
-                className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl transition-colors border hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
+                className="hidden sm:flex relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 items-center justify-center rounded-xl transition-colors border hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
               >
                 <Keyboard size={18} />
               </button>

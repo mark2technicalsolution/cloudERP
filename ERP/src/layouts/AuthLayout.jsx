@@ -70,7 +70,7 @@ export function ToastNotification() {
 
 export default function AuthLayout() {
   return (
-    <div className="min-h-screen w-screen flex font-sans overflow-x-clip selection:bg-[#34B68A]/20 selection:text-[#344454] dark:selection:text-white bg-[#ECEFF2] dark:bg-[#17191D] text-[#344454] dark:text-[#E5E7EB] transition-colors duration-300">
+    <div className="min-h-screen w-full flex font-sans overflow-x-clip selection:bg-[#34B68A]/20 selection:text-[#344454] dark:selection:text-white bg-[#ECEFF2] dark:bg-[#17191D] text-[#344454] dark:text-[#E5E7EB] transition-colors duration-300">
 
       {/* ── Left Side: Calm, Easy-to-Understand Guide Panel (Hidden on Mobile) ── */}
       <div className="hidden lg:flex lg:w-[44%] xl:w-[45%] relative bg-[#F6F8FA] dark:bg-[#1C1F24] text-[#344454] dark:text-[#E5E7EB] flex-col justify-between p-10 xl:p-14 border-r border-[#CBD3DC] dark:border-[#2E343D] transition-colors duration-300">

@@ -345,7 +345,7 @@ export default function CompanyLayout() {
   const sidebarContent = useMemo(() => (
     <>
       {/* Brand */}
-      <div className="h-[56px] px-6 flex items-center gap-3 shrink-0 bg-transparent border-b border-zinc-100/50 dark:border-[#2A2F3D]">
+      <div className="h-[56px] pl-4 pr-12 lg:px-6 flex items-center gap-2 shrink-0 bg-transparent border-b border-zinc-100/50 dark:border-[#2A2F3D]">
         <div className="w-24 h-10 flex items-center justify-start transform transition-transform hover:scale-105">
           <MarkLogo variant="auto" className="w-full h-full object-contain object-left" />
         </div>
@@ -564,7 +564,7 @@ export default function CompanyLayout() {
                 onClick={openHelp}
                 aria-label="Keyboard Shortcuts"
                 title="Keyboard Shortcuts (Shift + ?)"
-                className="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 flex items-center justify-center rounded-xl transition-colors border hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
+                className="hidden sm:flex relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 items-center justify-center rounded-xl transition-colors border hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 border-transparent hover:border-zinc-200 dark:hover:border-zinc-700"
               >
                 <Keyboard size={18} />
               </button>
