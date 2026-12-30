@@ -1,4 +1,5 @@
 import React from 'react';
+import MarkLogo from './MarkLogo';
 
 // ── Base shimmer box ────────────────────────────────────────────────────────
 // Uses a pseudo-element sweep powered by Tailwind's animate-shimmer keyframe.
@@ -158,165 +159,104 @@ export function PageLoader({ message = 'Loading…', className = '' }) {
       aria-live="polite"
     >
       {/* Center Orbital Spinner + Nexmool Logo */}
-      <div className="relative w-20 h-20 flex items-center justify-center shrink-0">
-        {/* Soft Ambient Halo (Theme Primary) */}
+      <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
+        {/* Soft Ambient Halo (Brand Emerald -> Violet Glow) */}
         <div
-          className="absolute inset-0 rounded-full blur-xl pointer-events-none"
+          className="absolute -inset-2 rounded-full blur-2xl pointer-events-none"
           style={{
-            backgroundColor: 'var(--color-primary-light)',
-            animation: 'loader-breathe 2.2s ease-in-out infinite',
+            background: 'radial-gradient(circle, rgba(27,107,83,0.18) 0%, rgba(118,68,225,0.14) 65%, transparent 100%)',
+            animation: 'loader-breathe 2.6s ease-in-out infinite',
           }}
         />
 
         {/* Subtle Static Track */}
         <div
-          className="absolute inset-0 rounded-full border-2"
+          className="absolute inset-0 rounded-full border"
           style={{ borderColor: 'var(--color-border)' }}
         />
 
-        {/* Outer Gradient Arc Ring */}
+        {/* Smooth Emerald-to-Violet Gradient Arc Ring */}
         <svg
-          className="absolute inset-0 w-20 h-20 -rotate-90"
-          viewBox="0 0 80 80"
+          className="absolute inset-0 w-24 h-24 -rotate-90"
+          viewBox="0 0 96 96"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          style={{ animation: 'loader-spin 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite' }}
+          style={{ animation: 'loader-spin 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite' }}
           aria-hidden="true"
         >
           <defs>
             <linearGradient id="pageLoaderArc" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style={{ stopColor: 'var(--color-primary-hover)' }} />
-              <stop offset="55%" style={{ stopColor: 'var(--color-primary)' }} />
-              <stop offset="100%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0 }} />
+              <stop offset="0%" stopColor="#083828" stopOpacity="0" />
+              <stop offset="45%" stopColor="#1b6b53" />
+              <stop offset="100%" stopColor="#7644e1" />
             </linearGradient>
           </defs>
           <circle
-            cx="40"
-            cy="40"
-            r="38"
+            cx="48"
+            cy="48"
+            r="46.5"
             stroke="url(#pageLoaderArc)"
             strokeWidth="2.5"
             strokeLinecap="round"
-            strokeDasharray="150 240"
+            strokeDasharray="120 300"
           />
         </svg>
 
-        {/* Inner Counter-Rotating Hairline Arc */}
-        <svg
-          className="absolute inset-1.5 w-[68px] h-[68px]"
-          viewBox="0 0 68 68"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          style={{ animation: 'loader-spin-reverse 2.4s linear infinite' }}
-          aria-hidden="true"
-        >
-          <circle
-            cx="34"
-            cy="34"
-            r="32"
-            style={{ stroke: 'var(--color-primary)', opacity: 0.35 }}
-            strokeWidth="1"
-            strokeLinecap="round"
-            strokeDasharray="36 165"
-          />
-        </svg>
-
-        {/* Center Logo Badge */}
+        {/* Center Nexmool Emblem Badge */}
         <div
-          className="relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center border"
+          className="relative z-10 w-16 h-16 rounded-2xl flex items-center justify-center border p-3"
           style={{
             backgroundColor: 'var(--color-surface)',
             borderColor: 'var(--color-border)',
-            boxShadow: '0 8px 24px var(--color-primary-light)',
-            animation: 'loader-badge-float 2.6s ease-in-out infinite',
+            boxShadow: '0 10px 30px -10px rgba(8, 56, 40, 0.16), 0 4px 12px -4px rgba(118, 68, 225, 0.10)',
           }}
         >
-          <svg
-            className="w-7 h-7"
-            viewBox="180 80 840 600"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <linearGradient id="pageLoaderM2Primary" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" style={{ stopColor: 'var(--color-primary-hover)' }} />
-                <stop offset="100%" style={{ stopColor: 'var(--color-primary)' }} />
-              </linearGradient>
-              <linearGradient id="pageLoaderM2Deep" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0.72 }} />
-                <stop offset="100%" style={{ stopColor: 'var(--color-primary-hover)', stopOpacity: 0.95 }} />
-              </linearGradient>
-            </defs>
-            <g>
-              <path d="M245 300 L455 465 L365 555 L245 462 Z" fill="url(#pageLoaderM2Deep)" />
-              <path d="M245 300 L365 392 L365 555 L245 640 Z" fill="url(#pageLoaderM2Primary)" />
-              <path
-                d="M365 392 L455 465 L690 250 Q735 210 800 205 L800 300 Q750 310 710 350 L500 555 Q470 585 440 560 L365 500 Z"
-                fill="url(#pageLoaderM2Primary)"
-              />
-              <path
-                d="M800 300 Q850 250 915 275 Q965 295 965 350 Q965 405 915 435 L760 525 L965 525 L965 620 L675 620 Q645 620 645 590 Q645 565 675 545 L875 425 Q900 410 900 380 Q900 355 870 350 L800 350 Z"
-                fill="url(#pageLoaderM2Primary)"
-              />
-              <path d="M365 500 L455 570 L455 660 L365 600 Z" fill="url(#pageLoaderM2Deep)" />
-              <rect x="810" y="165" width="30" height="30" rx="5" style={{ fill: 'var(--color-primary)', opacity: 0.7 }} />
-              <rect x="850" y="125" width="22" height="22" rx="4" style={{ fill: 'var(--color-primary)', opacity: 0.85 }} />
-              <rect x="890" y="95" width="42" height="42" rx="7" style={{ fill: 'var(--color-primary)' }} />
-              <rect x="855" y="175" width="18" height="18" rx="4" style={{ fill: 'var(--color-primary-hover)', opacity: 0.65 }} />
-              <rect x="900" y="155" width="24" height="24" rx="4" style={{ fill: 'var(--color-primary-hover)', opacity: 0.9 }} />
-            </g>
-          </svg>
-        </div>
-      </div>
-
-      {/* Refined Message & Indeterminate Progress Bar */}
-      <div className="flex flex-col items-center gap-3">
-        <div
-          className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.18em] uppercase font-sans"
-          style={{ color: 'var(--color-text-secondary)' }}
-        >
-          <span>{cleanMessage}</span>
-          <span className="inline-flex items-center gap-1 ml-0.5" aria-hidden="true">
-            <span
-              className="w-1 h-1 rounded-full"
-              style={{
-                backgroundColor: 'var(--color-primary)',
-                animation: 'loader-dot-pulse 1.2s ease-in-out infinite 0s',
-              }}
-            />
-            <span
-              className="w-1 h-1 rounded-full"
-              style={{
-                backgroundColor: 'var(--color-primary)',
-                animation: 'loader-dot-pulse 1.2s ease-in-out infinite 0.18s',
-              }}
-            />
-            <span
-              className="w-1 h-1 rounded-full"
-              style={{
-                backgroundColor: 'var(--color-primary-hover)',
-                animation: 'loader-dot-pulse 1.2s ease-in-out infinite 0.36s',
-              }}
-            />
-          </span>
-        </div>
-
-        {/* Sleek Shimmer Sweep Progress */}
-        <div
-          className="w-40 h-[3px] rounded-full overflow-hidden relative"
-          style={{ backgroundColor: 'var(--color-surface-3, var(--color-border))' }}
-        >
-          <div
-            className="absolute inset-y-0 left-0 w-2/5 rounded-full"
-            style={{
-              background: 'linear-gradient(90deg, transparent, var(--color-primary), var(--color-primary-hover))',
-              animation: 'loader-sweep 1.45s cubic-bezier(0.65, 0, 0.35, 1) infinite',
-            }}
+          <MarkLogo
+            variant="auto"
+            alt="Nexmool Logo"
+            className="w-full h-full object-contain"
           />
         </div>
       </div>
 
+      {/* Brand Wordmark + Single Silky Wave Progress Bar */}
+      <div className="flex flex-col items-center gap-3.5">
+        <div className="flex flex-col items-center gap-1">
+          <span className="font-display font-bold text-xl tracking-[0.16em] text-[#083828] dark:text-[#f6ead5] leading-none">
+            NEXMOOL ERP
+          </span>
+          <span className="text-[11px] font-medium tracking-wide text-[var(--color-text-muted)]">
+            Powered by Nexmool
+          </span>
+        </div>
+
+        {/* Sleek Dual-Tone Wave Sweep Bar */}
+        <div
+          className="w-48 h-1 rounded-full overflow-hidden relative mt-1"
+          style={{ backgroundColor: 'var(--color-surface-3, var(--color-border))' }}
+        >
+          <div
+            className="absolute inset-y-0 left-0 w-1/2 rounded-full"
+            style={{
+              background: 'linear-gradient(90deg, transparent 0%, #1b6b53 40%, #7644e1 85%, transparent 100%)',
+              animation: 'loader-sweep 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite',
+            }}
+          />
+        </div>
+
+        <span
+          className="text-[10px] font-semibold tracking-[0.22em] uppercase"
+          style={{ color: 'var(--color-text-muted)' }}
+        >
+          {cleanMessage}
+        </span>
+      </div>
+
       <style>{`
+        @keyframes loader-wave {
+          0%, 100% { transform: scaleY(0.35); opacity: 0.45; }
+          50%      { transform: scaleY(1); opacity: 1; }
+        }
         @keyframes loader-spin {
           from { transform: rotate(-90deg); }
           to   { transform: rotate(270deg); }
