@@ -302,10 +302,10 @@ export default function SuperAdminDashboard() {
   const orgApiMissing = !!orgsError;
 
   return (
-    <div className="w-full px-5 lg:px-8 py-6 space-y-7 animate-fade-in pb-16">
+    <div className="w-full flex-1 min-h-full bg-[var(--color-surface)] p-0 space-y-0 animate-fade-in">
 
       {/* ── Top Executive Command Bar ── */}
-      <div className="relative overflow-hidden rounded-2xl bg-zinc-900 dark:bg-[#161922] text-white p-6 sm:p-7 shadow-sm border border-zinc-800 dark:border-[#2A2F3D]">
+      <div className="relative overflow-hidden rounded-none bg-zinc-900 dark:bg-[#161922] text-white p-5 sm:p-6 border-b border-zinc-800 dark:border-[#2A2F3D]">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -362,11 +362,11 @@ export default function SuperAdminDashboard() {
       )}
 
       {/* ── Curated High-Impact KPI Metrics (4-Card Executive Grid) ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 border-b border-zinc-200/80 dark:border-[#2A2F3D]">
         {/* Metric 1: Organizations */}
         <Link
           to={buildPath('/super-admin/organizations')}
-          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-blue-200 dark:hover:border-[#3A4154] transition-colors duration-200 flex flex-col justify-between"
+          className="group relative bg-white dark:bg-[#161922] rounded-none p-4 border border-zinc-200/80 dark:border-[#2A2F3D] hover:border-blue-200 dark:hover:border-[#3A4154] transition-colors duration-200 flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between mb-3">
@@ -402,7 +402,7 @@ export default function SuperAdminDashboard() {
         {/* Metric 2: Companies */}
         <Link
           to={buildPath('/super-admin/companies')}
-          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-emerald-300 dark:hover:border-[#3E5242] transition-colors duration-200 flex flex-col justify-between"
+          className="group relative bg-white dark:bg-[#161922] rounded-none p-4 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-emerald-300 dark:hover:border-[#3E5242] transition-colors duration-200 flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between mb-3">
@@ -436,7 +436,7 @@ export default function SuperAdminDashboard() {
         </Link>
 
         {/* Metric 3: Members & Users */}
-        <div className="bg-white dark:bg-[#161922] rounded-none p-3 border border-zinc-200/80 dark:border-[#2A2F3D] flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#161922] rounded-none p-4 border border-zinc-200/80 dark:border-[#2A2F3D] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-[11px] font-bold text-zinc-500 dark:text-[#A0A6B5] uppercase tracking-wider">
@@ -469,7 +469,7 @@ export default function SuperAdminDashboard() {
         {/* Metric 4: Module Deployments */}
         <Link
           to={buildPath('/super-admin/modules')}
-          className="group relative bg-white dark:bg-[#161922] rounded-2xl p-5 border border-zinc-200/80 dark:border-[#2A2F3D] shadow-2xs hover:shadow-md hover:border-emerald-200 dark:hover:border-[#3A4154] transition-colors duration-200 flex flex-col justify-between"
+          className="group relative bg-white dark:bg-[#161922] rounded-none p-4 border border-zinc-200/80 dark:border-[#2A2F3D] hover:border-emerald-200 dark:hover:border-[#3A4154] transition-colors duration-200 flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between mb-3">
@@ -504,10 +504,10 @@ export default function SuperAdminDashboard() {
       </div>
 
       {/* ── Main Dashboard Layout (8 Columns Main + 4 Columns Side) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch bg-[var(--color-surface)]">
 
         {/* ── Left Main Column (8 cols) ── */}
-        <div className="lg:col-span-8 space-y-7">
+        <div className="lg:col-span-8 space-y-0 min-w-0">
 
           <SuperAdminOrgsSection
             buildPath={buildPath}

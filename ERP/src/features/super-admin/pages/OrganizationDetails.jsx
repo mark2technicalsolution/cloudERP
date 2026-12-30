@@ -195,44 +195,45 @@ export default function OrganizationDetails() {
   const initial = org?.name?.charAt(0)?.toUpperCase() || 'O';
 
   return (
-    <div className="w-full w-full px-4 sm:px-3 py-2 space-y-3 pb-0">
+    <div className="w-full flex-1 min-h-full bg-[var(--color-surface)] p-0 space-y-0">
 
       {/* ── Breadcrumb & Top Bar ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <nav className="flex items-center gap-1.5 text-xs text-zinc-400 dark:text-zinc-500 font-medium">
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 bg-[var(--color-surface-2)]/50 border-b border-[var(--color-border)]">
+        <nav className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 font-medium min-w-0 overflow-hidden">
           <Link
             to={buildPath('/super-admin/dashboard')}
-            className="hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors flex items-center gap-1"
+            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
           >
-            <ArrowLeft size={13} /> Global Console
+            <ArrowLeft size={13} />
+            <span className="hidden sm:inline">Global Console</span>
           </Link>
-          <ChevronRight size={12} className="text-zinc-300 dark:text-zinc-600" />
+          <ChevronRight size={12} className="text-zinc-300 dark:text-zinc-600 shrink-0 hidden sm:inline" />
           <Link
             to={buildPath('/super-admin/organizations')}
-            className="hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors"
+            className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors shrink-0 whitespace-nowrap"
           >
             Organizations
           </Link>
-          <ChevronRight size={12} className="text-zinc-300 dark:text-zinc-600" />
-          <span className="text-zinc-800 dark:text-zinc-100 font-semibold">{org?.name || organizationId}</span>
+          <ChevronRight size={12} className="text-zinc-300 dark:text-zinc-600 shrink-0" />
+          <span className="text-zinc-900 dark:text-zinc-100 font-semibold truncate">
+            {org?.name || organizationId}
+          </span>
         </nav>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={handleRefreshAll}
-            className="btn-secondary h-8 px-3 text-xs flex items-center gap-1.5 shadow-2xs hover:shadow-xs"
-            title="Refresh details"
-          >
-            <RefreshCw size={13} className="text-zinc-500 dark:text-zinc-400" />
-            <span>Refresh</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleRefreshAll}
+          className="h-8 px-2.5 sm:px-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-2)] text-xs font-medium text-zinc-700 dark:text-zinc-200 inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+          title="Refresh details"
+        >
+          <RefreshCw size={13} className="text-zinc-500 dark:text-zinc-400" />
+          <span className="hidden sm:inline">Refresh</span>
+        </button>
       </div>
 
       {/* ── Error Banner (if any) ── */}
       {orgError && (
-        <div className="flex items-start gap-3 px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-none text-xs text-amber-900 dark:text-amber-200 shadow-2xs">
+        <div className="flex items-start gap-3 px-4 py-2.5 bg-amber-50 dark:bg-amber-950/30 border-b border-amber-200 dark:border-amber-800/60 rounded-none text-xs text-amber-900 dark:text-amber-200">
           <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <div>
             <span className="font-semibold block mb-0.5">Notice: Live multi-tenant API is synchronizing</span>
@@ -242,7 +243,7 @@ export default function OrganizationDetails() {
       )}
 
       {/* ── Executive Tenant Hero Card ── */}
-      <div className="bg-[var(--color-surface)] rounded-none border border-[var(--color-border)] p-4 space-y-0">
+      <div className="bg-[var(--color-surface)] rounded-none border-b border-[var(--color-border)] p-3 space-y-3">
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
           {/* Tenant Avatar & Metadata */}
           <div className="flex items-start gap-3.5">
@@ -313,11 +314,10 @@ export default function OrganizationDetails() {
               type="button"
               disabled={isUpdatingStatus}
               onClick={handleStatusToggle}
-              className={`h-9 px-3.5 rounded-xl text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 shadow-2xs ${
-                isActive
-                  ? 'text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50'
-                  : 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-950/50'
-              }`}
+              className={`h-9 px-3.5 rounded-xl text-xs font-semibold border transition-colors inline-flex items-center gap-1.5 shadow-2xs ${isActive
+                ? 'text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/50'
+                : 'text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-950/50'
+                }`}
             >
               {isActive ? (
                 <>
@@ -343,7 +343,7 @@ export default function OrganizationDetails() {
         </div>
 
         {/* ── 4 Executive KPI Cards ── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-5 border-t border-zinc-100 dark:border-[#2A2F3D]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-zinc-100 dark:border-[#2A2F3D]">
           {/* Card 1: Workspaces */}
           <button
             type="button"
@@ -419,7 +419,7 @@ export default function OrganizationDetails() {
       </div>
 
       {/* ── Modern Segmented Pill Tabs Navigation ── */}
-      <div className="bg-[var(--color-surface)] p-1 rounded-none border border-[var(--color-border)] overflow-x-auto">
+      <div className="bg-[var(--color-surface)] p-1.5 rounded-none border-b border-[var(--color-border)] overflow-x-auto">
         <div className="flex items-center gap-1.5 min-w-max">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -429,21 +429,19 @@ export default function OrganizationDetails() {
                 key={tab.id}
                 type="button"
                 onClick={() => handleTabChange(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-                  isSelected
-                    ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-xs border border-zinc-200/80 dark:border-[#2A2F3D]'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-white/60 dark:hover:bg-[#222736]'
-                }`}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${isSelected
+                  ? 'bg-white dark:bg-[#161922] text-zinc-900 dark:text-zinc-100 shadow-xs border border-zinc-200/80 dark:border-[#2A2F3D]'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-white/60 dark:hover:bg-[#222736]'
+                  }`}
               >
                 <Icon size={14} className={isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-zinc-400 dark:text-zinc-500'} />
                 <span>{tab.label}</span>
                 {tab.count !== undefined && (
                   <span
-                    className={`px-1.5 py-0.2 rounded-md text-[10px] font-semibold ${
-                      isSelected
-                        ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400'
-                        : 'bg-zinc-200/80 dark:bg-[#222736] text-zinc-600 dark:text-zinc-400'
-                    }`}
+                    className={`px-1.5 py-0.2 rounded-md text-[10px] font-semibold ${isSelected
+                      ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400'
+                      : 'bg-zinc-200/80 dark:bg-[#222736] text-zinc-600 dark:text-zinc-400'
+                      }`}
                   >
                     {tab.count}
                   </span>

@@ -169,8 +169,8 @@ export default function GlobalCrmDefaultsPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="w-full flex-1 min-h-full bg-[var(--color-surface)] p-0 space-y-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-b border-zinc-200 dark:border-[#2A2F3D]">
         <div>
           <h2 className="text-base font-bold text-zinc-900 dark:text-white flex items-center gap-2">
             <Shield size={17} className="text-primary" />
@@ -209,10 +209,10 @@ export default function GlobalCrmDefaultsPage() {
       {isLoading ? (
         <div className="p-8 text-center text-xs text-zinc-500">Loading global CRM defaults...</div>
       ) : (
-        <form onSubmit={handleSave} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleSave} className="space-y-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-0 items-stretch border-b border-zinc-200 dark:border-[#2A2F3D]">
             {/* Operational Defaults */}
-            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+            <div className="bg-[var(--color-surface)] p-4 rounded-none md:border-r border-b md:border-b-0 border-zinc-200 dark:border-[#2A2F3D] space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Sliders size={13} /> Default Operational Thresholds
               </h3>
@@ -305,7 +305,7 @@ export default function GlobalCrmDefaultsPage() {
             </div>
 
             {/* Business Hours & Working Days */}
-            <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+            <div className="bg-[var(--color-surface)] p-4 rounded-none space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Clock size={13} /> Default Business Hours & Calendar
               </h3>
@@ -356,7 +356,7 @@ export default function GlobalCrmDefaultsPage() {
           </div>
 
           {/* Default Round-Robin Sales Pool */}
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-3">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border-b border-zinc-200 dark:border-[#2A2F3D] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
                 <Users size={13} className="text-primary" /> Default Round-Robin Sales Pool
@@ -386,7 +386,7 @@ export default function GlobalCrmDefaultsPage() {
           </div>
 
           {/* Starter Automation Templates */}
-          <div className="bg-white dark:bg-[#161922] p-3 rounded-none border border-zinc-200 dark:border-[#2A2F3D] space-y-4">
+          <div className="bg-[var(--color-surface)] p-4 rounded-none border-b border-zinc-200 dark:border-[#2A2F3D] space-y-3">
             <div>
               <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] flex items-center gap-1.5">
  Starter Lead-Routing Rules
@@ -398,8 +398,8 @@ export default function GlobalCrmDefaultsPage() {
 
             <div className="divide-y divide-zinc-200 dark:divide-[#2A2F3D]">
               {formData.starterTemplates.map((tpl) => (
-                <div key={tpl.templateCode} className="py-3.5 flex items-start justify-between gap-4">
-                  <div className="space-y-1">
+                <div key={tpl.templateCode} className="py-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-bold text-zinc-900 dark:text-[#E6E8EE]">
                         {tpl.name}
@@ -409,7 +409,7 @@ export default function GlobalCrmDefaultsPage() {
                       </span>
                     </div>
                     {tpl.filterConditionsJson && (
-                      <div className="text-[11px] font-mono text-zinc-600 dark:text-[#A0A6B5] bg-zinc-50 dark:bg-[#1C202B] px-2 py-0.5 rounded inline-block border border-zinc-200/70 dark:border-[#2A2F3D]">
+                      <div className="text-[11px] font-mono text-zinc-600 dark:text-[#A0A6B5] bg-zinc-50 dark:bg-[#1C202B] px-2 py-0.5 rounded inline-block max-w-full break-all border border-zinc-200/70 dark:border-[#2A2F3D]">
                         {tpl.filterConditionsJson}
                       </div>
                     )}
@@ -433,7 +433,7 @@ export default function GlobalCrmDefaultsPage() {
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex justify-end px-4 py-3 bg-[var(--color-surface)]">
             <button
               type="submit"
               disabled={isSaving}

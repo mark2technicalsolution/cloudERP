@@ -91,15 +91,91 @@ export default function SuperAdminOrgsSection({
             </div>
 
             {/* Organizations Table */}
-            <div className="overflow-x-auto">
+            <div className="w-full min-w-0">
               {orgsLoading ? (
                 <div className="p-6">
                   <TableSkeleton columns={6} rows={3} />
                 </div>
               ) : organizations.length > 0 ? (
                 filteredOrganizations.length > 0 ? (
-                  <div className="erp-table-container">
-                  <table className="w-full text-left text-xs whitespace-nowrap">
+                  <>
+                  {/* Mobile Card View (< 640px) */}
+                  <div className="sm:hidden divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+                    {paginatedOrganizations.map((org, index) => {
+                      const isSuspended = !org.active || org.status === 'SUSPENDED';
+                      const initial = org?.name?.charAt(0)?.toUpperCase() || 'O';
+                      const colorThemes = [
+                        'bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-900/60',
+                        'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40',
+                        'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40',
+                        'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/60',
+                        'bg-cyan-100 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-400 border-cyan-200 dark:border-cyan-900/60',
+                      ];
+                      const theme = colorThemes[index % colorThemes.length];
+                      return (
+                        <div key={org.id || index} className="p-4 space-y-2.5 hover:bg-zinc-50/70 dark:hover:bg-[#222736]/40 transition-colors">
+                          <div className="flex items-start justify-between gap-2">
+                            <Link
+                              to={buildPath(`/super-admin/organizations/${org.id}`)}
+                              className="flex items-center gap-2.5 min-w-0"
+                            >
+                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border ${theme}`}>
+                                {initial}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="font-semibold text-sm text-zinc-900 dark:text-[#E6E8EE] truncate">
+                                  {org.name}
+                                </div>
+                                <div className="mt-0.5">
+                                  <span className="font-mono text-[10px] font-semibold text-zinc-600 dark:text-[#A0A6B5] bg-zinc-100/90 dark:bg-[#1D212C] px-1.5 py-0.5 rounded border border-zinc-200/80 dark:border-[#2A2F3D]">
+                                    {org.code || '—'}
+                                  </span>
+                                </div>
+                              </div>
+                            </Link>
+                            {isSuspended ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                                Suspended
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/60 shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                Active
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-[#A0A6B5] pt-1">
+                            <div className="flex items-center gap-3">
+                              <span className="inline-flex items-center gap-1 font-medium text-zinc-700 dark:text-[#E6E8EE]">
+                                <Briefcase size={12} className="text-zinc-400 dark:text-[#6B7184]" />
+                                {org.companyCount ?? 1} workspaces
+                              </span>
+                              <span>
+                                {org.createdAt
+                                  ? new Date(org.createdAt).toLocaleDateString('en-US', {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      year: 'numeric',
+                                    })
+                                  : '—'}
+                              </span>
+                            </div>
+                            <Link
+                              to={buildPath(`/super-admin/organizations/${org.id}`)}
+                              className="inline-flex items-center gap-0.5 text-xs font-semibold text-zinc-700 dark:text-[#4C8DFF] hover:underline shrink-0"
+                            >
+                              Manage <ChevronRight size={13} />
+                            </Link>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop & Tablet Table View (>= 640px) */}
+                  <div className="hidden sm:block w-full max-w-full min-w-0 overflow-x-auto touch-scroll custom-scrollbar">
+                  <table className="w-full min-w-[680px] text-left text-xs whitespace-nowrap">
                     <thead className="bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-100 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-semibold">
                       <tr>
                         <th className="py-3 px-4 w-12 text-center text-[10px] uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">#</th>
@@ -201,6 +277,7 @@ export default function SuperAdminOrgsSection({
                     </tbody>
                   </table>
                   </div>
+                  </>
                 ) : (
                   <div className="p-8 text-center bg-zinc-50/50 dark:bg-[#1D212C]/40">
                     <Building2 className="mx-auto text-zinc-300 dark:text-[#6B7184] mb-2" size={26} />

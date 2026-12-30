@@ -415,7 +415,7 @@ export default function PlatformUserManualPage() {
   };
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 w-full">
+    <div className="w-full flex-1 min-h-full bg-[var(--color-surface)] p-0 space-y-0">
       <PageHeader
         title="Platform User Manual"
         description="Author module-by-module System Default manuals with nested sub-folders and push updates to all companies."
@@ -482,9 +482,9 @@ export default function PlatformUserManualPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[650px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 border-t border-[var(--color-border)] min-h-[650px]">
         {/* Left Folder Tree Sidebar */}
-        <aside className="lg:col-span-4 xl:col-span-3 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-3 flex flex-col">
+        <aside className="lg:col-span-4 xl:col-span-3 bg-[var(--color-surface)] border-b lg:border-b-0 lg:border-r border-[var(--color-border)] rounded-none p-3 flex flex-col">
           <div className="relative mb-3">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
             <input
@@ -513,7 +513,7 @@ export default function PlatformUserManualPage() {
         </aside>
 
         {/* Center/Main Editor & Live Preview */}
-        <section className="lg:col-span-8 xl:col-span-9 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-4 sm:p-5 flex flex-col">
+        <section className="lg:col-span-8 xl:col-span-9 bg-[var(--color-surface)] rounded-none p-4 sm:p-5 flex flex-col min-w-0">
           {!draftFile ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-[var(--color-text-muted)]">
               <BookOpen size={36} className="mb-3 opacity-40" />

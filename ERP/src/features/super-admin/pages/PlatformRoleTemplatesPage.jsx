@@ -393,7 +393,7 @@ export default function PlatformRoleTemplatesPage() {
         title="Role Templates"
         description="Manage global System Default Role Templates, parent-child approval hierarchies, and baseline permissions."
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="secondary"
@@ -414,7 +414,7 @@ export default function PlatformRoleTemplatesPage() {
       <div className="flex-1 flex flex-col p-0 p-0 space-y-0">
         {syncSummary && (
           <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-200">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>
                 Evaluated <strong>{syncSummary.templatesEvaluated}</strong> template(s) across{' '}
@@ -462,8 +462,85 @@ export default function PlatformRoleTemplatesPage() {
               No system role templates found.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            <>
+            {/* Mobile Card View (< 640px) */}
+            <div className="sm:hidden divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+              {filteredTemplates.map((tpl) => (
+                <div key={tpl.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-zinc-600 dark:text-[#A0A6B5] shrink-0" />
+                        <span className="font-mono font-bold text-sm text-zinc-900 dark:text-[#E6E8EE]">
+                          {tpl.name}
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 dark:bg-[#222736] text-zinc-600 dark:text-[#A0A6B5] whitespace-nowrap">
+                          System Default
+                        </span>
+                      </div>
+                      {tpl.description && (
+                        <p className="text-xs text-zinc-500 dark:text-[#A0A6B5] mt-1.5 leading-relaxed">
+                          {tpl.description}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleActive(tpl)}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer shrink-0 ${
+                        tpl.isActive
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/50'
+                          : 'bg-zinc-100 text-zinc-600 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700'
+                      }`}
+                    >
+                      <Power className="w-2.5 h-2.5" />
+                      {tpl.isActive ? 'ACTIVE' : 'INACTIVE'}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    {tpl.parentTemplateName ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50">
+                        <GitBranch className="w-3 h-3" />
+                        {tpl.parentTemplateName}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md font-medium bg-zinc-100 dark:bg-[#222736] text-zinc-500 dark:text-[#A0A6B5]">
+                        Top-Level
+                      </span>
+                    )}
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full font-semibold bg-zinc-100 dark:bg-[#222736] text-zinc-800 dark:text-[#E6E8EE]">
+                      {tpl.permissionCount ?? 0} permissions
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-[#2A2F3D]/60">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(tpl)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2A2F3D] text-xs font-medium text-zinc-700 dark:text-[#E6E8EE] hover:bg-zinc-100 dark:hover:bg-[#222736] cursor-pointer"
+                    >
+                      <Edit2 className="w-3 h-3" />
+                      Edit
+                    </button>
+                    {tpl.templateKey !== 'OWNER' && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(tpl)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop & Tablet Table View (>= 640px) */}
+            <div className="hidden sm:block overflow-x-auto touch-scroll">
+              <table className="w-full min-w-[760px] text-left text-xs">
                 <thead className="bg-zinc-50 dark:bg-[#1D212C] text-[11px] uppercase tracking-wider text-zinc-500 dark:text-[#A0A6B5] border-b border-zinc-200 dark:border-[#2A2F3D]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Role Code / Name</th>
@@ -480,7 +557,7 @@ export default function PlatformRoleTemplatesPage() {
                       className="hover:bg-zinc-50/70 dark:hover:bg-[#1D212C]/60 transition-colors"
                     >
                       <td className="px-4 py-3 align-top">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <ShieldCheck className="w-4 h-4 text-zinc-600 dark:text-[#A0A6B5] shrink-0" />
                           <span className="font-mono font-semibold text-zinc-900 dark:text-[#E6E8EE]">
                             {tpl.name}
@@ -572,6 +649,7 @@ export default function PlatformRoleTemplatesPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )}
         </div>
       </div>
@@ -653,7 +731,7 @@ export default function PlatformRoleTemplatesPage() {
                   <label className="text-xs font-semibold text-zinc-800 dark:text-[#E6E8EE]">
                     Default Feature Permissions ({selectedPermissionIds.size} selected)
                   </label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <input
                       type="text"
                       value={permSearch}

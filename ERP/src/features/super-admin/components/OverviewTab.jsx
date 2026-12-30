@@ -24,7 +24,7 @@ export default function OverviewTab({
   buildPath,
 }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 items-stretch bg-[var(--color-surface)]">
       {/* Left Column: Organization Details Card (7 cols) */}
       <div className="lg:col-span-7 bg-[var(--color-surface)] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] shadow-2xs p-3 space-y-0">
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-4">

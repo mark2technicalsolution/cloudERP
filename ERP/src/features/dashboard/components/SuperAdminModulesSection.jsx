@@ -76,7 +76,7 @@ export default function SuperAdminModulesSection({
                 </div>
 
                 {uniqueModuleNames.length > 0 && (
-                  <div className="flex items-center gap-1 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 text-xs font-medium">
+                  <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto text-xs font-medium">
                     <button
                       type="button"
                       onClick={() => setSelectedModuleFilter('ALL')}
@@ -108,15 +108,121 @@ export default function SuperAdminModulesSection({
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto">
+            <div className="w-full min-w-0">
               {modulesLoading ? (
                 <div className="p-6">
                   <TableSkeleton columns={6} rows={4} />
                 </div>
               ) : companyModulesList.length > 0 ? (
                 filteredCompanyModules.length > 0 ? (
-                  <div className="erp-table-container">
-                  <table className="w-full text-left text-xs whitespace-nowrap">
+                  <>
+                  {/* Mobile Card View (< 640px) */}
+                  <div className="sm:hidden divide-y divide-zinc-100 dark:divide-[#2A2F3D]">
+                    {paginatedCompanyModules.map((cm, idx) => {
+                      const companyName = cm.company?.companyName || cm.companyName || 'Workspace';
+                      const moduleName = cm.module?.name || cm.moduleName || 'Service';
+                      const host = cm.module?.host;
+                      const isActive = cm.active !== false && cm.status !== 'INACTIVE';
+                      const getModuleBadge = (name) => {
+                        const n = String(name).toUpperCase();
+                        if (n.includes('ACCOUNT')) return 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/50';
+                        if (n.includes('INVENTORY')) return 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40';
+                        if (n.includes('WORKFLOW')) return 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/50';
+                        if (n.includes('CRM')) return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50';
+                        if (n.includes('SSO')) return 'bg-[var(--color-primary-light)] text-[var(--color-primary)] border-[var(--color-primary)]/40';
+                        return 'bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] border-zinc-200 dark:border-[#2A2F3D]';
+                      };
+                      return (
+                        <div key={cm.id || idx} className="p-4 space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <Link
+                                to={buildPath('/super-admin/companies')}
+                                className="font-semibold text-sm text-zinc-900 dark:text-[#E6E8EE] hover:text-blue-600 dark:hover:text-[#4C8DFF] inline-flex items-center gap-2 min-w-0"
+                              >
+                                <span className="w-6 h-6 rounded-md bg-zinc-100 dark:bg-[#1D212C] text-zinc-700 dark:text-[#A0A6B5] flex items-center justify-center text-[10px] font-bold border border-zinc-200 dark:border-[#2A2F3D] shrink-0">
+                                  {companyName.charAt(0).toUpperCase()}
+                                </span>
+                                <span className="truncate">{companyName}</span>
+                              </Link>
+                              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${getModuleBadge(moduleName)}`}>
+                                  {moduleName}
+                                </span>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={isUpdatingStatus}
+                              onClick={async () => {
+                                try {
+                                  await updateModuleStatus({ id: cm.id, active: !isActive }).unwrap();
+                                  dispatch(addAlert({ type: 'success', message: 'Status updated successfully' }));
+                                } catch (e) {
+                                  dispatch(addAlert({ type: 'error', message: 'Failed to update status' }));
+                                }
+                              }}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border shrink-0 ${
+                                isActive
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/40'
+                                  : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800/40'
+                              }`}
+                            >
+                              <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                              {isActive ? 'Active' : 'Suspended'}
+                            </button>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <div className="min-w-0 truncate">
+                              {host ? (
+                                <a
+                                  href={host}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="font-mono text-[11px] font-semibold text-blue-600 dark:text-[#4C8DFF] inline-flex items-center gap-1 truncate"
+                                >
+                                  <span className="truncate">{host}</span>
+                                  <ExternalLink size={10} className="shrink-0" />
+                                </a>
+                              ) : (
+                                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-zinc-500 dark:text-[#A0A6B5]">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                                  Default Platform Gateway
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const ok = await confirmDialog({
+                                  title: 'Remove Module Assignment?',
+                                  message: `Remove ${moduleName} module from ${companyName}? This will disconnect runtime routes.`,
+                                  confirmLabel: 'Remove Assignment',
+                                  isDestructive: true,
+                                });
+                                if (ok) {
+                                  try {
+                                    await deleteCompanyModule(cm.id).unwrap();
+                                    dispatch(addAlert({ type: 'success', message: 'Assignment unlinked successfully' }));
+                                  } catch (e) {
+                                    dispatch(addAlert({ type: 'error', message: 'Failed to remove assignment' }));
+                                  }
+                                }
+                              }}
+                              className="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors shrink-0"
+                              title="Unlink Module"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop & Tablet Table View (>= 640px) */}
+                  <div className="hidden sm:block w-full max-w-full min-w-0 overflow-x-auto touch-scroll custom-scrollbar">
+                  <table className="w-full min-w-[680px] text-left text-xs whitespace-nowrap">
                     <thead className="bg-zinc-50/80 dark:bg-[#1D212C] border-b border-zinc-100 dark:border-[#2A2F3D] text-zinc-500 dark:text-[#A0A6B5] font-semibold">
                       <tr>
                         <th className="py-3 px-4 w-12 text-center text-[10px] uppercase tracking-wider text-zinc-400 dark:text-[#6B7184]">#</th>
@@ -249,6 +355,7 @@ export default function SuperAdminModulesSection({
                     </tbody>
                   </table>
                   </div>
+                  </>
                 ) : (
                   <div className="p-8 text-center bg-zinc-50/50 dark:bg-[#161922]">
                     <Layers className="mx-auto text-zinc-300 dark:text-[#2A2F3D] mb-2" size={26} />

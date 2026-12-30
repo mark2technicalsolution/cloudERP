@@ -17,10 +17,10 @@ export default function SuperAdminTelemetrySidebar({
   handleLoadLiveStats,
 }) {
   return (
-        <div className="lg:col-span-4 space-y-6">
+        <div className="lg:col-span-4 space-y-0 min-w-0">
 
           {/* 1. Live System Health Card */}
-          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3 space-y-4">
+          <div className="bg-white dark:bg-[#161922] rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] p-3 space-y-3">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-[#2A2F3D] pb-3.5">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center border border-emerald-100 dark:border-emerald-800/40">
@@ -202,17 +202,17 @@ export default function SuperAdminTelemetrySidebar({
           </div>
 
           {/* 3. Platform Architecture Snapshot Card */}
-          <div className="rounded-xl border border-zinc-200 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#161922] p-5 space-y-3">
+          <div className="rounded-none border border-zinc-200/90 dark:border-[#2A2F3D] bg-zinc-50 dark:bg-[#161922] p-3 space-y-3">
             <div className="flex items-center gap-2 text-zinc-800 dark:text-[#E6E8EE]">
               <Globe size={15} className="text-blue-600 dark:text-[#4C8DFF]" />
               <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-[#E6E8EE]">Platform Deployment</h4>
             </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-white dark:bg-[#1D212C] p-2.5 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]">
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="bg-white dark:bg-[#1D212C] p-2.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D]">
                 <span className="text-[10px] text-zinc-400 dark:text-[#6B7184] block font-semibold">TENANTS</span>
                 <span className="font-bold text-zinc-800 dark:text-[#E6E8EE] text-sm">{totalOrgs} Multi-tenant</span>
               </div>
-              <div className="bg-white dark:bg-[#1D212C] p-2.5 rounded-xl border border-zinc-200/60 dark:border-[#2A2F3D]">
+              <div className="bg-white dark:bg-[#1D212C] p-2.5 rounded-lg border border-zinc-200/60 dark:border-[#2A2F3D]">
                 <span className="text-[10px] text-zinc-400 dark:text-[#6B7184] block font-semibold">WORKSPACES</span>
                 <span className="font-bold text-zinc-800 dark:text-[#E6E8EE] text-sm">{totalCompanies} Active</span>
               </div>

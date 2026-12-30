@@ -221,8 +221,8 @@ export default function SystemLogsPage() {
       </div>
 
       {/* ── Filter / Search Bar ── */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/40">
-        <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface-2)]/40">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0 flex-1">
           {/* Search Input */}
           <div className="relative w-full sm:w-72 shrink-0">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" size={14} />
@@ -247,8 +247,8 @@ export default function SystemLogsPage() {
             )}
           </div>
 
-          {/* Segmented Level Filter Tabs */}
-          <div className="inline-flex items-center p-0.5 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)] overflow-x-auto max-w-full" role="tablist" aria-label="Filter by log level">
+          {/* Segmented Level Filter Tabs (Clean 3x2 grid on mobile, inline row on tablet+) */}
+          <div className="grid grid-cols-3 sm:inline-flex items-center gap-0.5 p-0.5 rounded-md bg-[var(--color-surface)] border border-[var(--color-border)] w-full sm:w-auto max-w-full" role="tablist" aria-label="Filter by log level">
             {LEVEL_TABS.map((tab) => {
               const active = filterLevel === tab.id;
               return (
@@ -258,7 +258,7 @@ export default function SystemLogsPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => filterBarProps.onFilterChange('level', tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center justify-center gap-1.5 px-2.5 h-7 rounded text-xs font-medium transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-[var(--color-surface-2)] text-[var(--color-text-primary)] font-semibold'
                       : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
@@ -275,7 +275,7 @@ export default function SystemLogsPage() {
         </div>
 
         {/* Right Status & Reset */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 w-full sm:w-auto">
           {(searchQuery || filterLevel !== 'all') && (
             <button
               type="button"
@@ -307,8 +307,57 @@ export default function SystemLogsPage() {
           </div>
         ) : (
           <>
-            <div className="erp-table-container w-full overflow-x-auto bg-[var(--color-surface)]">
-              <table className="w-full table-fixed divide-y divide-[var(--color-border)] text-left border-collapse">
+            {/* Mobile Card View (< 640px) */}
+            <div className="sm:hidden divide-y divide-[var(--color-border)] bg-[var(--color-surface)]">
+              {displayedLogs.map((log, index) => {
+                const isExpanded = expandedLogIds.has(log.id);
+                const hasData = Boolean(log.data);
+                return (
+                  <div key={log.id} className="p-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-[10px] font-mono font-bold text-[var(--color-text-muted)] bg-[var(--color-surface-2)] border border-[var(--color-border)] px-1.5 py-0.5 rounded shrink-0">
+                          #{getSerialNumber({ page, pageSize, rowIndex: index, pageBase: 0 })}
+                        </span>
+                        <span className="font-mono text-xs font-semibold text-[var(--color-text-primary)] truncate">
+                          {log.context}
+                        </span>
+                      </div>
+                      <div className="shrink-0">{getLevelBadge(log.level)}</div>
+                    </div>
+
+                    <p className="text-xs text-[var(--color-text-primary)] leading-relaxed break-words">
+                      {log.message}
+                    </p>
+
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--color-text-muted)]">
+                      <span className="truncate">{new Date(log.timestamp).toLocaleString()}</span>
+                      {hasData && (
+                        <button
+                          type="button"
+                          onClick={() => toggleExpand(log.id)}
+                          aria-expanded={isExpanded}
+                          className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-[var(--color-primary)] hover:underline shrink-0 cursor-pointer"
+                        >
+                          <span>{isExpanded ? 'Hide Details' : 'View Payload'}</span>
+                          <ChevronDown size={13} className={`transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                        </button>
+                      )}
+                    </div>
+
+                    {hasData && isExpanded && (
+                      <pre className="p-2.5 rounded-lg bg-[var(--color-surface-2)] border border-[var(--color-border)] text-[11px] font-mono text-[var(--color-text-secondary)] overflow-x-auto max-h-60 whitespace-pre-wrap break-all">
+                        {JSON.stringify(log.data, null, 2)}
+                      </pre>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop & Tablet Table View (>= 640px) */}
+            <div className="hidden sm:block erp-table-container w-full overflow-x-auto bg-[var(--color-surface)] border-x-0 rounded-none">
+              <table className="w-full min-w-[946px] table-fixed divide-y divide-[var(--color-border)] text-left border-collapse">
                 <thead>
                   <tr className="bg-[var(--color-surface-2)] border-b border-[var(--color-border)] text-[11px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wider select-none">
                     <th className="w-[56px] px-3 py-2 text-center">S.No.</th>
